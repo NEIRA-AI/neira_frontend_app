@@ -38,6 +38,10 @@
   --color-info-soft: var(--ui-info-soft);
   --color-warning-soft: var(--ui-warning-soft);
   --color-danger-soft: var(--ui-danger-soft);
+  --color-feedback-success-surface: var(--ui-feedback-success-surface);
+  --color-feedback-success-border: var(--ui-feedback-success-border);
+  --color-feedback-danger-surface: var(--ui-feedback-danger-surface);
+  --color-feedback-danger-border: var(--ui-feedback-danger-border);
   --color-on-brand: var(--ui-on-brand);
   --color-on-dark: var(--ui-on-dark);
   --color-auth-artwork: var(--ui-auth-artwork);
@@ -86,6 +90,10 @@
   --ui-info-soft: rgb(18 132 255 / 10%);
   --ui-warning-soft: rgb(255 141 47 / 10%);
   --ui-danger-soft: rgb(224 22 63 / 10%);
+  --ui-feedback-success-surface: #effaf3;
+  --ui-feedback-success-border: #a8d9bd;
+  --ui-feedback-danger-surface: #fff1f5;
+  --ui-feedback-danger-border: #ecc1cd;
   --ui-on-brand: #ffffff;
   --ui-on-dark: #ffffff;
   --ui-auth-artwork: #070811;
@@ -155,6 +163,10 @@
   --ui-info-soft: rgb(118 230 255 / 10%);
   --ui-warning-soft: rgb(245 158 11 / 10%);
   --ui-danger-soft: rgb(255 99 146 / 10%);
+  --ui-feedback-success-surface: #1b2c29;
+  --ui-feedback-success-border: #2b5948;
+  --ui-feedback-danger-surface: #291b28;
+  --ui-feedback-danger-border: #633149;
   --ui-on-brand: #ffffff;
   --ui-on-dark: #ffffff;
   --ui-auth-artwork: #070811;

@@ -43,7 +43,7 @@ export function Select({
         aria-label={ariaLabel}
         id={id}
         className={cn(
-          "inline-flex min-h-10 min-w-32 items-center justify-between gap-3 rounded-xl border border-line bg-surface px-3 text-sm text-ink transition-colors hover:bg-subtle",
+          "inline-flex min-h-10 min-w-32 cursor-pointer items-center justify-between gap-3 rounded-xl border border-line bg-surface px-3 text-sm text-ink transition-colors hover:bg-subtle",
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50",
           className,
         )}

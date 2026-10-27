@@ -12,7 +12,13 @@ const benefits = [
   "emptyBenefitThree",
 ] as const;
 
-export function EmptyAgents() {
+export function EmptyAgents({
+  canCreate,
+  onCreate,
+}: {
+  canCreate: boolean;
+  onCreate: () => void;
+}) {
   const { t } = useTranslation("agents");
 
   return (
@@ -21,7 +27,7 @@ export function EmptyAgents() {
         <img alt="" className="size-[56px] object-contain" src={robot} />
       </span>
       <h2 className="mt-3 text-xl font-semibold leading-6 text-ink">
-        {t("emptyTitle")}
+        {t(canCreate ? "emptyTitle" : "emptyReadOnlyTitle")}
       </h2>
       <p className="mx-auto mt-2 max-w-[450px] text-sm leading-5 text-muted">
         {t("emptyDescription")}
@@ -41,17 +47,12 @@ export function EmptyAgents() {
           </li>
         ))}
       </ul>
-      <Button
-        aria-describedby="agent-creation-status"
-        className="mt-5 min-h-12 w-full max-w-60"
-        disabled
-      >
-        <Plus aria-hidden="true" className="size-4" />
-        {t("createAgent")}
-      </Button>
-      <span className="sr-only" id="agent-creation-status">
-        {t("creationUnavailable")}
-      </span>
+      {canCreate && (
+        <Button className="mt-5 min-h-12 w-full max-w-60" onClick={onCreate}>
+          <Plus aria-hidden="true" className="size-4" />
+          {t("createAgent")}
+        </Button>
+      )}
     </section>
   );
 }

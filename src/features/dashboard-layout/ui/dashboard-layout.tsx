@@ -61,7 +61,7 @@ export function DashboardLayout() {
         </div>
         <button
           aria-label={t(sidebarCollapsed ? "expandSidebar" : "collapseSidebar")}
-          className="pointer-events-none absolute top-7 -right-3 z-50 flex size-6 items-center justify-center rounded-md border border-line bg-surface text-muted opacity-0 shadow-sm transition-[opacity,box-shadow,border-color] duration-200 group-hover/sidebar:pointer-events-auto group-hover/sidebar:opacity-100 hover:border-brand-20 hover:text-ink hover:shadow-md focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          className="pointer-events-none absolute top-7 -right-3 z-50 flex size-6 cursor-pointer items-center justify-center rounded-md border border-line bg-surface text-muted opacity-0 shadow-sm transition-[opacity,box-shadow,border-color] duration-200 group-hover/sidebar:pointer-events-auto group-hover/sidebar:opacity-100 hover:border-brand-20 hover:text-ink hover:shadow-md focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           onClick={() => setSidebarCollapsed((value) => !value)}
           type="button"
         >

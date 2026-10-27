@@ -29,7 +29,7 @@ export function MobileNavigation({
         <Dialog.Trigger asChild>
           <button
             aria-label={t("openMenu")}
-            className="flex size-9 items-center justify-center rounded-lg text-ink transition-colors hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            className="flex size-9 cursor-pointer items-center justify-center rounded-lg text-ink transition-colors hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
             type="button"
           >
             <Menu aria-hidden="true" className="size-5" />
@@ -49,7 +49,7 @@ export function MobileNavigation({
           <Dialog.Close asChild>
             <button
               aria-label={t("closeMenu")}
-              className="absolute right-2 top-6 flex size-9 items-center justify-center rounded-lg bg-surface text-muted hover:bg-brand-soft hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              className="absolute right-2 top-6 flex size-9 cursor-pointer items-center justify-center rounded-lg bg-surface text-muted hover:bg-brand-soft hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
               type="button"
             >
               <X aria-hidden="true" className="size-4" />
