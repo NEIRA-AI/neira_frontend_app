@@ -11,6 +11,9 @@ export const ROUTES = {
   VERIFY: "/auth/verify",
   INVITATION: "/invites/:token",
   DASHBOARD: "/dashboard",
+  AGENTS_PREVIEW: "/agents-preview",
+  AGENTS_PREVIEW_NEW: "/agents-preview/new",
+  AGENT_PREVIEW_DETAILS: "/agents-preview/:agentId",
   CHANNELS: "/channels",
   CONTACTS: "/contacts",
   CONTACT_DETAILS: "/contacts/:contactId",
@@ -24,6 +27,9 @@ export const ROUTES = {
 } as const;
 
 export type PathParams = {
+  [ROUTES.AGENT_PREVIEW_DETAILS]: {
+    agentId: string;
+  };
   [ROUTES.CHANNEL_DETAILS]: {
     channelId: string;
   };
@@ -42,6 +48,10 @@ declare module "react-router" {
   interface Register {
     params: PathParams;
   }
+}
+
+export function agentPreviewDetailsPath(agentId: string) {
+  return generatePath(ROUTES.AGENT_PREVIEW_DETAILS, { agentId });
 }
 
 export function channelDetailsPath(channelId: string) {

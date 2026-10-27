@@ -1,6 +1,12 @@
 import { useTranslation } from "react-i18next";
 import { Link, NavLink } from "react-router";
-import { Bell, ListFilter, UsersRound, type LucideIcon } from "lucide-react";
+import {
+  Bell,
+  Eye,
+  ListFilter,
+  UsersRound,
+  type LucideIcon,
+} from "lucide-react";
 
 import { useAuth } from "@/features/auth";
 import { useUnreadChatCount } from "@/features/chats";
@@ -226,6 +232,11 @@ export function Sidebar({
       label: t("aiTools"),
       items: [
         { label: t("aiAgents"), icon: robotIcon, dimmed: true },
+        {
+          label: t("aiAgentsPreview"),
+          to: ROUTES.AGENTS_PREVIEW,
+          icon: Eye,
+        },
         { label: t("knowledgeBase"), icon: booksIcon, dimmed: true },
         {
           label: t("messages"),
