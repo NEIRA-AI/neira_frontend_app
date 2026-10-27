@@ -231,7 +231,7 @@ export function Sidebar({
     {
       label: t("aiTools"),
       items: [
-        { label: t("aiAgents"), icon: robotIcon, dimmed: true },
+        { label: t("aiAgents"), to: ROUTES.AGENTS, icon: robotIcon },
         {
           label: t("aiAgentsPreview"),
           to: ROUTES.AGENTS_PREVIEW,

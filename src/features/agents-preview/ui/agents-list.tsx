@@ -3,6 +3,7 @@ import { MoreHorizontal } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
+import robot from "@/shared/assets/agent-robot.png";
 import { agentPreviewDetailsPath, ROUTES } from "@/shared/config/routes";
 import { cn } from "@/shared/lib/cn";
 
@@ -14,7 +15,6 @@ import instagramIcon from "../assets/instagram.svg";
 import pinIcon from "../assets/pin.svg";
 import playIcon from "../assets/play.svg";
 import plusIcon from "../assets/plus.svg";
-import robot from "../assets/robot.png";
 import stopIcon from "../assets/stop.svg";
 import telegramIcon from "../assets/telegram.svg";
 import warningIcon from "../assets/warning.svg";

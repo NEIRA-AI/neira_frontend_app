@@ -11,6 +11,7 @@ export const ROUTES = {
   VERIFY: "/auth/verify",
   INVITATION: "/invites/:token",
   DASHBOARD: "/dashboard",
+  AGENTS: "/agents",
   AGENTS_PREVIEW: "/agents-preview",
   AGENTS_PREVIEW_NEW: "/agents-preview/new",
   AGENT_PREVIEW_DETAILS: "/agents-preview/:agentId",

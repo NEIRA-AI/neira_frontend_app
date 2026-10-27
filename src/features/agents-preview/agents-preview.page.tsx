@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { ROUTES } from "@/shared/config/routes";
+import robot from "@/shared/assets/agent-robot.png";
 import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui/button";
 
@@ -13,7 +14,6 @@ import gridIcon from "./assets/grid.svg";
 import instagramIcon from "./assets/instagram.svg";
 import listIcon from "./assets/list.svg";
 import plusIcon from "./assets/plus.svg";
-import robot from "./assets/robot.png";
 import telegramIcon from "./assets/telegram.svg";
 import type { PreviewAgent } from "./model/preview-store";
 import { useAgentsPreviewStore } from "./model/preview-store";

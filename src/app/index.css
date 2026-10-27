@@ -26,6 +26,7 @@
   --color-ink-10: var(--ui-ink-10);
   --color-ink-5: var(--ui-ink-5);
   --color-line: var(--ui-line);
+  --color-agent-empty-border: var(--ui-agent-empty-border);
   --color-danger: var(--ui-danger);
   --color-danger-fill: var(--ui-danger-fill);
   --color-success: var(--ui-success);
@@ -73,6 +74,7 @@
   --ui-ink-10: rgb(26 22 53 / 10%);
   --ui-ink-5: rgb(26 22 53 / 5%);
   --ui-line: rgb(26 22 53 / 10%);
+  --ui-agent-empty-border: transparent;
   --ui-danger: #e0163f;
   --ui-danger-fill: #e0163f;
   --ui-success: #00b585;
@@ -141,6 +143,7 @@
   --ui-ink-10: rgb(235 235 245 / 10%);
   --ui-ink-5: rgb(235 235 245 / 5%);
   --ui-line: rgb(235 235 245 / 10%);
+  --ui-agent-empty-border: rgb(154 68 255 / 40%);
   --ui-danger: #ff6392;
   --ui-danger-fill: #e0163f;
   --ui-success: #81f4b8;
