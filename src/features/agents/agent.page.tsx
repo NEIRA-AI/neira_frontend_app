@@ -15,6 +15,7 @@ import { useAgentStatusToast } from "./hooks/use-agent-status-toast";
 import { useAgent } from "./model/use-agent";
 import { useUpdateAgentFlags } from "./model/use-update-agent-flags";
 import { AgentChatPanel } from "./ui/agent-chat-panel";
+import { AgentPromptEditor } from "./ui/agent-prompt-editor";
 import { AgentStatusToast } from "./ui/agent-status-toast";
 import { AgentVariablesPanel } from "./ui/agent-variables-panel";
 
@@ -32,7 +33,6 @@ function AgentDetail({
   const { t } = useTranslation("agents");
   const updateFlags = useUpdateAgentFlags(workspaceId);
   const [tab, setTab] = useState<AgentTab>("prompt");
-  const [prompt, setPrompt] = useState(agent.prompt);
   const [name, setName] = useState(agent.name);
   const [description, setDescription] = useState(agent.description);
   const { statusToast, setStatusToast } = useAgentStatusToast();
@@ -133,80 +133,66 @@ function AgentDetail({
         </div>
 
         <div className="min-w-0 px-4 pb-12 sm:px-6 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:pl-10 lg:pr-8">
-          {tab === "prompt" ? (
-            <div
-              aria-labelledby="agent-prompt-tab"
-              className="space-y-4"
-              id="agent-prompt-panel"
-              role="tabpanel"
-            >
-              <section className="rounded-2xl border border-line bg-surface p-4 sm:p-6">
-                <h2 className="text-base font-semibold">
-                  {t("detail.promptTitle")}
-                </h2>
-                <p className="mt-1 text-sm text-muted">
-                  {t("detail.promptHint")}
-                </p>
-                <textarea
-                  aria-label={t("detail.promptTitle")}
-                  className="mt-4 min-h-[320px] w-full resize-y rounded-xl border border-line bg-subtle px-4 py-3 text-sm leading-6 text-ink outline-none placeholder:text-muted/70 focus-visible:border-brand focus-visible:ring-3 focus-visible:ring-brand/15"
-                  onChange={(event) => setPrompt(event.target.value)}
-                  placeholder={t("detail.promptPlaceholder")}
-                  value={prompt}
+          <div
+            hidden={tab !== "prompt"}
+            aria-labelledby="agent-prompt-tab"
+            className="space-y-4"
+            id="agent-prompt-panel"
+            role="tabpanel"
+          >
+            <AgentPromptEditor
+              agentId={agent.id}
+              canManage={canManage}
+              workspaceId={workspaceId}
+            />
+            <AgentVariablesPanel />
+          </div>
+          <section
+            aria-labelledby="agent-settings-tab"
+            className="rounded-2xl border border-line bg-surface p-4 sm:p-6"
+            hidden={tab !== "settings"}
+            id="agent-settings-panel"
+            role="tabpanel"
+          >
+            <h2 className="text-base font-semibold">
+              {t("detail.settingsTitle")}
+            </h2>
+            <p className="mt-1 text-sm text-muted">
+              {t("detail.settingsHint")}
+            </p>
+            <div className="mt-6 space-y-5">
+              <div>
+                <label
+                  className="mb-2 block text-sm font-medium"
+                  htmlFor="agent-settings-name"
+                >
+                  {t("detail.name")}
+                </label>
+                <Input
+                  id="agent-settings-name"
+                  maxLength={120}
+                  onChange={(event) => setName(event.target.value)}
+                  value={name}
                 />
-                <p className="mt-3 text-xs text-muted">
-                  {t("detail.localOnly")}
-                </p>
-              </section>
-              <AgentVariablesPanel />
-            </div>
-          ) : (
-            <section
-              aria-labelledby="agent-settings-tab"
-              className="rounded-2xl border border-line bg-surface p-4 sm:p-6"
-              id="agent-settings-panel"
-              role="tabpanel"
-            >
-              <h2 className="text-base font-semibold">
-                {t("detail.settingsTitle")}
-              </h2>
-              <p className="mt-1 text-sm text-muted">
-                {t("detail.settingsHint")}
-              </p>
-              <div className="mt-6 space-y-5">
-                <div>
-                  <label
-                    className="mb-2 block text-sm font-medium"
-                    htmlFor="agent-settings-name"
-                  >
-                    {t("detail.name")}
-                  </label>
-                  <Input
-                    id="agent-settings-name"
-                    maxLength={120}
-                    onChange={(event) => setName(event.target.value)}
-                    value={name}
-                  />
-                </div>
-                <div>
-                  <label
-                    className="mb-2 block text-sm font-medium"
-                    htmlFor="agent-settings-description"
-                  >
-                    {t("detail.description")}
-                  </label>
-                  <textarea
-                    className="min-h-28 w-full resize-y rounded-xl border border-line bg-surface px-4 py-3 text-sm leading-6 text-ink outline-none focus-visible:border-brand focus-visible:ring-3 focus-visible:ring-brand/15"
-                    id="agent-settings-description"
-                    maxLength={2000}
-                    onChange={(event) => setDescription(event.target.value)}
-                    value={description}
-                  />
-                </div>
               </div>
-              <p className="mt-3 text-xs text-muted">{t("detail.localOnly")}</p>
-            </section>
-          )}
+              <div>
+                <label
+                  className="mb-2 block text-sm font-medium"
+                  htmlFor="agent-settings-description"
+                >
+                  {t("detail.description")}
+                </label>
+                <textarea
+                  className="min-h-28 w-full resize-y rounded-xl border border-line bg-surface px-4 py-3 text-sm leading-6 text-ink outline-none focus-visible:border-brand focus-visible:ring-3 focus-visible:ring-brand/15"
+                  id="agent-settings-description"
+                  maxLength={2000}
+                  onChange={(event) => setDescription(event.target.value)}
+                  value={description}
+                />
+              </div>
+            </div>
+            <p className="mt-3 text-xs text-muted">{t("detail.localOnly")}</p>
+          </section>
         </div>
       </div>
       <AgentChatPanel agentName={agent.name} />

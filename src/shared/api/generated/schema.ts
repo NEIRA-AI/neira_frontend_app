@@ -688,6 +688,42 @@ export interface paths {
     patch: operations["update_agent_flags_api_v1_agents__agent_id__patch"];
     trace?: never;
   };
+  "/api/v1/agents/{agent_id}/prompt-versions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Prompt Versions */
+    get: operations["list_prompt_versions_api_v1_agents__agent_id__prompt_versions_get"];
+    put?: never;
+    /** Create Prompt Version */
+    post: operations["create_prompt_version_api_v1_agents__agent_id__prompt_versions_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/agents/{agent_id}/prompt-versions/{version_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Prompt Version */
+    get: operations["get_prompt_version_api_v1_agents__agent_id__prompt_versions__version_id__get"];
+    /** Update Prompt Version */
+    put: operations["update_prompt_version_api_v1_agents__agent_id__prompt_versions__version_id__put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/channels/validate": {
     parameters: {
       query?: never;
@@ -1572,8 +1608,6 @@ export interface components {
       name: string;
       /** Description */
       description: string;
-      /** Prompt */
-      prompt: string;
       /** Is Active */
       is_active: boolean;
       /** Is Pinned */
@@ -2786,6 +2820,74 @@ export interface components {
       name: string;
       /** Telegram */
       telegram: string | null;
+    };
+    /** PromptVersionCreate */
+    PromptVersionCreate: {
+      /** Content */
+      content: string;
+    };
+    /** PromptVersionRead */
+    PromptVersionRead: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Agent Id
+       * Format: uuid
+       */
+      agent_id: string;
+      /** Version Number */
+      version_number: number;
+      /** Revision */
+      revision: number;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /** Content */
+      content: string;
+    };
+    /** PromptVersionSummary */
+    PromptVersionSummary: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Agent Id
+       * Format: uuid
+       */
+      agent_id: string;
+      /** Version Number */
+      version_number: number;
+      /** Revision */
+      revision: number;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
+    /** PromptVersionUpdate */
+    PromptVersionUpdate: {
+      /** Content */
+      content: string;
+      /** Expected Revision */
+      expected_revision: number;
     };
     /** RegisterRequest */
     RegisterRequest: {
@@ -4445,6 +4547,148 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AgentRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_prompt_versions_api_v1_agents__agent_id__prompt_versions_get: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PromptVersionSummary"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_prompt_version_api_v1_agents__agent_id__prompt_versions_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PromptVersionCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PromptVersionRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_prompt_version_api_v1_agents__agent_id__prompt_versions__version_id__get: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+        version_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PromptVersionRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_prompt_version_api_v1_agents__agent_id__prompt_versions__version_id__put: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+        version_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PromptVersionUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PromptVersionRead"];
         };
       };
       /** @description Validation Error */

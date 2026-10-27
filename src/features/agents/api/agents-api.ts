@@ -5,11 +5,26 @@ export type AgentRead = components["schemas"]["AgentRead"];
 export type AgentCreate = components["schemas"]["AgentCreate"];
 export type AgentFlagsUpdate = components["schemas"]["AgentFlagsUpdate"];
 
+export type PromptVersionSummary =
+  components["schemas"]["PromptVersionSummary"];
+export type PromptVersionRead = components["schemas"]["PromptVersionRead"];
+export type PromptVersionCreate = components["schemas"]["PromptVersionCreate"];
+export type PromptVersionUpdate = components["schemas"]["PromptVersionUpdate"];
+
 export const agentsQueryKey = (workspaceId: string) =>
   ["private", "agents", workspaceId] as const;
 
 export const agentQueryKey = (workspaceId: string, agentId: string) =>
   ["private", "agents", workspaceId, agentId] as const;
+
+export const promptVersionsQueryKey = (workspaceId: string, agentId: string) =>
+  [...agentQueryKey(workspaceId, agentId), "prompt-versions"] as const;
+
+export const promptVersionQueryKey = (
+  workspaceId: string,
+  agentId: string,
+  versionId: string,
+) => [...promptVersionsQueryKey(workspaceId, agentId), versionId] as const;
 
 export async function listAgents(): Promise<AgentRead[]> {
   const { data } = await api.get<AgentRead[]>("/agents", { workspace: true });
@@ -45,4 +60,51 @@ export async function updateAgentFlags({
 
 export async function deleteAgent(id: string): Promise<void> {
   await api.delete(`/agents/${encodeURIComponent(id)}`, { workspace: true });
+}
+
+export async function listPromptVersions(
+  agentId: string,
+): Promise<PromptVersionSummary[]> {
+  const { data } = await api.get<PromptVersionSummary[]>(
+    `/agents/${encodeURIComponent(agentId)}/prompt-versions`,
+    { workspace: true },
+  );
+  return data;
+}
+
+export async function getPromptVersion(
+  agentId: string,
+  versionId: string,
+): Promise<PromptVersionRead> {
+  const { data } = await api.get<PromptVersionRead>(
+    `/agents/${encodeURIComponent(agentId)}/prompt-versions/${encodeURIComponent(versionId)}`,
+    { workspace: true },
+  );
+  return data;
+}
+
+export async function createPromptVersion(
+  agentId: string,
+  content: PromptVersionCreate["content"],
+): Promise<PromptVersionRead> {
+  const { data } = await api.post<PromptVersionRead>(
+    `/agents/${encodeURIComponent(agentId)}/prompt-versions`,
+    { content },
+    { workspace: true },
+  );
+  return data;
+}
+
+export async function updatePromptVersion(
+  agentId: string,
+  versionId: string,
+  content: PromptVersionUpdate["content"],
+  expectedRevision: PromptVersionUpdate["expected_revision"],
+): Promise<PromptVersionRead> {
+  const { data } = await api.put<PromptVersionRead>(
+    `/agents/${encodeURIComponent(agentId)}/prompt-versions/${encodeURIComponent(versionId)}`,
+    { content, expected_revision: expectedRevision },
+    { workspace: true },
+  );
+  return data;
 }
