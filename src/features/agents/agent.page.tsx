@@ -35,6 +35,7 @@ function AgentDetail({
   const [tab, setTab] = useState<AgentTab>("prompt");
   const [name, setName] = useState(agent.name);
   const [description, setDescription] = useState(agent.description);
+  const [hasUnsavedPrompt, setHasUnsavedPrompt] = useState(false);
   const { statusToast, setStatusToast } = useAgentStatusToast();
 
   async function handleStatusChange(active: boolean) {
@@ -143,6 +144,7 @@ function AgentDetail({
             <AgentPromptEditor
               agentId={agent.id}
               canManage={canManage}
+              onDirtyChange={setHasUnsavedPrompt}
               workspaceId={workspaceId}
             />
             <AgentVariablesPanel />
@@ -195,7 +197,13 @@ function AgentDetail({
           </section>
         </div>
       </div>
-      <AgentChatPanel agentName={agent.name} />
+      <AgentChatPanel
+        agentId={agent.id}
+        agentName={agent.name}
+        canManage={canManage}
+        hasUnsavedPrompt={hasUnsavedPrompt}
+        workspaceId={workspaceId}
+      />
       {statusToast && (
         <AgentStatusToast
           active={statusToast.active}
@@ -261,7 +269,7 @@ export function Component() {
     <AgentDetail
       agent={agentQuery.data}
       canManage={canManage}
-      key={agentQuery.data.id}
+      key={`${workspaceId}:${agentQuery.data.id}`}
       workspaceId={workspaceId ?? ""}
     />
   );

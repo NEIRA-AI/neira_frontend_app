@@ -651,6 +651,109 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/agents/test-models": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Test Models */
+    get: operations["list_test_models_api_v1_agents_test_models_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/agents/{agent_id}/test-sessions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Test Sessions */
+    get: operations["list_test_sessions_api_v1_agents__agent_id__test_sessions_get"];
+    put?: never;
+    /** Create Test Session */
+    post: operations["create_test_session_api_v1_agents__agent_id__test_sessions_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/agents/{agent_id}/test-sessions/{session_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Test Session */
+    get: operations["get_test_session_api_v1_agents__agent_id__test_sessions__session_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/agents/{agent_id}/test-sessions/{session_id}/messages": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Send Test Message */
+    post: operations["send_test_message_api_v1_agents__agent_id__test_sessions__session_id__messages_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/agents/{agent_id}/test-sessions/{session_id}/messages/stream": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Stream Test Message */
+    post: operations["stream_test_message_api_v1_agents__agent_id__test_sessions__session_id__messages_stream_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/agents/{agent_id}/test-runs/{run_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Test Run */
+    get: operations["get_test_run_api_v1_agents__agent_id__test_runs__run_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/agents": {
     parameters: {
       query?: never;
@@ -1622,6 +1725,109 @@ export interface components {
        * Format: date-time
        */
       updated_at: string;
+    };
+    /** AgentRunRead */
+    AgentRunRead: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "running" | "completed" | "failed";
+      /** Error Code */
+      error_code: string | null;
+      /** Model Id */
+      model_id: string;
+      /**
+       * Prompt Version Id
+       * Format: uuid
+       */
+      prompt_version_id: string;
+      /** Prompt Version Number */
+      prompt_version_number: number;
+      /** Prompt Revision */
+      prompt_revision: number;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Completed At */
+      completed_at: string | null;
+      /** Prompt Content */
+      prompt_content: string;
+      /** Request Messages */
+      request_messages: {
+        [key: string]: string;
+      }[];
+      /** Provider Response Id */
+      provider_response_id: string | null;
+      /** Prompt Tokens */
+      prompt_tokens: number | null;
+      /** Completion Tokens */
+      completion_tokens: number | null;
+      /** Steps */
+      steps: components["schemas"]["AgentRunStepRead"][];
+    };
+    /** AgentRunStepRead */
+    AgentRunStepRead: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Step Index */
+      step_index: number;
+      /** Kind */
+      kind: string;
+      /** Status */
+      status: string;
+      /** Details */
+      details: {
+        [key: string]: unknown;
+      };
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+    };
+    /** AgentRunSummary */
+    AgentRunSummary: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "running" | "completed" | "failed";
+      /** Error Code */
+      error_code: string | null;
+      /** Model Id */
+      model_id: string;
+      /**
+       * Prompt Version Id
+       * Format: uuid
+       */
+      prompt_version_id: string;
+      /** Prompt Version Number */
+      prompt_version_number: number;
+      /** Prompt Revision */
+      prompt_revision: number;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Completed At */
+      completed_at: string | null;
     };
     /** AvatarResponse */
     AvatarResponse: {
@@ -3033,6 +3239,150 @@ export interface components {
           )
         | null;
     };
+    /** TestMessageCreate */
+    TestMessageCreate: {
+      /** Content */
+      content: string;
+      /** Client Message Id */
+      client_message_id?: string | null;
+    };
+    /** TestMessageRead */
+    TestMessageRead: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Client Message Id */
+      client_message_id: string | null;
+      /**
+       * Role
+       * @enum {string}
+       */
+      role: "user" | "assistant";
+      /** Content */
+      content: string;
+      /**
+       * Run Id
+       * Format: uuid
+       */
+      run_id: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+    };
+    /** TestMessageResponse */
+    TestMessageResponse: {
+      user_message: components["schemas"]["TestMessageRead"];
+      assistant_message: components["schemas"]["TestMessageRead"] | null;
+      run: components["schemas"]["AgentRunSummary"];
+    };
+    /** TestModelCatalog */
+    TestModelCatalog: {
+      /** Models */
+      models: components["schemas"]["TestModelRead"][];
+      /** Default Model Id */
+      default_model_id: string;
+      /** Configured */
+      configured: boolean;
+    };
+    /** TestModelRead */
+    TestModelRead: {
+      /** Id */
+      id: string;
+      /** Label */
+      label: string;
+      /** Provider */
+      provider: string;
+    };
+    /** TestSessionCreate */
+    TestSessionCreate: {
+      /**
+       * Prompt Version Id
+       * Format: uuid
+       */
+      prompt_version_id: string;
+      /** Model Id */
+      model_id: string;
+    };
+    /** TestSessionRead */
+    TestSessionRead: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Agent Id
+       * Format: uuid
+       */
+      agent_id: string;
+      /**
+       * Prompt Version Id
+       * Format: uuid
+       */
+      prompt_version_id: string;
+      /** Prompt Version Number */
+      prompt_version_number: number;
+      /** Prompt Revision */
+      prompt_revision: number;
+      /** Model Id */
+      model_id: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /** Message Count */
+      message_count: number;
+      /** Messages */
+      messages: components["schemas"]["TestMessageRead"][];
+      /** Runs */
+      runs: components["schemas"]["AgentRunSummary"][];
+    };
+    /** TestSessionSummary */
+    TestSessionSummary: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Agent Id
+       * Format: uuid
+       */
+      agent_id: string;
+      /**
+       * Prompt Version Id
+       * Format: uuid
+       */
+      prompt_version_id: string;
+      /** Prompt Version Number */
+      prompt_version_number: number;
+      /** Prompt Revision */
+      prompt_revision: number;
+      /** Model Id */
+      model_id: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /** Message Count */
+      message_count: number;
+    };
     /** TokenResponse */
     TokenResponse: {
       /** Access Token */
@@ -4381,6 +4731,254 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_test_models_api_v1_agents_test_models_get: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TestModelCatalog"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_test_sessions_api_v1_agents__agent_id__test_sessions_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+        offset?: number;
+      };
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TestSessionSummary"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_test_session_api_v1_agents__agent_id__test_sessions_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TestSessionCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TestSessionRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_test_session_api_v1_agents__agent_id__test_sessions__session_id__get: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+        session_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TestSessionRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  send_test_message_api_v1_agents__agent_id__test_sessions__session_id__messages_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+        session_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TestMessageCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TestMessageResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  stream_test_message_api_v1_agents__agent_id__test_sessions__session_id__messages_stream_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+        session_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TestMessageCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_test_run_api_v1_agents__agent_id__test_runs__run_id__get: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+        run_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AgentRunRead"];
+        };
       };
       /** @description Validation Error */
       422: {

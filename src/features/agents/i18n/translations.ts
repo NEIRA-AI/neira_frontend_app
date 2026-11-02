@@ -115,16 +115,105 @@ const ru = {
     localOnly: "Пока изменения в полях не сохраняются.",
   },
   chat: {
-    title: "Чат с агентом",
+    title: "Тестовый чат",
+    forAgent: "Тестовый чат с агентом «{{name}}»",
     resizeLabel: "Изменить ширину чата",
     resizeValue: "Ширина чата: {{width}} пикселей",
     resizeHelp:
       "Стрелки влево и вправо меняют ширину чата. Двойной щелчок возвращает исходный размер.",
-    emptyTitle: "Чат пока недоступен",
+    historyLabel: "История тестов",
+    newSession: "Новый тест",
+    newSessionOption: "Новый тест без истории",
+    sessionOption: "Тест · {{date}}",
+    promptVersionLabel: "Версия промпта",
+    modelLabel: "Модель",
+    unsavedPromptNotice:
+      "Сохраните изменения промпта, чтобы проверить их в новом тесте.",
+    emptyTitle: "Проверьте агента в чате",
     emptyDescription:
-      "Здесь можно будет проверять ответы агента, когда мы подключим модель.",
+      "Выберите сохранённую версию промпта и модель, затем отправьте сообщение.",
+    loading: "Загружаем тестовый чат…",
+    loadError: "Не удалось загрузить тестовый чат.",
+    modelsError: "Не удалось загрузить список моделей.",
+    versionsError: "Не удалось загрузить версии промпта.",
+    providerNotConfigured: "Для тестового чата не настроен ключ модели.",
+    noModels: "Для тестового чата пока нет доступных моделей.",
+    noVersions: "У агента нет сохранённой версии промпта.",
+    retry: "Повторить",
+    thinking: "Думаю…",
+    streaming: "Ответ появляется в чате…",
+    streamInterrupted:
+      "Соединение прервалось. Ждём сохранённый ответ с сервера.",
+    reconnect: "Подключиться снова",
+    partialReply: "Часть ответа не сохранена: запуск завершился с ошибкой.",
+    sendError: "Не удалось отправить сообщение. Можно повторить попытку.",
+    errorNotConfigured: "Ключ модели не настроен. Проверьте настройки сервера.",
+    errorAuth: "Модель отклонила ключ доступа. Проверьте ключ OpenRouter.",
+    errorCredits: "На счёте OpenRouter недостаточно средств для вызова модели.",
+    errorModelUnavailable:
+      "Эта модель сейчас недоступна. Выберите другую и начните новый тест.",
+    errorRateLimited:
+      "Превышен лимит запросов к модели. Повторите позже в новом тесте.",
+    errorTimeout:
+      "Модель не ответила вовремя. Проверьте детали запуска и начните новый тест.",
+    errorUnavailable:
+      "Сервис модели временно недоступен. Повторите позже в новом тесте.",
+    errorContextTooLarge:
+      "Переписка или промпт слишком длинные. Начните новый тест с более коротким промптом.",
+    errorInterrupted: "Запуск прервался. Начните новый тест.",
+    errorGeneric: "Модель не смогла ответить. Проверьте детали запуска.",
+    runDetails: "Детали запуска",
+    traceLoading: "Загружаем детали запуска…",
+    traceDescription: "Контекст, параметры и ход этого теста.",
+    traceError: "Не удалось загрузить детали запуска.",
+    traceErrorCode: "Код ошибки: {{code}}",
+    traceEmpty: "Шагов запуска пока нет.",
+    traceStatusLabel: "Статус",
+    traceTokensLabel: "Токены промпта / ответа",
+    traceContextTitle: "Контекст запуска",
+    traceContextSent:
+      "Эти сообщения были переданы модели в показанном порядке.",
+    traceContextPrepared:
+      "Сообщения подготовлены для модели в показанном порядке.",
+    traceContextNotSent:
+      "Запрос не отправлен модели: промпт и сообщение превысили допустимый объём даже после сокращения истории.",
+    traceContextNoPrompt:
+      "Системный промпт пуст, поэтому инструкция не добавлена в запрос.",
+    traceContextHistory:
+      "Из истории включено {{included}} из {{available}} сообщений.",
+    traceContextNoHistory:
+      "В контекст не вошли сообщения из предыдущей переписки.",
+    traceContextOmittedByLimit:
+      "Из-за ограничения длины истории не вошло старых сообщений: {{count}}.",
+    traceContextOmittedByBudget:
+      "Чтобы уложиться в допустимый объём контекста, не вошло старых сообщений: {{count}}.",
+    traceContextOmittedLegacy: "Не вошло старых сообщений: {{count}}.",
+    traceContextExcludedFailed:
+      "Сообщения из неудачных запусков не включены: {{count}}.",
+    traceContextExcludedRunning:
+      "Сообщения из незавершённых запусков не включены: {{count}}.",
+    traceContextMessages: "Сообщения в контексте: {{count}}",
+    traceContextEmpty: "Сообщений для модели нет.",
+    traceContextSystem: "Инструкция агента",
+    traceContextPreviousUser: "Предыдущее сообщение пользователя",
+    traceContextCurrentUser: "Текущее сообщение пользователя",
+    traceContextAssistant: "Предыдущий ответ агента",
+    traceContextOther: "Другое сообщение",
+    traceContextExpand: "Показать полностью",
+    traceStepDetails: "Данные шага",
+    stepContext: "Подготовка контекста",
+    stepModel: "Вызов модели",
+    stepInterruption: "Прерывание",
+    stepOther: "Другой шаг",
+    traceCompleted: "Завершён",
+    traceFailed: "Ошибка",
+    traceRunning: "Выполняется",
+    traceStep: "Шаг {{number}}",
+    traceClose: "Закрыть",
+    readOnly:
+      "Отправлять сообщения в тестовый чат могут владелец и администратор пространства.",
     inputPlaceholder: "Напишите сообщение…",
-    unavailable: "Отправка сообщений появится позже",
+    send: "Отправить сообщение",
   },
 };
 
@@ -244,16 +333,106 @@ const en = {
     localOnly: "Changes to these fields are not saved yet.",
   },
   chat: {
-    title: "Chat with agent",
+    title: "Test chat",
+    forAgent: "Test chat with {{name}}",
     resizeLabel: "Resize agent chat",
     resizeValue: "Chat width: {{width}} pixels",
     resizeHelp:
       "Use the left and right arrows to resize the chat. Double-click to reset its width.",
-    emptyTitle: "Chat is not available yet",
+    historyLabel: "Test history",
+    newSession: "New test",
+    newSessionOption: "New test with no history",
+    sessionOption: "Test · {{date}}",
+    promptVersionLabel: "Prompt version",
+    modelLabel: "Model",
+    unsavedPromptNotice: "Save your prompt changes to try them in a new test.",
+    emptyTitle: "Test the agent in chat",
     emptyDescription:
-      "You will be able to test agent replies here once a model is connected.",
+      "Choose a saved prompt version and model, then send a message.",
+    loading: "Loading test chat…",
+    loadError: "Could not load the test chat.",
+    modelsError: "Could not load the model list.",
+    versionsError: "Could not load the prompt versions.",
+    providerNotConfigured: "The model key is not configured for the test chat.",
+    noModels: "No models are available for the test chat yet.",
+    noVersions: "This agent has no saved prompt version.",
+    retry: "Retry",
+    thinking: "Thinking…",
+    streaming: "The reply is appearing in chat…",
+    streamInterrupted:
+      "The connection dropped. Waiting for the saved reply from the server.",
+    reconnect: "Reconnect",
+    partialReply: "Partial reply was not saved: the run failed.",
+    sendError: "Could not send the message. You can try again.",
+    errorNotConfigured:
+      "The model key is not configured. Check the server settings.",
+    errorAuth: "The model rejected the access key. Check the OpenRouter key.",
+    errorCredits:
+      "The OpenRouter account has insufficient credits for this model call.",
+    errorModelUnavailable:
+      "This model is unavailable. Choose another and start a new test.",
+    errorRateLimited:
+      "The model rate limit was reached. Try again later in a new test.",
+    errorTimeout:
+      "The model did not respond in time. Check the run details and start a new test.",
+    errorUnavailable:
+      "The model service is temporarily unavailable. Try again later in a new test.",
+    errorContextTooLarge:
+      "The conversation or prompt is too long. Start a new test with a shorter prompt.",
+    errorInterrupted: "The run was interrupted. Start a new test.",
+    errorGeneric: "The model could not reply. Check the run details.",
+    runDetails: "Run details",
+    traceLoading: "Loading run details…",
+    traceDescription: "Context, settings, and progress of this test.",
+    traceError: "Could not load run details.",
+    traceErrorCode: "Error code: {{code}}",
+    traceEmpty: "No run steps yet.",
+    traceStatusLabel: "Status",
+    traceTokensLabel: "Prompt / response tokens",
+    traceContextTitle: "Run context",
+    traceContextSent:
+      "These messages were sent to the model in the order shown.",
+    traceContextPrepared:
+      "These messages were prepared for the model in the order shown.",
+    traceContextNotSent:
+      "The request was not sent to the model: the prompt and message were still too large after shortening the history.",
+    traceContextNoPrompt:
+      "The system prompt is empty, so no instruction was added to the request.",
+    traceContextHistory:
+      "History included: {{included}} of {{available}} messages.",
+    traceContextNoHistory:
+      "No messages from the previous conversation were included.",
+    traceContextOmittedByLimit:
+      "Older messages left out by the history limit: {{count}}.",
+    traceContextOmittedByBudget:
+      "Older messages left out to fit the context size limit: {{count}}.",
+    traceContextOmittedLegacy: "Older messages left out: {{count}}.",
+    traceContextExcludedFailed:
+      "Messages from failed runs were not included: {{count}}.",
+    traceContextExcludedRunning:
+      "Messages from unfinished runs were not included: {{count}}.",
+    traceContextMessages: "Messages in context: {{count}}",
+    traceContextEmpty: "No messages were prepared for the model.",
+    traceContextSystem: "Agent instruction",
+    traceContextPreviousUser: "Previous user message",
+    traceContextCurrentUser: "Current user message",
+    traceContextAssistant: "Previous agent reply",
+    traceContextOther: "Other message",
+    traceContextExpand: "Show full text",
+    traceStepDetails: "Step data",
+    stepContext: "Build context",
+    stepModel: "Call model",
+    stepInterruption: "Interruption",
+    stepOther: "Other step",
+    traceCompleted: "Completed",
+    traceFailed: "Failed",
+    traceRunning: "Running",
+    traceStep: "Step {{number}}",
+    traceClose: "Close",
+    readOnly:
+      "Only workspace owners and admins can send messages in the test chat.",
     inputPlaceholder: "Write a message…",
-    unavailable: "Messaging will be available later",
+    send: "Send message",
   },
 } satisfies typeof ru;
 

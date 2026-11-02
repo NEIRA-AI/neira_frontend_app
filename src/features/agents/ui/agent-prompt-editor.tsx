@@ -2,7 +2,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { isAxiosError } from "axios";
 import { Check, ChevronDown, History, RotateCcw, Save, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/shared/ui/button";
@@ -25,10 +25,12 @@ export function AgentPromptEditor({
   agentId,
   workspaceId,
   canManage,
+  onDirtyChange,
 }: {
   agentId: string;
   workspaceId: string;
   canManage: boolean;
+  onDirtyChange?: (dirty: boolean) => void;
 }) {
   const { t, i18n } = useTranslation("agents");
   const versionsQuery = usePromptVersions(workspaceId, agentId);
@@ -47,6 +49,10 @@ export function AgentPromptEditor({
 
   const hasUnsavedDraft =
     editorDraft !== null && editorDraft.content !== editorDraft.savedContent;
+
+  useEffect(() => {
+    onDirtyChange?.(hasUnsavedDraft);
+  }, [hasUnsavedDraft, onDirtyChange]);
   const selectedVersionId =
     selectedOverride !== undefined
       ? selectedOverride
