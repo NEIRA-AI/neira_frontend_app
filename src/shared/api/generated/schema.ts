@@ -1871,6 +1871,7 @@ export interface components {
       completion_tokens: number | null;
       /** Steps */
       steps: components["schemas"]["AgentRunStepRead"][];
+      time_context: components["schemas"]["TimeContextRead"] | null;
     };
     /** AgentRunStepRead */
     AgentRunStepRead: {
@@ -3586,6 +3587,45 @@ export interface components {
       updated_at: string;
       /** Message Count */
       message_count: number;
+    };
+    /** TimeContextRead */
+    TimeContextRead: {
+      /**
+       * Observed At Utc
+       * Format: date-time
+       */
+      observed_at_utc: string;
+      /**
+       * Observed At Local
+       * Format: date-time
+       */
+      observed_at_local: string;
+      /**
+       * Message At Utc
+       * Format: date-time
+       */
+      message_at_utc: string;
+      /**
+       * Message At Local
+       * Format: date-time
+       */
+      message_at_local: string;
+      /** Timezone */
+      timezone: string;
+      /**
+       * Timezone Source
+       * @enum {string}
+       */
+      timezone_source: "workspace" | "agent" | "operation";
+      /** Date */
+      date: string;
+      /** Weekday */
+      weekday: string;
+      /**
+       * Week Starts On
+       * @constant
+       */
+      week_starts_on: "monday";
     };
     /** TimezonesResponse */
     TimezonesResponse: {

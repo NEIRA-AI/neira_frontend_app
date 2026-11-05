@@ -11,7 +11,12 @@ import {
   testRunErrorKey,
   testRunStatusKey,
   testRunStepKey,
+  testRunToolKey,
 } from "./agent-test-labels";
+import {
+  AgentRunTimeContext,
+  AgentRunToolResult,
+} from "./agent-run-time-context";
 
 function readCount(details: Record<string, unknown>, key: string) {
   const value = details[key];
@@ -115,7 +120,11 @@ function RunContext({ run }: { run: AgentRunRead }) {
               const content = message.content ?? "";
               const label =
                 message.role === "system"
-                  ? t("chat.traceContextSystem")
+                  ? t(
+                      content.startsWith("NEIRA trusted time context")
+                        ? "chat.traceContextTime"
+                        : "chat.traceContextSystem",
+                    )
                   : message.role === "assistant"
                     ? t("chat.traceContextAssistant")
                     : message.role === "user" && index === currentUserIndex
@@ -240,6 +249,9 @@ export function AgentTestRunDialog({
                   </div>
                 )}
               </dl>
+              {run.time_context && (
+                <AgentRunTimeContext context={run.time_context} />
+              )}
               <section className="rounded-xl border border-line p-4">
                 <h3 className="text-sm font-semibold">
                   {t("modelConfiguration.parametersTitle")}
@@ -306,12 +318,22 @@ export function AgentTestRunDialog({
                       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                         <span className="font-medium">
                           {t("chat.traceStep", { number: step.step_index + 1 })}
-                          : {t(testRunStepKey(step.kind))}
+                          :{" "}
+                          {t(
+                            step.kind === "tool_call"
+                              ? testRunToolKey(step.details.name)
+                              : step.kind === "model_call" && run.time_context
+                                ? "chat.stepAgentResponse"
+                                : testRunStepKey(step.kind),
+                          )}
                         </span>
                         <span className="text-muted">
                           {t(testRunStatusKey(step.status))}
                         </span>
                       </div>
+                      {step.kind === "tool_call" && (
+                        <AgentRunToolResult details={step.details} />
+                      )}
                       {Object.keys(step.details).length > 0 && (
                         <details className="mt-2 text-xs text-muted">
                           <summary className="cursor-pointer">

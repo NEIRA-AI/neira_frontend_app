@@ -248,6 +248,31 @@ const ru = {
     errorContextTooLarge:
       "Переписка или промпт слишком длинные. Начните новый тест с более коротким промптом.",
     errorInterrupted: "Запуск прервался. Начните новый тест.",
+    errorToolLimit:
+      "Агенту не удалось завершить расчёт за допустимое число шагов. Проверьте детали запуска и попробуйте уточнить запрос.",
+    errorToolContext:
+      "Результаты инструментов не поместились в контекст модели. Попробуйте сократить запрос.",
+    errorToolExecution:
+      "Не удалось выполнить инструмент. Проверьте детали запуска и повторите запрос.",
+    timeContextTitle: "Дата и время запуска",
+    timeAtRun: "На момент запуска",
+    timeAtMessage: "Время сообщения пользователя",
+    timeSourceWorkspace: "Часовой пояс аккаунта",
+    timeSourceAgent: "Часовой пояс агента",
+    timeSourceOperation: "Часовой пояс операции",
+    timeContextDescription:
+      "Это время было передано агенту. Даты в предыдущих репликах отсчитываются от времени тех реплик. Неделя начинается в понедельник.",
+    traceContextTime: "Дата, время и временные метки переписки",
+    stepAgentResponse: "Формирование ответа",
+    stepModelTurn: "Обращение к модели",
+    stepTool: "Выполнение инструмента",
+    timeToolCurrent: "Определение текущего времени",
+    timeToolShift: "Расчёт даты и времени",
+    timeToolPeriod: "Расчёт границ периода",
+    timeToolError: "Инструмент вернул ошибку. Причина доступна в данных шага.",
+    timeMonthEndAdjustment: "День скорректирован на последний день месяца.",
+    timeEmptyPeriod:
+      "Этот день был пропущен при изменении часового пояса: интервал не содержит времени.",
     errorGeneric: "Модель не смогла ответить. Проверьте детали запуска.",
     runDetails: "Детали запуска",
     traceLoading: "Загружаем детали запуска…",
@@ -552,6 +577,33 @@ const en = {
     errorContextTooLarge:
       "The conversation or prompt is too long. Start a new test with a shorter prompt.",
     errorInterrupted: "The run was interrupted. Start a new test.",
+    errorToolLimit:
+      "The agent could not finish within the allowed number of steps. Check the run details and try a more specific request.",
+    errorToolContext:
+      "Tool results exceeded the model context size. Try a shorter request.",
+    errorToolExecution:
+      "A tool could not run. Check the run details and try again.",
+    timeContextTitle: "Run date and time",
+    timeAtRun: "At the start of the run",
+    timeAtMessage: "User message time",
+    timeSourceWorkspace: "Account time zone",
+    timeSourceAgent: "Agent time zone",
+    timeSourceOperation: "Operation time zone",
+    timeContextDescription:
+      "This time was supplied to the agent. Relative dates in earlier messages use those messages’ timestamps. Weeks start on Monday.",
+    traceContextTime: "Date, time and conversation timestamps",
+    stepAgentResponse: "Compose response",
+    stepModelTurn: "Model request",
+    stepTool: "Run tool",
+    timeToolCurrent: "Read current time",
+    timeToolShift: "Calculate date and time",
+    timeToolPeriod: "Calculate calendar period",
+    timeToolError:
+      "The tool returned an error. Its details are available in the step data.",
+    timeMonthEndAdjustment:
+      "The day was adjusted to the last day of the month.",
+    timeEmptyPeriod:
+      "This date was skipped by a time zone change: the interval is empty.",
     errorGeneric: "The model could not reply. Check the run details.",
     runDetails: "Run details",
     traceLoading: "Loading run details…",
