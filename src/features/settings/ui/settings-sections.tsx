@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import { useSignOut } from "@/features/auth";
+import { useAuth, useSignOut } from "@/features/auth";
 import { LanguageSwitcher } from "@/features/change-language";
 import { ThemeSwitcher } from "@/features/change-theme";
-import { Badge } from "@/shared/ui/badge";
+import { WorkspaceTimezonePicker } from "@/features/workspaces";
 import { Card } from "@/shared/ui/card";
 
 import { SettingsRow } from "./settings-row";
@@ -31,6 +31,8 @@ export function SettingsSection({
 
 export function InterfaceSettings() {
   const { t } = useTranslation("settings");
+  const { workspaces, workspaceId } = useAuth();
+  const workspace = workspaces.find((item) => item.id === workspaceId);
 
   return (
     <SettingsSection title={t("interface")}>
@@ -42,7 +44,11 @@ export function InterfaceSettings() {
           <ThemeSwitcher className={selectClassName} />
         </SettingsRow>
         <SettingsRow divider label={t("accountTimezone")}>
-          <Badge>{t("comingSoon")}</Badge>
+          {workspace ? (
+            <WorkspaceTimezonePicker key={workspace.id} workspace={workspace} />
+          ) : (
+            "—"
+          )}
         </SettingsRow>
       </Card>
     </SettingsSection>

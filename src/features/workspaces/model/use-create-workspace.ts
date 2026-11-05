@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 
 import { useAuth } from "@/features/auth";
+import { browserTimezone } from "@/shared/lib/browser-timezone";
 
 import {
   createWorkspace,
@@ -12,7 +13,7 @@ export function useCreateWorkspace() {
 
   return useMutation({
     mutationFn: (input: WorkspaceNameInput & { switchToNew: boolean }) =>
-      createWorkspace({ name: input.name }),
+      createWorkspace({ name: input.name, timezone: browserTimezone() }),
     onSuccess: (created, input) => {
       updateCurrentUser(
         (current) => ({

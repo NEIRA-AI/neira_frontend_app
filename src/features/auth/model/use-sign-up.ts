@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 
 import { ROUTES } from "@/shared/config/routes";
+import { browserTimezone } from "@/shared/lib/browser-timezone";
 
 import { authErrorKey } from "./auth-error";
 import type { InvitationAuthDetails } from "./auth-return-path";
@@ -56,6 +57,7 @@ export function useSignUp(invitation?: InvitationAuthDetails | null) {
     try {
       const email = await register({
         ...result.data,
+        timezone: browserTimezone(),
         ...(invitation ? { invitation_token: invitation.token } : {}),
       });
       void navigate(ROUTES.VERIFY, { state: { email, invitation } });

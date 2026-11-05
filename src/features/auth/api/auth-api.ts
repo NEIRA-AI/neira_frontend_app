@@ -33,6 +33,7 @@ const workspaceSchema = z.object({
   id: z.string(),
   name: z.string(),
   role: z.string(),
+  timezone: z.string().min(1),
 });
 
 const userSchema = z.object({

@@ -34,6 +34,16 @@ const ru = {
   lastWorkspaceError: "Нельзя удалить своё единственное пространство.",
   missingWorkspaceError: "Пространство больше недоступно.",
   retry: "Повторить",
+  timezone: "Часовой пояс аккаунта",
+  timezoneDescription:
+    "Общий часовой пояс для всех участников аккаунта «{{name}}».",
+  timezoneSearch: "Найти часовой пояс",
+  timezoneLoading: "Загружаем часовые пояса…",
+  timezoneLoadError: "Не удалось загрузить список.",
+  timezoneNoResults:
+    "Ничего не найдено. Попробуйте другое название или смещение UTC.",
+  timezoneSaving: "Сохраняем часовой пояс…",
+  timezoneSaveError: "Не удалось сохранить часовой пояс. Выберите его ещё раз.",
 } as const;
 
 const en = {
@@ -72,6 +82,14 @@ const en = {
   lastWorkspaceError: "You cannot delete your only workspace.",
   missingWorkspaceError: "This workspace is no longer available.",
   retry: "Retry",
+  timezone: "Account time zone",
+  timezoneDescription: "Shared time zone for everyone in “{{name}}”.",
+  timezoneSearch: "Find a time zone",
+  timezoneLoading: "Loading time zones…",
+  timezoneLoadError: "Could not load time zones.",
+  timezoneNoResults: "No matches. Try another name or UTC offset.",
+  timezoneSaving: "Saving time zone…",
+  timezoneSaveError: "Could not save the time zone. Please select it again.",
 } satisfies Record<keyof typeof ru, string>;
 
 export const workspacesTranslations = { ru, en } as const;

@@ -480,6 +480,40 @@ export interface paths {
     patch: operations["rename_workspace_api_v1_workspaces__workspace_id__patch"];
     trace?: never;
   };
+  "/api/v1/workspaces/timezones": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Timezones */
+    get: operations["list_timezones_api_v1_workspaces_timezones_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{workspace_id}/timezone": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update Workspace Timezone */
+    patch: operations["update_workspace_timezone_api_v1_workspaces__workspace_id__timezone_patch"];
+    trace?: never;
+  };
   "/api/v1/workspaces/current": {
     parameters: {
       query?: never;
@@ -2606,6 +2640,8 @@ export interface components {
       name: string;
       /** Role */
       role: string;
+      /** Timezone */
+      timezone: string;
     };
     /** EmailCodeRequest */
     EmailCodeRequest: {
@@ -3274,6 +3310,11 @@ export interface components {
       accepted_privacy: true;
       /** Invitation Token */
       invitation_token?: string | null;
+      /**
+       * Timezone
+       * @default Europe/Moscow
+       */
+      timezone: string;
     };
     /** RegistrationPendingResponse */
     RegistrationPendingResponse: {
@@ -3546,6 +3587,11 @@ export interface components {
       /** Message Count */
       message_count: number;
     };
+    /** TimezonesResponse */
+    TimezonesResponse: {
+      /** Timezones */
+      timezones: string[];
+    };
     /** TokenResponse */
     TokenResponse: {
       /** Access Token */
@@ -3622,6 +3668,16 @@ export interface components {
       /** Context */
       ctx?: Record<string, never>;
     };
+    /** WorkspaceCreateRequest */
+    WorkspaceCreateRequest: {
+      /** Name */
+      name: string;
+      /**
+       * Timezone
+       * @default Europe/Moscow
+       */
+      timezone: string;
+    };
     /** WorkspaceNameRequest */
     WorkspaceNameRequest: {
       /** Name */
@@ -3638,6 +3694,13 @@ export interface components {
       name: string;
       /** Role */
       role: string;
+      /** Timezone */
+      timezone: string;
+    };
+    /** WorkspaceTimezoneRequest */
+    WorkspaceTimezoneRequest: {
+      /** Timezone */
+      timezone: string;
     };
     /** WorkspacesResponse */
     WorkspacesResponse: {
@@ -4475,7 +4538,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        "application/json": components["schemas"]["WorkspaceNameRequest"];
+        "application/json": components["schemas"]["WorkspaceCreateRequest"];
       };
     };
     responses: {
@@ -4540,6 +4603,61 @@ export interface operations {
     requestBody: {
       content: {
         "application/json": components["schemas"]["WorkspaceNameRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WorkspaceSummary"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_timezones_api_v1_workspaces_timezones_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TimezonesResponse"];
+        };
+      };
+    };
+  };
+  update_workspace_timezone_api_v1_workspaces__workspace_id__timezone_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        workspace_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["WorkspaceTimezoneRequest"];
       };
     };
     responses: {
