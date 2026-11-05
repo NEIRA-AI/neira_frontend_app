@@ -5,6 +5,7 @@ import {
   Eye,
   ListFilter,
   UsersRound,
+  Wrench,
   type LucideIcon,
 } from "lucide-react";
 
@@ -232,6 +233,7 @@ export function Sidebar({
       label: t("aiTools"),
       items: [
         { label: t("aiAgents"), to: ROUTES.AGENTS, icon: robotIcon },
+        { label: t("tools"), to: ROUTES.TOOLS, icon: Wrench },
         {
           label: t("aiAgentsPreview"),
           to: ROUTES.AGENTS_PREVIEW,

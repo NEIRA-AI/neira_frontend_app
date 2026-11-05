@@ -203,6 +203,7 @@ const ru = {
   },
   chat: {
     title: "Тестовый чат",
+    toolsChanged: "В этом тесте сохранён прежний набор инструментов.",
     forAgent: "Тестовый чат с агентом «{{name}}»",
     resizeLabel: "Изменить ширину чата",
     resizeValue: "Ширина чата: {{width}} пикселей",
@@ -531,6 +532,7 @@ const en = {
   },
   chat: {
     title: "Test chat",
+    toolsChanged: "This test uses the previous tool configuration.",
     forAgent: "Test chat with {{name}}",
     resizeLabel: "Resize agent chat",
     resizeValue: "Chat width: {{width}} pixels",

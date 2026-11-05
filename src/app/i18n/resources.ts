@@ -20,6 +20,7 @@ import { settingsTranslations } from "@/features/settings";
 import { workspacesTranslations } from "@/features/workspaces";
 
 import { appTranslations } from "./translations";
+import { toolsTranslations } from "@/features/tools";
 
 export const defaultNS = "app";
 
@@ -27,6 +28,7 @@ const ru = {
   app: appTranslations.ru,
   auth: authTranslations.ru,
   agents: agentsTranslations.ru,
+  tools: toolsTranslations.ru,
   agentsPreview: agentsPreviewTranslations.ru,
   dashboard: dashboardTranslations.ru,
   dashboardPage: dashboardPageTranslations.ru,
@@ -51,6 +53,7 @@ const en = {
   app: appTranslations.en,
   auth: authTranslations.en,
   agents: agentsTranslations.en,
+  tools: toolsTranslations.en,
   agentsPreview: agentsPreviewTranslations.en,
   dashboard: dashboardTranslations.en,
   dashboardPage: dashboardPageTranslations.en,

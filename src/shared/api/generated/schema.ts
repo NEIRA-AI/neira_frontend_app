@@ -788,6 +788,41 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/agents/{agent_id}/tools": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Agent Tools */
+    get: operations["get_agent_tools_api_v1_agents__agent_id__tools_get"];
+    /** Update Agent Tools */
+    put: operations["update_agent_tools_api_v1_agents__agent_id__tools_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/tools": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Tools */
+    get: operations["list_tools_api_v1_tools_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/agents": {
     parameters: {
       query?: never;
@@ -1872,6 +1907,8 @@ export interface components {
       /** Steps */
       steps: components["schemas"]["AgentRunStepRead"][];
       time_context: components["schemas"]["TimeContextRead"] | null;
+      /** Tool Configuration */
+      tool_configuration: components["schemas"]["ToolSelection"][] | null;
     };
     /** AgentRunStepRead */
     AgentRunStepRead: {
@@ -1928,6 +1965,20 @@ export interface components {
       created_at: string;
       /** Completed At */
       completed_at: string | null;
+    };
+    /** AgentToolsRead */
+    AgentToolsRead: {
+      /** Revision */
+      revision: number;
+      /** Tools */
+      tools: components["schemas"]["ToolSelection"][];
+    };
+    /** AgentToolsUpdate */
+    AgentToolsUpdate: {
+      /** Expected Revision */
+      expected_revision: number;
+      /** Tools */
+      tools: components["schemas"]["ToolSelection"][];
     };
     /** AgentVariableCreate */
     AgentVariableCreate: {
@@ -2969,6 +3020,13 @@ export interface components {
       /** Name */
       name: string;
     };
+    /** LocalizedToolText */
+    LocalizedToolText: {
+      /** Ru */
+      ru: string;
+      /** En */
+      en: string;
+    };
     /** LoginRequest */
     LoginRequest: {
       /**
@@ -3546,6 +3604,8 @@ export interface components {
       variables: {
         [key: string]: string;
       };
+      /** Tool Configuration */
+      tool_configuration: components["schemas"]["ToolSelection"][];
       /** Messages */
       messages: components["schemas"]["TestMessageRead"][];
       /** Runs */
@@ -3642,6 +3702,37 @@ export interface components {
        * @constant
        */
       token_type: "bearer";
+    };
+    /** ToolActionRead */
+    ToolActionRead: {
+      /** Id */
+      id: string;
+      name: components["schemas"]["LocalizedToolText"];
+      description: components["schemas"]["LocalizedToolText"];
+    };
+    /** ToolCatalogRead */
+    ToolCatalogRead: {
+      /** Id */
+      id: string;
+      name: components["schemas"]["LocalizedToolText"];
+      description: components["schemas"]["LocalizedToolText"];
+      /** Icon */
+      icon: string;
+      /** Requires Connection */
+      requires_connection: boolean;
+      /** Ready */
+      ready: boolean;
+      /** Actions */
+      actions: components["schemas"]["ToolActionRead"][];
+    };
+    /** ToolSelection */
+    ToolSelection: {
+      /** Tool Id */
+      tool_id: string;
+      /** Enabled */
+      enabled: boolean;
+      /** Enabled Actions */
+      enabled_actions: string[];
     };
     /** TwoFactorChallengeResponse */
     TwoFactorChallengeResponse: {
@@ -5299,6 +5390,107 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AgentRunRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_agent_tools_api_v1_agents__agent_id__tools_get: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AgentToolsRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_agent_tools_api_v1_agents__agent_id__tools_put: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AgentToolsUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AgentToolsRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_tools_api_v1_tools_get: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ToolCatalogRead"][];
         };
       };
       /** @description Validation Error */

@@ -89,6 +89,10 @@ export const router = createBrowserRouter([
                     lazy: () => import("@/features/agents/agents.page"),
                   },
                   {
+                    path: ROUTES.TOOLS,
+                    lazy: () => import("@/features/tools/tools.page"),
+                  },
+                  {
                     path: ROUTES.AGENT_DETAILS,
                     lazy: () => import("@/features/agents/agent.page"),
                   },

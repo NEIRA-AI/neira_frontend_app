@@ -41,6 +41,8 @@ import {
 import { usePromptVersions } from "../model/use-prompt-versions";
 import { testRunErrorKey } from "./agent-test-labels";
 import { AgentTestRunDialog } from "./agent-test-run-dialog";
+import { useAgentTools } from "../model/use-agent-tools";
+import { toolConfigurationKey } from "./tool-configuration";
 import type { ModelConfiguration } from "./model-configuration";
 import { ModelConfigurationPopover } from "./model-configuration-popover";
 
@@ -70,6 +72,7 @@ export function AgentChatPanel({
   const queryClient = useQueryClient();
   const testWorkspaceId = canManage ? workspaceId : "";
   const modelsQuery = useTestModels(testWorkspaceId);
+  const toolsQuery = useAgentTools(testWorkspaceId, agentId);
   const versionsQuery = usePromptVersions(testWorkspaceId, agentId);
   const sessionsQuery = useTestSessions(testWorkspaceId, agentId);
   const [sessionOverride, setSessionOverride] = useState<
@@ -112,6 +115,12 @@ export function AgentChatPanel({
   );
   const refetchSession = sessionQuery.refetch;
   const activeSession = sessionQuery.data;
+  const toolsChanged = Boolean(
+    activeSession &&
+    toolsQuery.data &&
+    toolConfigurationKey(activeSession.tool_configuration) !==
+      toolConfigurationKey(toolsQuery.data.tools),
+  );
   const sessionSummary = sessionsQuery.data?.find(
     (item) => item.id === selectedSessionId,
   );
@@ -547,6 +556,22 @@ export function AgentChatPanel({
                 >
                   {t("chat.unsavedPromptNotice")}
                 </p>
+              )}
+              {toolsChanged && (
+                <div
+                  className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-5 text-muted-strong"
+                  role="status"
+                >
+                  <p>{t("chat.toolsChanged")}</p>
+                  <button
+                    className="cursor-pointer font-medium text-brand underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50"
+                    disabled={busy}
+                    onClick={startNewSession}
+                    type="button"
+                  >
+                    {t("chat.newSession")}
+                  </button>
+                </div>
               )}
             </div>
           )}

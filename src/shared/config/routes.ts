@@ -12,6 +12,7 @@ export const ROUTES = {
   INVITATION: "/invites/:token",
   DASHBOARD: "/dashboard",
   AGENTS: "/agents",
+  TOOLS: "/tools",
   AGENT_DETAILS: "/agents/:agentId",
   AGENTS_PREVIEW: "/agents-preview",
   AGENTS_PREVIEW_NEW: "/agents-preview/new",

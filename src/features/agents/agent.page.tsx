@@ -19,6 +19,7 @@ import { AgentPromptEditor } from "./ui/agent-prompt-editor";
 import { AgentModelToolbar } from "./ui/agent-model-toolbar";
 import { AgentStatusToast } from "./ui/agent-status-toast";
 import { AgentVariablesPanel } from "./ui/agent-variables-panel";
+import { AgentToolsPanel } from "./ui/agent-tools-panel";
 
 type AgentTab = "prompt" | "settings";
 
@@ -153,6 +154,11 @@ function AgentDetail({
                   workspaceId={workspaceId}
                 />
               }
+              workspaceId={workspaceId}
+            />
+            <AgentToolsPanel
+              agentId={agent.id}
+              canManage={canManage}
               workspaceId={workspaceId}
             />
             <AgentVariablesPanel
