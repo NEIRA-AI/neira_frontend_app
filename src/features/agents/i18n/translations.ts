@@ -114,6 +114,93 @@ const ru = {
     description: "Описание",
     localOnly: "Пока изменения в полях не сохраняются.",
   },
+  modelConfiguration: {
+    title: "Модель",
+    openAgent: "Выбрать и настроить модель агента",
+    openTest: "Выбрать и настроить модель теста",
+    parametersTitle: "Параметры модели",
+    parametersHint:
+      "Включите параметры, которые хотите задать вручную. Выключенные параметры не передаются модели.",
+    enableParameter: "Задать {{name}}",
+    aboutParameter: "О параметре {{name}}",
+    unsupportedParameter:
+      "OpenRouter не заявляет поддержку этого параметра для выбранной модели.",
+    unsupportedShort: "Недоступен для этой модели",
+    agentHint:
+      "Сохранённая модель и параметры будут предложены в новых тестах.",
+    testHint:
+      "Применение настроек начнёт новый тест. Текущая переписка останется в истории.",
+    save: "Сохранить настройки",
+    apply: "Применить к новому тесту",
+    saving: "Сохраняем…",
+    saved: "Сохранено",
+    defaultsUsed: "Используются параметры модели по умолчанию.",
+    saveError:
+      "Не удалось сохранить настройки. Если агент изменён в другой вкладке, обновите страницу и повторите.",
+    close: "Закрыть настройки модели",
+    publish: "Опубликовать",
+    publishUnavailable: "Публикация агента появится на следующем этапе",
+    parameters: {
+      temperature: "Temperature",
+      top_p: "Top P",
+      frequency_penalty: "Frequency Penalty",
+      presence_penalty: "Presence Penalty",
+      max_tokens: "Max Tokens",
+    },
+    descriptions: {
+      temperature:
+        "Низкое значение делает ответы более предсказуемыми, высокое — более разнообразными.",
+      top_p:
+        "Ограничивает набор вариантов продолжения текста. Обычно достаточно менять либо Top P, либо Temperature.",
+      frequency_penalty:
+        "Уменьшает повторение слов в зависимости от того, как часто они уже встречались.",
+      presence_penalty: "Уменьшает повторение уже упомянутых слов и тем.",
+      max_tokens:
+        "Максимальное число токенов ответа. При достижении лимита ответ может оборваться. Токен — часть слова или знак.",
+    },
+  },
+  variables: {
+    description:
+      "Задайте значения для промпта. Нажмите на имя переменной, чтобы скопировать её для вставки. Изменения используются в новых тестах.",
+    empty:
+      "Переменных пока нет. Добавьте первую, чтобы использовать её значение в промпте.",
+    createTitle: "Добавить переменную",
+    editTitle: "Изменить переменную",
+    editorDescription:
+      "Значение будет подставлено в сохранённый промпт при создании нового теста.",
+    name: "Имя",
+    nameHint:
+      "До 64 символов: латинские буквы, цифры и _. Первый символ — буква или _.",
+    value: "Значение",
+    valuePlaceholder: "Например, название компании или условия доставки",
+    useInPrompt: "Вставьте в промпт:",
+    renameHint:
+      "При смене имени обновите ссылки на переменную в промпте. Уже начатые тесты сохранят прежнее значение.",
+    emptyValue: "Пустое значение",
+    save: "Сохранить",
+    saving: "Сохраняем…",
+    close: "Закрыть окно переменной",
+    loadError: "Не удалось загрузить переменные.",
+    saveError:
+      "Не удалось сохранить переменную. Проверьте соединение и повторите.",
+    duplicateError:
+      "Переменная с таким именем уже есть у этого агента. Выберите другое имя.",
+    conflictError:
+      "Переменную изменили в другой вкладке. Закройте окно и откройте её заново.",
+    edit: "Изменить переменную {{name}}",
+    delete: "Удалить переменную {{name}}",
+    deleteTitle: "Удалить переменную «{{name}}»?",
+    deleteDescription:
+      "Удалите или замените ссылки на неё в промпте перед новым тестом. Уже начатые тесты продолжат использовать сохранённое значение.",
+    deleteError: "Не удалось удалить переменную. Повторите попытку.",
+    copy: "Скопировать переменную {{name}}",
+    copied: "Переменная скопирована",
+    copyError:
+      "Не удалось скопировать. Выделите имя переменной и скопируйте вручную.",
+    missing:
+      "В промпте есть переменные без значений: {{names}}. Добавьте их в блоке «Переменные» или исправьте имена в промпте.",
+    runValues: "Переменные этого запуска",
+  },
   chat: {
     title: "Тестовый чат",
     forAgent: "Тестовый чат с агентом «{{name}}»",
@@ -331,6 +418,91 @@ const en = {
     name: "Name",
     description: "Description",
     localOnly: "Changes to these fields are not saved yet.",
+  },
+  modelConfiguration: {
+    title: "Model",
+    openAgent: "Choose and configure the agent model",
+    openTest: "Choose and configure the test model",
+    parametersTitle: "Model parameters",
+    parametersHint:
+      "Enable the parameters you want to set manually. Disabled parameters are not sent to the model.",
+    enableParameter: "Set {{name}}",
+    aboutParameter: "About {{name}}",
+    unsupportedParameter:
+      "OpenRouter does not list support for this parameter on the selected model.",
+    unsupportedShort: "Unavailable for this model",
+    agentHint:
+      "New tests will use this saved model and its parameters by default.",
+    testHint:
+      "Applying settings starts a new test. The current conversation stays in history.",
+    save: "Save settings",
+    apply: "Apply to a new test",
+    saving: "Saving…",
+    saved: "Saved",
+    defaultsUsed: "Using the model’s default parameters.",
+    saveError:
+      "Could not save settings. If the agent was changed in another tab, refresh the page and try again.",
+    close: "Close model settings",
+    publish: "Publish",
+    publishUnavailable: "Agent publishing will be available in the next stage",
+    parameters: {
+      temperature: "Temperature",
+      top_p: "Top P",
+      frequency_penalty: "Frequency Penalty",
+      presence_penalty: "Presence Penalty",
+      max_tokens: "Max Tokens",
+    },
+    descriptions: {
+      temperature:
+        "Lower values make replies more predictable; higher values make them more varied.",
+      top_p:
+        "Limits the set of possible continuations. Usually, adjust either Top P or Temperature.",
+      frequency_penalty:
+        "Reduces word repetition based on how often a word has already occurred.",
+      presence_penalty:
+        "Reduces repetition of words and topics already mentioned.",
+      max_tokens:
+        "Maximum number of response tokens. A reply may stop at this limit. A token is part of a word or a symbol.",
+    },
+  },
+  variables: {
+    description:
+      "Define values for the prompt. Click a variable name to copy it for insertion. Changes apply to new tests.",
+    empty: "No variables yet. Add one to use its value in the prompt.",
+    createTitle: "Add variable",
+    editTitle: "Edit variable",
+    editorDescription:
+      "The value will be substituted into the saved prompt when a new test is created.",
+    name: "Name",
+    nameHint: "Up to 64 Latin letters, digits and _. Start with a letter or _.",
+    value: "Value",
+    valuePlaceholder: "For example, a company name or delivery terms",
+    useInPrompt: "Insert into the prompt:",
+    renameHint:
+      "Update prompt references after renaming. Existing tests will keep the previous value.",
+    emptyValue: "Empty value",
+    save: "Save",
+    saving: "Saving…",
+    close: "Close variable dialog",
+    loadError: "Could not load variables.",
+    saveError:
+      "Could not save the variable. Check your connection and try again.",
+    duplicateError:
+      "This agent already has a variable with this name. Choose another name.",
+    conflictError:
+      "The variable was changed in another tab. Close this dialog and reopen it.",
+    edit: "Edit variable {{name}}",
+    delete: "Delete variable {{name}}",
+    deleteTitle: "Delete variable “{{name}}”?",
+    deleteDescription:
+      "Remove or replace its prompt references before starting a new test. Existing tests keep the saved value.",
+    deleteError: "Could not delete the variable. Please try again.",
+    copy: "Copy variable {{name}}",
+    copied: "Variable copied",
+    copyError: "Could not copy. Select the variable name and copy it manually.",
+    missing:
+      "The prompt has variables without values: {{names}}. Add them in Variables or correct their names in the prompt.",
+    runValues: "Variables used in this run",
   },
   chat: {
     title: "Test chat",

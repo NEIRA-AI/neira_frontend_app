@@ -1,4 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { isAxiosError } from "axios";
 import {
   MessageSquareText,
   Plus,
@@ -24,6 +25,7 @@ import {
   testSessionQueryKey,
   type TestMessageRead,
 } from "../api/agent-test-api";
+import type { ModelParameters } from "../api/agents-api";
 import {
   MIN_CHAT_WIDTH,
   useResizableAgentChat,
@@ -39,10 +41,14 @@ import {
 import { usePromptVersions } from "../model/use-prompt-versions";
 import { testRunErrorKey } from "./agent-test-labels";
 import { AgentTestRunDialog } from "./agent-test-run-dialog";
+import type { ModelConfiguration } from "./model-configuration";
+import { ModelConfigurationPopover } from "./model-configuration-popover";
 
 type AgentChatPanelProps = {
   agentId: string;
   agentName: string;
+  defaultModelId: string;
+  defaultModelParameters: ModelParameters;
   canManage: boolean;
   hasUnsavedPrompt: boolean;
   workspaceId: string;
@@ -54,6 +60,8 @@ const NEW_SESSION = "__new__";
 export function AgentChatPanel({
   agentId,
   agentName,
+  defaultModelId,
+  defaultModelParameters,
   canManage,
   hasUnsavedPrompt,
   workspaceId,
@@ -68,12 +76,16 @@ export function AgentChatPanel({
     string | null | undefined
   >(undefined);
   const [draftVersionId, setDraftVersionId] = useState<string | null>(null);
-  const [draftModelId, setDraftModelId] = useState<string | null>(null);
+  const [draftModelConfiguration, setDraftModelConfiguration] =
+    useState<ModelConfiguration | null>(null);
   const [draft, setDraft] = useState("");
   const [pendingMessage, setPendingMessage] = useState<PendingMessage | null>(
     null,
   );
   const [sendError, setSendError] = useState(false);
+  const [missingVariables, setMissingVariables] = useState<string[] | null>(
+    null,
+  );
   const {
     visibleText: streamedContent,
     rawTextRef: streamedContentRef,
@@ -109,12 +121,21 @@ export function AgentChatPanel({
     draftVersionId ??
     versionsQuery.data?.[0]?.id ??
     "";
-  const selectedModelId =
-    activeSession?.model_id ??
-    sessionSummary?.model_id ??
-    draftModelId ??
-    modelsQuery.data?.default_model_id ??
-    "";
+  const selectedConfiguration: ModelConfiguration = activeSession
+    ? {
+        modelId: activeSession.model_id,
+        parameters: activeSession.model_parameters,
+      }
+    : sessionSummary
+      ? {
+          modelId: sessionSummary.model_id,
+          parameters: sessionSummary.model_parameters,
+        }
+      : (draftModelConfiguration ?? {
+          modelId: defaultModelId,
+          parameters: defaultModelParameters,
+        });
+  const selectedModelId = selectedConfiguration.modelId;
   const createSession = useCreateTestSession(testWorkspaceId, agentId);
   const sendMessage = useSendTestMessage(testWorkspaceId, agentId);
   const busy = createSession.isPending || sendMessage.isPending;
@@ -243,6 +264,7 @@ export function AgentChatPanel({
   function clearSendState() {
     setPendingMessage(null);
     setSendError(false);
+    setMissingVariables(null);
     setDraft("");
     resetStreamContent();
     setStreamInterrupted(false);
@@ -252,7 +274,10 @@ export function AgentChatPanel({
 
   function startNewSession() {
     setDraftVersionId(selectedVersionId || null);
-    setDraftModelId(selectedModelId || null);
+    setDraftModelConfiguration({
+      modelId: defaultModelId,
+      parameters: defaultModelParameters,
+    });
     setSessionOverride(null);
     clearSendState();
   }
@@ -269,15 +294,14 @@ export function AgentChatPanel({
   function changeVersion(value: string) {
     if (value === selectedVersionId) return;
     setDraftVersionId(value);
-    setDraftModelId(selectedModelId);
+    setDraftModelConfiguration(selectedConfiguration);
     setSessionOverride(null);
     clearSendState();
   }
 
-  function changeModel(value: string) {
-    if (value === selectedModelId) return;
+  function changeModel(value: ModelConfiguration) {
     setDraftVersionId(selectedVersionId);
-    setDraftModelId(value);
+    setDraftModelConfiguration(value);
     setSessionOverride(null);
     clearSendState();
   }
@@ -291,6 +315,7 @@ export function AgentChatPanel({
     shouldAutoScrollRef.current = true;
     setPendingMessage(message);
     setSendError(false);
+    setMissingVariables(null);
     setStreamInterrupted(false);
     const controller = new AbortController();
     streamControllerRef.current = controller;
@@ -300,6 +325,7 @@ export function AgentChatPanel({
         const session = await createSession.mutateAsync({
           promptVersionId: selectedVersionId,
           modelId: selectedModelId,
+          parameters: selectedConfiguration.parameters,
         });
         sessionId = session.id;
         setSessionOverride(session.id);
@@ -321,8 +347,27 @@ export function AgentChatPanel({
       } else if (result.run.status === "failed") {
         finishFailedMessage(message.clientId);
       }
-    } catch {
+    } catch (error) {
       if (controller.signal.aborted) return;
+      const detail: unknown = isAxiosError(error)
+        ? error.response?.data?.detail
+        : null;
+      if (
+        detail &&
+        typeof detail === "object" &&
+        "code" in detail &&
+        detail.code === "missing_prompt_variables" &&
+        "names" in detail &&
+        Array.isArray(detail.names)
+      ) {
+        setMissingVariables(
+          detail.names.filter(
+            (name): name is string => typeof name === "string",
+          ),
+        );
+        setPendingMessage(null);
+        return;
+      }
       if (sessionId) {
         try {
           const activeSessionId = sessionId;
@@ -392,11 +437,6 @@ export function AgentChatPanel({
       number: version.version_number,
     }),
   }));
-  const modelOptions = (modelsQuery.data?.models ?? []).map((model) => ({
-    value: model.id,
-    label: model.label,
-  }));
-
   return (
     <aside
       aria-label={t("chat.forAgent", { name: agentName })}
@@ -488,17 +528,17 @@ export function AgentChatPanel({
                     value={selectedVersionId}
                   />
                 </label>
-                <label className="min-w-0 flex-[1_1_180px] text-xs text-muted">
+                <div className="min-w-0 flex-[1_1_180px] text-xs text-muted">
                   {t("chat.modelLabel")}
-                  <Select
-                    ariaLabel={t("chat.modelLabel")}
-                    className="mt-1 min-h-9 w-full min-w-0 gap-1 [&>span:first-child]:truncate"
+                  <ModelConfigurationPopover
+                    className="mt-1 min-h-9 w-full min-w-0 gap-1"
                     disabled={modelsQuery.isPending || busy}
-                    onValueChange={changeModel}
-                    options={modelOptions}
-                    value={selectedModelId}
+                    models={modelsQuery.data?.models ?? []}
+                    onApply={changeModel}
+                    scope="test"
+                    value={selectedConfiguration}
                   />
-                </label>
+                </div>
               </div>
               {hasUnsavedPrompt && (
                 <p
@@ -683,6 +723,13 @@ export function AgentChatPanel({
 
           {canManage && (
             <div className="shrink-0 border-t border-line bg-surface p-3">
+              {missingVariables && (
+                <p className="mb-2 text-xs leading-5 text-danger" role="alert">
+                  {t("variables.missing", {
+                    names: missingVariables.join(", "),
+                  })}
+                </p>
+              )}
               {modelsQuery.isError && (
                 <div
                   className="mb-2 flex flex-wrap items-center gap-2 text-xs text-danger"

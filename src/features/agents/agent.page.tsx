@@ -16,6 +16,7 @@ import { useAgent } from "./model/use-agent";
 import { useUpdateAgentFlags } from "./model/use-update-agent-flags";
 import { AgentChatPanel } from "./ui/agent-chat-panel";
 import { AgentPromptEditor } from "./ui/agent-prompt-editor";
+import { AgentModelToolbar } from "./ui/agent-model-toolbar";
 import { AgentStatusToast } from "./ui/agent-status-toast";
 import { AgentVariablesPanel } from "./ui/agent-variables-panel";
 
@@ -145,9 +146,20 @@ function AgentDetail({
               agentId={agent.id}
               canManage={canManage}
               onDirtyChange={setHasUnsavedPrompt}
+              toolbar={
+                <AgentModelToolbar
+                  agent={agent}
+                  canManage={canManage}
+                  workspaceId={workspaceId}
+                />
+              }
               workspaceId={workspaceId}
             />
-            <AgentVariablesPanel />
+            <AgentVariablesPanel
+              agentId={agent.id}
+              canManage={canManage}
+              workspaceId={workspaceId}
+            />
           </div>
           <section
             aria-labelledby="agent-settings-tab"
@@ -200,6 +212,8 @@ function AgentDetail({
       <AgentChatPanel
         agentId={agent.id}
         agentName={agent.name}
+        defaultModelId={agent.model_id}
+        defaultModelParameters={agent.model_parameters}
         canManage={canManage}
         hasUnsavedPrompt={hasUnsavedPrompt}
         workspaceId={workspaceId}

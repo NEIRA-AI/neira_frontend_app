@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { ModelParameters } from "../api/agents-api";
 
 import {
   createTestSession,
@@ -87,8 +88,17 @@ export function useTestRun(
 export function useCreateTestSession(workspaceId: string, agentId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: { promptVersionId: string; modelId: string }) =>
-      createTestSession(agentId, input.promptVersionId, input.modelId),
+    mutationFn: (input: {
+      promptVersionId: string;
+      modelId: string;
+      parameters: ModelParameters;
+    }) =>
+      createTestSession(
+        agentId,
+        input.promptVersionId,
+        input.modelId,
+        input.parameters,
+      ),
     onSuccess: (session) => {
       queryClient.setQueryData(
         testSessionQueryKey(workspaceId, agentId, session.id),

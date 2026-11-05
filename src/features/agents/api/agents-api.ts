@@ -4,6 +4,12 @@ import type { components } from "@/shared/api/generated/schema";
 export type AgentRead = components["schemas"]["AgentRead"];
 export type AgentCreate = components["schemas"]["AgentCreate"];
 export type AgentFlagsUpdate = components["schemas"]["AgentFlagsUpdate"];
+export type ModelParameters = components["schemas"]["ModelParameters"];
+export type ModelConfigurationUpdate =
+  components["schemas"]["ModelConfigurationUpdate"];
+export type AgentVariableRead = components["schemas"]["AgentVariableRead"];
+export type AgentVariableCreate = components["schemas"]["AgentVariableCreate"];
+export type AgentVariableUpdate = components["schemas"]["AgentVariableUpdate"];
 
 export type PromptVersionSummary =
   components["schemas"]["PromptVersionSummary"];
@@ -19,6 +25,9 @@ export const agentQueryKey = (workspaceId: string, agentId: string) =>
 
 export const promptVersionsQueryKey = (workspaceId: string, agentId: string) =>
   [...agentQueryKey(workspaceId, agentId), "prompt-versions"] as const;
+
+export const agentVariablesQueryKey = (workspaceId: string, agentId: string) =>
+  [...agentQueryKey(workspaceId, agentId), "variables"] as const;
 
 export const promptVersionQueryKey = (
   workspaceId: string,
@@ -60,6 +69,63 @@ export async function updateAgentFlags({
 
 export async function deleteAgent(id: string): Promise<void> {
   await api.delete(`/agents/${encodeURIComponent(id)}`, { workspace: true });
+}
+
+export async function updateAgentModelConfiguration(
+  agentId: string,
+  input: ModelConfigurationUpdate,
+): Promise<AgentRead> {
+  const { data } = await api.put<AgentRead>(
+    `/agents/${encodeURIComponent(agentId)}/model-configuration`,
+    input,
+    { workspace: true },
+  );
+  return data;
+}
+
+export async function listAgentVariables(
+  agentId: string,
+): Promise<AgentVariableRead[]> {
+  const { data } = await api.get<AgentVariableRead[]>(
+    `/agents/${encodeURIComponent(agentId)}/variables`,
+    { workspace: true },
+  );
+  return data;
+}
+
+export async function createAgentVariable(
+  agentId: string,
+  input: AgentVariableCreate,
+): Promise<AgentVariableRead> {
+  const { data } = await api.post<AgentVariableRead>(
+    `/agents/${encodeURIComponent(agentId)}/variables`,
+    input,
+    { workspace: true },
+  );
+  return data;
+}
+
+export async function updateAgentVariable(
+  agentId: string,
+  variableId: string,
+  input: AgentVariableUpdate,
+): Promise<AgentVariableRead> {
+  const { data } = await api.put<AgentVariableRead>(
+    `/agents/${encodeURIComponent(agentId)}/variables/${encodeURIComponent(variableId)}`,
+    input,
+    { workspace: true },
+  );
+  return data;
+}
+
+export async function deleteAgentVariable(
+  agentId: string,
+  variableId: string,
+): Promise<void> {
+  await api.delete(
+    `/agents/${encodeURIComponent(agentId)}/variables/${encodeURIComponent(variableId)}`,
+    { workspace: true },
+  );
 }
 
 export async function listPromptVersions(

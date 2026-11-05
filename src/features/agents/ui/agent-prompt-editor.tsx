@@ -2,7 +2,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { isAxiosError } from "axios";
 import { Check, ChevronDown, History, RotateCcw, Save, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/shared/ui/button";
@@ -26,11 +26,13 @@ export function AgentPromptEditor({
   workspaceId,
   canManage,
   onDirtyChange,
+  toolbar,
 }: {
   agentId: string;
   workspaceId: string;
   canManage: boolean;
   onDirtyChange?: (dirty: boolean) => void;
+  toolbar?: ReactNode;
 }) {
   const { t, i18n } = useTranslation("agents");
   const versionsQuery = usePromptVersions(workspaceId, agentId);
@@ -171,6 +173,8 @@ export function AgentPromptEditor({
   return (
     <section className="rounded-2xl border border-line bg-surface p-4 sm:p-6">
       <h2 className="text-base font-semibold">{t("detail.promptTitle")}</h2>
+
+      {toolbar && <div className="mt-4">{toolbar}</div>}
 
       <div className="relative mt-4">
         <textarea

@@ -1,0 +1,43 @@
+.agent-model-range {
+  appearance: none;
+  background: transparent;
+}
+
+.agent-model-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--ui-line);
+}
+
+.agent-model-range::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--ui-line);
+}
+
+.agent-model-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--ui-brand-fill);
+}
+
+.agent-model-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ui-brand-fill);
+}
+
+.agent-model-number {
+  appearance: textfield;
+}
+
+.agent-model-number::-webkit-inner-spin-button,
+.agent-model-number::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}

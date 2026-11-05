@@ -1,6 +1,7 @@
 import { api } from "@/shared/api/client";
 import type { components } from "@/shared/api/generated/schema";
 import { fetchRealtimeStream } from "@/shared/api/realtime-stream";
+import type { ModelParameters } from "./agents-api";
 
 export type TestModelCatalog = components["schemas"]["TestModelCatalog"];
 export type TestSessionSummary = components["schemas"]["TestSessionSummary"];
@@ -62,10 +63,15 @@ export async function createTestSession(
   agentId: string,
   promptVersionId: string,
   modelId: string,
+  parameters: ModelParameters,
 ): Promise<TestSessionRead> {
   const { data } = await api.post<TestSessionRead>(
     `${agentPath(agentId)}/test-sessions`,
-    { prompt_version_id: promptVersionId, model_id: modelId },
+    {
+      prompt_version_id: promptVersionId,
+      model_id: modelId,
+      model_parameters: parameters,
+    },
     { workspace: true },
   );
   return data;

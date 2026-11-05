@@ -791,6 +791,59 @@ export interface paths {
     patch: operations["update_agent_flags_api_v1_agents__agent_id__patch"];
     trace?: never;
   };
+  "/api/v1/agents/{agent_id}/model-configuration": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Update Model Configuration */
+    put: operations["update_model_configuration_api_v1_agents__agent_id__model_configuration_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/agents/{agent_id}/variables": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Agent Variables */
+    get: operations["list_agent_variables_api_v1_agents__agent_id__variables_get"];
+    put?: never;
+    /** Create Agent Variable */
+    post: operations["create_agent_variable_api_v1_agents__agent_id__variables_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/agents/{agent_id}/variables/{variable_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Update Agent Variable */
+    put: operations["update_agent_variable_api_v1_agents__agent_id__variables__variable_id__put"];
+    post?: never;
+    /** Delete Agent Variable */
+    delete: operations["delete_agent_variable_api_v1_agents__agent_id__variables__variable_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/agents/{agent_id}/prompt-versions": {
     parameters: {
       query?: never;
@@ -1711,6 +1764,11 @@ export interface components {
       name: string;
       /** Description */
       description: string;
+      /** Model Id */
+      model_id: string;
+      model_parameters: components["schemas"]["ModelParameters"];
+      /** Model Config Revision */
+      model_config_revision: number;
       /** Is Active */
       is_active: boolean;
       /** Is Pinned */
@@ -1760,6 +1818,13 @@ export interface components {
       completed_at: string | null;
       /** Prompt Content */
       prompt_content: string;
+      /** Prompt Template */
+      prompt_template: string;
+      /** Variables */
+      variables: {
+        [key: string]: string;
+      };
+      model_parameters: components["schemas"]["ModelParameters"];
       /** Request Messages */
       request_messages: {
         [key: string]: string;
@@ -1828,6 +1893,51 @@ export interface components {
       created_at: string;
       /** Completed At */
       completed_at: string | null;
+    };
+    /** AgentVariableCreate */
+    AgentVariableCreate: {
+      /** Name */
+      name: string;
+      /** Value */
+      value: string;
+    };
+    /** AgentVariableRead */
+    AgentVariableRead: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Agent Id
+       * Format: uuid
+       */
+      agent_id: string;
+      /** Name */
+      name: string;
+      /** Value */
+      value: string;
+      /** Revision */
+      revision: number;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
+    /** AgentVariableUpdate */
+    AgentVariableUpdate: {
+      /** Name */
+      name: string;
+      /** Value */
+      value: string;
+      /** Expected Revision */
+      expected_revision: number;
     };
     /** AvatarResponse */
     AvatarResponse: {
@@ -2898,6 +3008,50 @@ export interface components {
       /** Invitations */
       invitations: components["schemas"]["InvitationSummary"][];
     };
+    /** ModelConfigurationUpdate */
+    ModelConfigurationUpdate: {
+      /** Model Id */
+      model_id: string;
+      model_parameters: components["schemas"]["ModelParameters"];
+      /** Expected Revision */
+      expected_revision: number;
+    };
+    /** ModelParameterRead */
+    ModelParameterRead: {
+      /**
+       * Name
+       * @enum {string}
+       */
+      name:
+        | "temperature"
+        | "top_p"
+        | "frequency_penalty"
+        | "presence_penalty"
+        | "max_tokens";
+      /** Minimum */
+      minimum: number;
+      /** Maximum */
+      maximum: number;
+      /** Step */
+      step: number;
+      /** Default */
+      default: number;
+      /** Supported */
+      supported: boolean;
+    };
+    /** ModelParameters */
+    ModelParameters: {
+      /** Temperature */
+      temperature?: number | null;
+      /** Top P */
+      top_p?: number | null;
+      /** Frequency Penalty */
+      frequency_penalty?: number | null;
+      /** Presence Penalty */
+      presence_penalty?: number | null;
+      /** Max Tokens */
+      max_tokens?: number | null;
+    };
     /** NoteAuthor */
     NoteAuthor: {
       /**
@@ -3296,6 +3450,8 @@ export interface components {
       label: string;
       /** Provider */
       provider: string;
+      /** Parameters */
+      parameters: components["schemas"]["ModelParameterRead"][];
     };
     /** TestSessionCreate */
     TestSessionCreate: {
@@ -3305,7 +3461,8 @@ export interface components {
        */
       prompt_version_id: string;
       /** Model Id */
-      model_id: string;
+      model_id?: string | null;
+      model_parameters?: components["schemas"]["ModelParameters"] | null;
     };
     /** TestSessionRead */
     TestSessionRead: {
@@ -3330,6 +3487,7 @@ export interface components {
       prompt_revision: number;
       /** Model Id */
       model_id: string;
+      model_parameters: components["schemas"]["ModelParameters"];
       /**
        * Created At
        * Format: date-time
@@ -3342,6 +3500,10 @@ export interface components {
       updated_at: string;
       /** Message Count */
       message_count: number;
+      /** Variables */
+      variables: {
+        [key: string]: string;
+      };
       /** Messages */
       messages: components["schemas"]["TestMessageRead"][];
       /** Runs */
@@ -3370,6 +3532,7 @@ export interface components {
       prompt_revision: number;
       /** Model Id */
       model_id: string;
+      model_parameters: components["schemas"]["ModelParameters"];
       /**
        * Created At
        * Format: date-time
@@ -5146,6 +5309,183 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["AgentRead"];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_model_configuration_api_v1_agents__agent_id__model_configuration_put: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ModelConfigurationUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AgentRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_agent_variables_api_v1_agents__agent_id__variables_get: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AgentVariableRead"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_agent_variable_api_v1_agents__agent_id__variables_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AgentVariableCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AgentVariableRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_agent_variable_api_v1_agents__agent_id__variables__variable_id__put: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+        variable_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AgentVariableUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AgentVariableRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_agent_variable_api_v1_agents__agent_id__variables__variable_id__delete: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+        variable_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Validation Error */
       422: {

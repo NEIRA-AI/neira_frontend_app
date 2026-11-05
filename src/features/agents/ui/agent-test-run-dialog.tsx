@@ -3,6 +3,7 @@ import { ChevronDown, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/shared/ui/button";
+import type { ModelParameters } from "../api/agents-api";
 
 import type { AgentRunRead } from "../api/agent-test-api";
 import { useTestRun } from "../model/use-agent-test";
@@ -239,6 +240,51 @@ export function AgentTestRunDialog({
                   </div>
                 )}
               </dl>
+              <section className="rounded-xl border border-line p-4">
+                <h3 className="text-sm font-semibold">
+                  {t("modelConfiguration.parametersTitle")}
+                </h3>
+                {!Object.values(run.model_parameters).some(
+                  (value) => value != null,
+                ) && (
+                  <p className="mt-2 text-xs text-muted">
+                    {t("modelConfiguration.defaultsUsed")}
+                  </p>
+                )}
+                <dl className="mt-3 space-y-2 text-xs">
+                  {Object.entries(run.model_parameters)
+                    .filter(([, value]) => value != null)
+                    .map(([name, value]) => (
+                      <div className="flex justify-between gap-3" key={name}>
+                        <dt className="text-muted">
+                          {t(
+                            `modelConfiguration.parameters.${name as keyof ModelParameters}`,
+                          )}
+                        </dt>
+                        <dd className="tabular-nums">{value}</dd>
+                      </div>
+                    ))}
+                </dl>
+              </section>
+              {Object.keys(run.variables).length > 0 && (
+                <section className="rounded-xl border border-line p-4">
+                  <h3 className="text-sm font-semibold">
+                    {t("variables.runValues")}
+                  </h3>
+                  <dl className="mt-3 space-y-3 text-sm">
+                    {Object.entries(run.variables).map(([name, value]) => (
+                      <div key={name}>
+                        <dt className="text-xs font-medium text-muted">
+                          <code>{`{{${name}}}`}</code>
+                        </dt>
+                        <dd className="mt-1 whitespace-pre-wrap break-words">
+                          {value || t("variables.emptyValue")}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              )}
               {run.error_code && (
                 <p className="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">
                   {t(testRunErrorKey(run.error_code))}
