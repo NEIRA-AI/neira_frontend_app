@@ -1,6 +1,6 @@
 import { isAxiosError } from "axios";
 import { ChevronLeft, RotateCcw } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 
@@ -20,8 +20,11 @@ import { AgentModelToolbar } from "./ui/agent-model-toolbar";
 import { AgentStatusToast } from "./ui/agent-status-toast";
 import { AgentVariablesPanel } from "./ui/agent-variables-panel";
 import { AgentToolsPanel } from "./ui/agent-tools-panel";
+import { AgentConnectionsPanel } from "./ui/agent-connections-panel";
+import { AgentPublishButton } from "./ui/agent-publish-button";
 
-type AgentTab = "prompt" | "settings";
+type AgentTab = "prompt" | "settings" | "connections";
+const agentTabs: AgentTab[] = ["prompt", "settings", "connections"];
 
 function AgentDetail({
   agent,
@@ -33,8 +36,12 @@ function AgentDetail({
   canManage: boolean;
 }) {
   const { t } = useTranslation("agents");
+  const { t: liveT } = useTranslation("agentsLive");
   const updateFlags = useUpdateAgentFlags(workspaceId);
   const [tab, setTab] = useState<AgentTab>("prompt");
+  const tabButtons = useRef<
+    Partial<Record<AgentTab, HTMLButtonElement | null>>
+  >({});
   const [name, setName] = useState(agent.name);
   const [description, setDescription] = useState(agent.description);
   const [hasUnsavedPrompt, setHasUnsavedPrompt] = useState(false);
@@ -113,22 +120,46 @@ function AgentDetail({
               className="flex gap-1 overflow-x-auto"
               role="tablist"
             >
-              {(["prompt", "settings"] as const).map((item) => (
+              {agentTabs.map((item, index) => (
                 <button
                   aria-controls={`agent-${item}-panel`}
                   aria-selected={tab === item}
-                  className={`min-h-10 shrink-0 cursor-pointer rounded-xl px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-brand ${tab === item ? "bg-brand-soft text-brand" : "text-muted hover:bg-subtle hover:text-ink"}`}
+                  className={`min-h-10 shrink-0 cursor-pointer rounded-xl px-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-brand sm:px-4 ${tab === item ? "bg-brand-soft text-brand" : "text-muted hover:bg-subtle hover:text-ink"}`}
                   id={`agent-${item}-tab`}
                   key={item}
                   onClick={() => setTab(item)}
+                  onKeyDown={(event) => {
+                    let nextIndex: number;
+                    if (event.key === "ArrowRight")
+                      nextIndex = (index + 1) % agentTabs.length;
+                    else if (event.key === "ArrowLeft")
+                      nextIndex =
+                        (index + agentTabs.length - 1) % agentTabs.length;
+                    else if (event.key === "Home") nextIndex = 0;
+                    else if (event.key === "End")
+                      nextIndex = agentTabs.length - 1;
+                    else return;
+                    event.preventDefault();
+                    const next = agentTabs[nextIndex];
+                    if (next) {
+                      setTab(next);
+                      tabButtons.current[next]?.focus();
+                    }
+                  }}
+                  ref={(node) => {
+                    tabButtons.current[item] = node;
+                  }}
                   role="tab"
+                  tabIndex={tab === item ? 0 : -1}
                   type="button"
                 >
-                  {t(
-                    item === "prompt"
-                      ? "detail.promptTab"
-                      : "detail.settingsTab",
-                  )}
+                  {item === "connections"
+                    ? liveT("connectionTab")
+                    : t(
+                        item === "prompt"
+                          ? "detail.promptTab"
+                          : "detail.settingsTab",
+                      )}
                 </button>
               ))}
             </div>
@@ -147,13 +178,23 @@ function AgentDetail({
               agentId={agent.id}
               canManage={canManage}
               onDirtyChange={setHasUnsavedPrompt}
-              toolbar={
+              toolbar={(version, dirty) => (
                 <AgentModelToolbar
                   agent={agent}
                   canManage={canManage}
                   workspaceId={workspaceId}
+                  publicationAction={
+                    canManage && (
+                      <AgentPublishButton
+                        agent={agent}
+                        workspaceId={workspaceId}
+                        version={version}
+                        dirty={dirty}
+                      />
+                    )
+                  }
                 />
-              }
+              )}
               workspaceId={workspaceId}
             />
             <AgentToolsPanel
@@ -213,6 +254,20 @@ function AgentDetail({
             </div>
             <p className="mt-3 text-xs text-muted">{t("detail.localOnly")}</p>
           </section>
+          {tab === "connections" && (
+            <div
+              aria-labelledby="agent-connections-tab"
+              id="agent-connections-panel"
+              role="tabpanel"
+            >
+              <AgentConnectionsPanel
+                agent={agent}
+                workspaceId={workspaceId}
+                canManage={canManage}
+                onOpenPrompt={() => setTab("prompt")}
+              />
+            </div>
+          )}
         </div>
       </div>
       <AgentChatPanel

@@ -127,7 +127,7 @@ const ru = {
       "OpenRouter не заявляет поддержку этого параметра для выбранной модели.",
     unsupportedShort: "Недоступен для этой модели",
     agentHint:
-      "Сохранённая модель и параметры будут предложены в новых тестах.",
+      "Эти настройки используются в новых тестах. Для работы в каналах опубликуйте изменения.",
     testHint:
       "Применение настроек начнёт новый тест. Текущая переписка останется в истории.",
     save: "Сохранить настройки",
@@ -161,7 +161,7 @@ const ru = {
   },
   variables: {
     description:
-      "Задайте значения для промпта. Нажмите на имя переменной, чтобы скопировать её для вставки. Изменения используются в новых тестах.",
+      "Задайте значения для промпта. Нажмите на имя переменной, чтобы скопировать её для вставки. Для применения изменений в каналах обновите публикацию.",
     empty:
       "Переменных пока нет. Добавьте первую, чтобы использовать её значение в промпте.",
     createTitle: "Добавить переменную",
@@ -458,7 +458,7 @@ const en = {
       "OpenRouter does not list support for this parameter on the selected model.",
     unsupportedShort: "Unavailable for this model",
     agentHint:
-      "New tests will use this saved model and its parameters by default.",
+      "New tests use these settings. Publish changes to apply them in connected channels.",
     testHint:
       "Applying settings starts a new test. The current conversation stays in history.",
     save: "Save settings",
@@ -493,7 +493,7 @@ const en = {
   },
   variables: {
     description:
-      "Define values for the prompt. Click a variable name to copy it for insertion. Changes apply to new tests.",
+      "Define values for the prompt. Click a variable name to copy it for insertion. Update the publication to apply changes in connected channels.",
     empty: "No variables yet. Add one to use its value in the prompt.",
     createTitle: "Add variable",
     editTitle: "Edit variable",

@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { channelProviders } from "@/features/channels";
-import { channelDetailsPath } from "@/shared/config/routes";
+import { channelDetailsPath, agentDetailsPath } from "@/shared/config/routes";
 import { Button } from "@/shared/ui/button";
 
 import type { MessageAuthor } from "../api/conversations-api";
@@ -21,6 +21,27 @@ function safeExternalUrl(value: string | null) {
   } catch {
     return null;
   }
+}
+
+function AgentAuthorDetails({
+  author,
+}: {
+  author: Extract<MessageAuthor, { kind: "agent" }>;
+}) {
+  const { t } = useTranslation("agentsLive");
+  return (
+    <section className="px-5 py-5">
+      <p className="text-sm text-muted-strong">{t("agentAuthorHint")}</p>
+      {author.id && (
+        <Button asChild className="mt-4" size="sm" variant="outline">
+          <Link to={agentDetailsPath(author.id)}>
+            {t("openAgent")}
+            <ArrowUpRight aria-hidden="true" className="size-4" />
+          </Link>
+        </Button>
+      )}
+    </section>
+  );
 }
 
 function ChannelAuthorDetails({
@@ -273,6 +294,8 @@ export function ConversationAuthorPanel({
           </div>
         ) : author.kind === "channel" ? (
           <ChannelAuthorDetails author={author} />
+        ) : author.kind === "agent" ? (
+          <AgentAuthorDetails author={author} />
         ) : (
           <UserAuthorDetails author={author} />
         )}

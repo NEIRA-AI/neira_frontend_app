@@ -1,8 +1,5 @@
-import { Upload } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-
-import { Button } from "@/shared/ui/button";
 
 import type { AgentRead } from "../api/agents-api";
 import { useTestModels } from "../model/use-agent-test";
@@ -13,10 +10,12 @@ export function AgentModelToolbar({
   agent,
   workspaceId,
   canManage,
+  publicationAction,
 }: {
   agent: AgentRead;
   workspaceId: string;
   canManage: boolean;
+  publicationAction?: ReactNode;
 }) {
   const { t } = useTranslation("agents");
   const catalog = useTestModels(workspaceId);
@@ -52,17 +51,7 @@ export function AgentModelToolbar({
             </span>
           )}
         </div>
-        {canManage && (
-          <span
-            className="cursor-not-allowed"
-            title={t("modelConfiguration.publishUnavailable")}
-          >
-            <Button disabled size="sm">
-              <Upload aria-hidden="true" className="size-4" />
-              {t("modelConfiguration.publish")}
-            </Button>
-          </span>
-        )}
+        {canManage && publicationAction}
       </div>
       {catalog.isError && (
         <p className="text-xs text-danger" role="alert">

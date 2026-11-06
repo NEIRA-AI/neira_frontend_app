@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/shared/ui/button";
+import type { PromptVersionRead } from "../api/agents-api";
 
 import { useCreatePromptVersion } from "../model/use-create-prompt-version";
 import {
@@ -32,7 +33,9 @@ export function AgentPromptEditor({
   workspaceId: string;
   canManage: boolean;
   onDirtyChange?: (dirty: boolean) => void;
-  toolbar?: ReactNode;
+  toolbar?:
+    | ReactNode
+    | ((version: PromptVersionRead | undefined, dirty: boolean) => ReactNode);
 }) {
   const { t, i18n } = useTranslation("agents");
   const versionsQuery = usePromptVersions(workspaceId, agentId);
@@ -174,7 +177,13 @@ export function AgentPromptEditor({
     <section className="rounded-2xl border border-line bg-surface p-4 sm:p-6">
       <h2 className="text-base font-semibold">{t("detail.promptTitle")}</h2>
 
-      {toolbar && <div className="mt-4">{toolbar}</div>}
+      {toolbar && (
+        <div className="mt-4">
+          {typeof toolbar === "function"
+            ? toolbar(savedVersion, hasUnsavedDraft)
+            : toolbar}
+        </div>
+      )}
 
       <div className="relative mt-4">
         <textarea

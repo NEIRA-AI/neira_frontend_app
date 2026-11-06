@@ -1,0 +1,295 @@
+const ru = {
+  agentAuthorHint: "Ответ отправлен AI-агентом по опубликованным настройкам.",
+  openAgent: "Открыть агента",
+  connectionTab: "Подключение",
+  replyFilter: "Фильтр ответов",
+  retryWithPublishedHint:
+    "При повторе агент заново подготовит ответ по текущей публикации. Если нужно исправить настройки, сначала опубликуйте изменения.",
+  allReplies: "Все",
+  needsAttention: "Требуют внимания: {{count}}",
+  noAttention: "Нет ответов, требующих внимания",
+  noAttentionHint: "Откройте «Все», чтобы посмотреть остальные ответы.",
+  publish: "Опубликовать",
+  republish: "Обновить публикацию",
+  publishing: "Публикуем…",
+  publishTitle: "Опубликовать настройки агента?",
+  publishDescription:
+    "В каналах агент будет использовать сохранённую версию промпта {{version}}, выбранную модель, значения переменных и инструменты.",
+  publishEffect:
+    "Настройки применятся к новым сообщениям. Уже начатые ответы завершатся с прежними настройками.",
+  publishInactive:
+    "Агент выключен. Чтобы он начал отвечать, включите его и добавьте каналы во вкладке «Подключение».",
+  saveBeforePublish: "Сначала сохраните изменения промпта.",
+  published: "Опубликовано {{date}} · Версия промпта {{version}}",
+  notPublished: "Агент ещё не опубликован",
+  notPublishedHint:
+    "Сохраните промпт и опубликуйте настройки. Затем агент сможет отвечать в подключённых каналах.",
+  publicationTitle: "Работа в каналах",
+  publicationModel: "Модель: {{model}}",
+  prompt: "Перейти к промпту",
+  activeHint:
+    "Агент отвечает на новые сообщения в подключённых каналах по опубликованным настройкам.",
+  inactiveHint:
+    "Агент выключен. Новые ответы не запускаются; сохранённые задания продолжатся после включения.",
+  servicePaused: "Ответы временно приостановлены",
+  servicePausedHint:
+    "Сообщения сохраняются. Обработка продолжится после восстановления сервиса.",
+  channelsTitle: "Подключённые каналы",
+  channelsHint:
+    "Один агент может отвечать в нескольких каналах. Для каждого канала используется его подключение к Telegram или VK.",
+  addChannel: "Добавить канал",
+  chooseChannels: "Выберите каналы",
+  chooseChannelsHint:
+    "Добавьте подключённые каналы аккаунта, в которых этот агент будет отвечать клиентам.",
+  connected: "Подключён",
+  connect: "Подключить",
+  connecting: "Подключаем…",
+  assigned: "Связан с агентом «{{name}}»",
+  reconnectChannel: "Переподключите канал в его настройках",
+  activeChannel: "Канал подключён",
+  channelUnavailable: "Канал недоступен",
+  noChannels: "Каналы ещё не добавлены",
+  noChannelsHint:
+    "Добавьте каналы, чтобы агент отвечал клиентам там, где они вам пишут.",
+  noAvailableChannels: "В аккаунте пока нет подключённых каналов.",
+  createChannel: "Подключить новый канал",
+  openChannel: "Открыть канал «{{name}}»",
+  disconnect: "Отключить агента",
+  disconnectTitle: "Отключить агента от канала?",
+  disconnectHint:
+    "В канале «{{name}}» агент перестанет отвечать. Неотправленные ответы будут отменены; уже начатая отправка может завершиться.",
+  repliesTitle: "Ответы в каналах",
+  repliesHint:
+    "Здесь видны обработка сообщений, доставка ответов и ошибки, которые требуют внимания.",
+  noReplies: "Ответов пока нет",
+  noRepliesHint:
+    "После публикации и подключения включённого агента напишите в канал с клиентского аккаунта.",
+  client: "Клиент",
+  attachment: "Сообщение с вложением",
+  details: "Детали ответа",
+  detailsHint: "Проверьте обработку сообщения и отправку ответа клиенту.",
+  openConversation: "Открыть диалог",
+  attempts: "Попыток: {{count}}",
+  publicationNumber: "Публикация {{number}}",
+  nextAttempt: "Следующая попытка: {{date}}",
+  answer: "Ответ агента",
+  processingDetails: "Как агент подготовил ответ",
+  attempt: "Попытка {{number}}",
+  retry: "Повторить",
+  retryReply: "Повторить обработку",
+  retryUncertain: "Отправить повторно",
+  retryUncertainTitle: "Повторить отправку?",
+  retryUncertainHint:
+    "Канал не подтвердил доставку. Ответ уже мог прийти клиенту. Проверьте диалог перед повтором — иначе клиент может получить дубликат.",
+  waitingForResolution:
+    "Следующие ответы в этом диалоге ожидают решения: повторите обработку или отмените этот ответ.",
+  cancelReply: "Отменить ответ",
+  cancelTitle: "Отменить этот ответ?",
+  cancelHint:
+    "Этот ответ больше не будет отправляться. Следующие сообщения диалога смогут продолжить обработку.",
+  cancelledHint: "Обработка отменена. История и результаты попыток сохранены.",
+  close: "Закрыть",
+  back: "Назад",
+  loading: "Загружаем…",
+  loadError: "Не удалось загрузить данные. Попробуйте ещё раз.",
+  actionError:
+    "Не удалось выполнить действие. Обновите данные и повторите попытку.",
+  refresh: "Обновить данные",
+  more: "Показать ещё",
+  readOnly:
+    "Подключать каналы и публиковать агента могут владелец и администратор аккаунта.",
+  status: {
+    pending: "Ожидает обработки",
+    generating: "Готовит ответ",
+    ready: "Ответ готов",
+    sending: "Отправляется",
+    retry: "Ожидает повтора",
+    failed: "Нужна помощь",
+    uncertain: "Доставка не подтверждена",
+    completed: "Отправлен",
+    cancelled: "Отменён",
+  },
+  errors: {
+    generic: "Не удалось выполнить действие. Попробуйте ещё раз.",
+    revision_conflict:
+      "Настройки уже изменились. Обновите данные и проверьте их перед публикацией.",
+    missing_prompt_variables:
+      "В промпте есть переменные без значений. Добавьте их перед публикацией.",
+    context_too_large:
+      "Промпт и сообщение превышают доступный объём контекста модели. Сократите промпт или значения переменных.",
+    provider_not_configured:
+      "Сервис моделей пока не настроен. Обратитесь в поддержку.",
+    provider_timeout: "Модель не успела ответить. Обработку можно повторить.",
+    provider_unavailable:
+      "Сервис временно недоступен. Обработка будет повторена, если остались автоматические попытки.",
+    provider_rate_limited:
+      "Сервис моделей временно ограничил запросы. Обработку можно повторить.",
+    connection_unavailable:
+      "Канал отключён. Переподключите его, чтобы продолжить отправку.",
+    channel_not_connected: "Этот канал нужно сначала переподключить.",
+    channel_already_assigned:
+      "Канал уже связан с другим агентом. Сначала отключите его от прежнего агента.",
+    channel_unbound: "Агент отключён от этого канала.",
+    delivery_unknown:
+      "Канал не подтвердил доставку. Проверьте диалог перед повторной отправкой.",
+    agent_disabled: "Агент выключен. Включите его, чтобы продолжить обработку.",
+    worker_interrupted:
+      "Обработка была прервана перезапуском сервиса. Результат этой попытки сохранён в истории.",
+    invalid_token: "Доступ к каналу потерян. Переподключите канал.",
+    missing_permissions:
+      "У канала недостаточно прав для отправки. Проверьте настройки подключения.",
+    cancelled_by_manager: "Ответ отменён пользователем.",
+  },
+} as const;
+
+const en = {
+  agentAuthorHint:
+    "This reply was sent by an AI agent using its published settings.",
+  openAgent: "Open agent",
+  connectionTab: "Connections",
+  replyFilter: "Filter replies",
+  retryWithPublishedHint:
+    "Retrying prepares a new reply using the current publication. Publish any settings changes first.",
+  allReplies: "All",
+  needsAttention: "Needs attention: {{count}}",
+  noAttention: "No replies need attention",
+  noAttentionHint: "Open All to see the other replies.",
+  publish: "Publish",
+  republish: "Update publication",
+  publishing: "Publishing…",
+  publishTitle: "Publish agent settings?",
+  publishDescription:
+    "In connected channels, the agent will use saved prompt version {{version}}, the selected model, variable values, and tools.",
+  publishEffect:
+    "These settings apply to new messages. Replies already in progress will finish with their previous settings.",
+  publishInactive:
+    "The agent is off. To start replies, turn it on and add channels on the Connections tab.",
+  saveBeforePublish: "Save your prompt changes first.",
+  published: "Published {{date}} · Prompt version {{version}}",
+  notPublished: "The agent has not been published yet",
+  notPublishedHint:
+    "Save your prompt and publish the settings so the agent can reply in connected channels.",
+  publicationTitle: "Replies in channels",
+  publicationModel: "Model: {{model}}",
+  prompt: "Go to prompt",
+  activeHint:
+    "The agent replies to new messages in connected channels using its published settings.",
+  inactiveHint:
+    "The agent is off. New replies will not start; saved work resumes when it is turned on.",
+  servicePaused: "Replies are temporarily paused",
+  servicePausedHint:
+    "Messages are saved. Processing will continue when the service recovers.",
+  channelsTitle: "Connected channels",
+  channelsHint:
+    "One agent can reply in several channels, using each channel’s Telegram or VK connection.",
+  addChannel: "Add a channel",
+  chooseChannels: "Choose channels",
+  chooseChannelsHint:
+    "Add connected account channels where this agent should reply to customers.",
+  connected: "Connected",
+  connect: "Connect",
+  connecting: "Connecting…",
+  assigned: "Assigned to {{name}}",
+  reconnectChannel: "Reconnect this channel in its settings",
+  activeChannel: "Channel connected",
+  channelUnavailable: "Channel unavailable",
+  noChannels: "No channels added yet",
+  noChannelsHint:
+    "Add channels so the agent can reply where your customers message you.",
+  noAvailableChannels: "This account has no connected channels yet.",
+  createChannel: "Connect a new channel",
+  openChannel: "Open {{name}}",
+  disconnect: "Disconnect agent",
+  disconnectTitle: "Disconnect the agent from this channel?",
+  disconnectHint:
+    "The agent will stop replying in {{name}}. Unsent replies will be cancelled; a send already in progress may still finish.",
+  repliesTitle: "Channel replies",
+  repliesHint:
+    "Check message processing, reply delivery, and errors that need attention.",
+  noReplies: "No replies yet",
+  noRepliesHint:
+    "Publish the agent, add a channel, turn it on, then message the channel from a customer account.",
+  client: "Customer",
+  attachment: "Message with an attachment",
+  details: "Reply details",
+  detailsHint: "Check how the message was processed and the reply delivered.",
+  openConversation: "Open conversation",
+  attempts: "Attempts: {{count}}",
+  publicationNumber: "Publication {{number}}",
+  nextAttempt: "Next attempt: {{date}}",
+  answer: "Agent reply",
+  processingDetails: "How the agent prepared this reply",
+  attempt: "Attempt {{number}}",
+  retry: "Retry",
+  retryReply: "Retry processing",
+  retryUncertain: "Send again",
+  retryUncertainTitle: "Send this reply again?",
+  retryUncertainHint:
+    "The channel did not confirm delivery. The customer may already have received this reply. Check the conversation first to avoid a duplicate.",
+  waitingForResolution:
+    "Later replies in this conversation are waiting. Retry processing or cancel this reply to continue.",
+  cancelReply: "Cancel reply",
+  cancelTitle: "Cancel this reply?",
+  cancelHint:
+    "This reply will no longer be sent. Later messages in the conversation can continue processing.",
+  cancelledHint:
+    "Processing was cancelled. The history and attempt results are preserved.",
+  close: "Close",
+  back: "Back",
+  loading: "Loading…",
+  loadError: "Could not load the data. Please try again.",
+  actionError: "Could not complete the action. Refresh the data and try again.",
+  refresh: "Refresh data",
+  more: "Show more",
+  readOnly:
+    "Only account owners and administrators can connect channels and publish the agent.",
+  status: {
+    pending: "Waiting",
+    generating: "Preparing a reply",
+    ready: "Reply ready",
+    sending: "Sending",
+    retry: "Waiting to retry",
+    failed: "Needs attention",
+    uncertain: "Delivery unconfirmed",
+    completed: "Sent",
+    cancelled: "Cancelled",
+  },
+  errors: {
+    generic: "Could not complete the action. Please try again.",
+    revision_conflict:
+      "The settings have changed. Refresh and review them before publishing.",
+    missing_prompt_variables:
+      "Some prompt variables have no values. Add them before publishing.",
+    context_too_large:
+      "The prompt and message exceed the model’s available context. Shorten the prompt or variable values.",
+    provider_not_configured:
+      "The model service is not configured yet. Contact support.",
+    provider_timeout:
+      "The model took too long to reply. You can retry processing.",
+    provider_unavailable:
+      "The service is temporarily unavailable. Processing will retry if automatic attempts remain.",
+    provider_rate_limited:
+      "The model service temporarily limited requests. You can retry processing.",
+    connection_unavailable:
+      "The channel is disconnected. Reconnect it to continue sending.",
+    channel_not_connected: "Reconnect this channel first.",
+    channel_already_assigned:
+      "This channel is assigned to another agent. Disconnect it from that agent first.",
+    channel_unbound: "The agent has been disconnected from this channel.",
+    delivery_unknown:
+      "The channel did not confirm delivery. Check the conversation before sending again.",
+    agent_disabled: "The agent is off. Turn it on to continue processing.",
+    worker_interrupted:
+      "Processing was interrupted by a service restart. This attempt is preserved in the history.",
+    invalid_token: "Channel access was lost. Reconnect the channel.",
+    missing_permissions:
+      "The channel has insufficient permissions to send. Check its connection settings.",
+    cancelled_by_manager: "The reply was cancelled by a user.",
+  },
+} satisfies {
+  [K in keyof typeof ru]: (typeof ru)[K] extends string
+    ? string
+    : Record<keyof (typeof ru)[K], string>;
+};
+
+export const agentsLiveTranslations = { ru, en } as const;

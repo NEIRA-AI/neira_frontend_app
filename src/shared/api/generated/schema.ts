@@ -806,6 +806,127 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/agents/{agent_id}/publication": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Publication */
+    get: operations["get_publication_api_v1_agents__agent_id__publication_get"];
+    put?: never;
+    /** Publish Agent */
+    post: operations["publish_agent_api_v1_agents__agent_id__publication_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/agents/{agent_id}/connections": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Connections */
+    get: operations["get_connections_api_v1_agents__agent_id__connections_get"];
+    put?: never;
+    /** Connect Agent */
+    post: operations["connect_agent_api_v1_agents__agent_id__connections_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/agents/{agent_id}/connections/{binding_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Disconnect Agent */
+    delete: operations["disconnect_agent_api_v1_agents__agent_id__connections__binding_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/agents/{agent_id}/replies": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Replies */
+    get: operations["list_replies_api_v1_agents__agent_id__replies_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/agents/{agent_id}/replies/{job_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Reply */
+    get: operations["get_reply_api_v1_agents__agent_id__replies__job_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/agents/{agent_id}/replies/{job_id}/retry": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Retry Reply */
+    post: operations["retry_reply_api_v1_agents__agent_id__replies__job_id__retry_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/agents/{agent_id}/replies/{job_id}/cancel": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Cancel Reply */
+    post: operations["cancel_reply_api_v1_agents__agent_id__replies__job_id__cancel_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/tools": {
     parameters: {
       query?: never;
@@ -1800,6 +1921,44 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /** AgentConnectRequest */
+    AgentConnectRequest: {
+      /**
+       * Channel Id
+       * Format: uuid
+       */
+      channel_id: string;
+    };
+    /** AgentConnectionRead */
+    AgentConnectionRead: {
+      /**
+       * Channel Id
+       * Format: uuid
+       */
+      channel_id: string;
+      /** Name */
+      name: string;
+      /** Provider */
+      provider: string;
+      /** Status */
+      status: string;
+      /** Binding Id */
+      binding_id: string | null;
+      /** Agent Id */
+      agent_id: string | null;
+      /** Agent Name */
+      agent_name: string | null;
+    };
+    /** AgentConnectionsRead */
+    AgentConnectionsRead: {
+      /** Channels */
+      channels: components["schemas"]["AgentConnectionRead"][];
+      publication: components["schemas"]["AgentPublicationRead"] | null;
+      /** Worker Online */
+      worker_online: boolean;
+      /** Worker Last Seen At */
+      worker_last_seen_at: string | null;
+    };
     /** AgentCreate */
     AgentCreate: {
       /** Name */
@@ -1810,12 +1969,211 @@ export interface components {
        */
       description: string;
     };
+    /** AgentDeliveryDetail */
+    AgentDeliveryDetail: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Channel Id
+       * Format: uuid
+       */
+      channel_id: string;
+      /**
+       * Conversation Id
+       * Format: uuid
+       */
+      conversation_id: string;
+      /**
+       * Source Message Id
+       * Format: uuid
+       */
+      source_message_id: string;
+      /** Source Text */
+      source_text: string;
+      /** Contact Name */
+      contact_name: string | null;
+      /** Publication Number */
+      publication_number: number;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status:
+        | "pending"
+        | "generating"
+        | "ready"
+        | "sending"
+        | "retry"
+        | "failed"
+        | "uncertain"
+        | "completed"
+        | "cancelled";
+      /** Attempt Count */
+      attempt_count: number;
+      /** Last Error Code */
+      last_error_code: string | null;
+      /** Next Attempt At */
+      next_attempt_at: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Completed At */
+      completed_at: string | null;
+      /** Outgoing Message Ids */
+      outgoing_message_ids: string[];
+      /** Answer */
+      answer: string | null;
+      /** Runs */
+      runs: components["schemas"]["AgentRunRead"][];
+    };
+    /** AgentDeliveryPage */
+    AgentDeliveryPage: {
+      /** Items */
+      items: components["schemas"]["AgentDeliveryRead"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+      /** Attention Count */
+      attention_count: number;
+    };
+    /** AgentDeliveryRead */
+    AgentDeliveryRead: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Channel Id
+       * Format: uuid
+       */
+      channel_id: string;
+      /**
+       * Conversation Id
+       * Format: uuid
+       */
+      conversation_id: string;
+      /**
+       * Source Message Id
+       * Format: uuid
+       */
+      source_message_id: string;
+      /** Source Text */
+      source_text: string;
+      /** Contact Name */
+      contact_name: string | null;
+      /** Publication Number */
+      publication_number: number;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status:
+        | "pending"
+        | "generating"
+        | "ready"
+        | "sending"
+        | "retry"
+        | "failed"
+        | "uncertain"
+        | "completed"
+        | "cancelled";
+      /** Attempt Count */
+      attempt_count: number;
+      /** Last Error Code */
+      last_error_code: string | null;
+      /** Next Attempt At */
+      next_attempt_at: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Completed At */
+      completed_at: string | null;
+      /** Outgoing Message Ids */
+      outgoing_message_ids: string[];
+    };
+    /** AgentDeliveryRetry */
+    AgentDeliveryRetry: {
+      /**
+       * Acknowledge Duplicate Risk
+       * @default false
+       */
+      acknowledge_duplicate_risk: boolean;
+      /**
+       * Use Current Publication
+       * @default false
+       */
+      use_current_publication: boolean;
+    };
     /** AgentFlagsUpdate */
     AgentFlagsUpdate: {
       /** Is Active */
       is_active?: boolean | null;
       /** Is Pinned */
       is_pinned?: boolean | null;
+    };
+    /** AgentPublicationRead */
+    AgentPublicationRead: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Number */
+      number: number;
+      /**
+       * Prompt Version Id
+       * Format: uuid
+       */
+      prompt_version_id: string;
+      /** Prompt Version Number */
+      prompt_version_number: number;
+      /** Prompt Revision */
+      prompt_revision: number;
+      /** Prompt Template */
+      prompt_template: string;
+      /** Prompt Content */
+      prompt_content: string;
+      /** Variables */
+      variables: {
+        [key: string]: string;
+      };
+      /** Model Id */
+      model_id: string;
+      model_parameters: components["schemas"]["ModelParameters"];
+      /** Tool Configuration */
+      tool_configuration: components["schemas"]["ToolSelection"][];
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+    };
+    /** AgentPublishRequest */
+    AgentPublishRequest: {
+      /**
+       * Prompt Version Id
+       * Format: uuid
+       */
+      prompt_version_id: string;
+      /** Expected Prompt Revision */
+      expected_prompt_revision: number;
+      /** Expected Model Revision */
+      expected_model_revision: number;
+      /** Expected Tools Revision */
+      expected_tools_revision: number;
+      /** Expected Variable Revisions */
+      expected_variable_revisions: {
+        [key: string]: number;
+      };
+      /** Expected Publication Number */
+      expected_publication_number: number;
     };
     /** AgentRead */
     AgentRead: {
@@ -2378,6 +2736,20 @@ export interface components {
       /** Phone */
       phone?: string | null;
     };
+    /** ConversationAgentAuthor */
+    ConversationAgentAuthor: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "agent";
+      /** Id */
+      id: string | null;
+      /** Display Name */
+      display_name: string;
+      /** Avatar Url */
+      avatar_url?: string | null;
+    };
     /** ConversationCancelResult */
     ConversationCancelResult: {
       /** Cancelled Count */
@@ -2438,6 +2810,8 @@ export interface components {
       author_name: string | null;
       /** Author User Id */
       author_user_id: string | null;
+      /** Author Agent Id */
+      author_agent_id?: string | null;
       /** Author Contact Id */
       author_contact_id: string | null;
       /** Author External Identity Id */
@@ -2465,7 +2839,8 @@ export interface components {
      */
     ConversationMessageAuthor:
       | components["schemas"]["ConversationChannelAuthor"]
-      | components["schemas"]["ConversationUserAuthor"];
+      | components["schemas"]["ConversationUserAuthor"]
+      | components["schemas"]["ConversationAgentAuthor"];
     /** ConversationMessagePage */
     ConversationMessagePage: {
       /** Items */
@@ -5461,6 +5836,316 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["AgentToolsRead"];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_publication_api_v1_agents__agent_id__publication_get: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json":
+            components["schemas"]["AgentPublicationRead"] | null;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  publish_agent_api_v1_agents__agent_id__publication_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AgentPublishRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AgentPublicationRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_connections_api_v1_agents__agent_id__connections_get: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AgentConnectionsRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  connect_agent_api_v1_agents__agent_id__connections_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AgentConnectRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  disconnect_agent_api_v1_agents__agent_id__connections__binding_id__delete: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+        binding_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_replies_api_v1_agents__agent_id__replies_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string | null;
+        needs_attention?: boolean;
+      };
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AgentDeliveryPage"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_reply_api_v1_agents__agent_id__replies__job_id__get: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+        job_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AgentDeliveryDetail"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  retry_reply_api_v1_agents__agent_id__replies__job_id__retry_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+        job_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AgentDeliveryRetry"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  cancel_reply_api_v1_agents__agent_id__replies__job_id__cancel_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+        job_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Validation Error */
       422: {
