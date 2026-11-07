@@ -731,10 +731,29 @@ export interface paths {
     get: operations["get_test_session_api_v1_agents__agent_id__test_sessions__session_id__get"];
     put?: never;
     post?: never;
+    /** Delete Test Session */
+    delete: operations["delete_test_session_api_v1_agents__agent_id__test_sessions__session_id__delete"];
+    options?: never;
+    head?: never;
+    /** Rename Test Session */
+    patch: operations["rename_test_session_api_v1_agents__agent_id__test_sessions__session_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/agents/{agent_id}/test-sessions/{session_id}/configuration": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
-    patch?: never;
+    /** Update Test Configuration */
+    patch: operations["update_test_configuration_api_v1_agents__agent_id__test_sessions__session_id__configuration_patch"];
     trace?: never;
   };
   "/api/v1/agents/{agent_id}/test-sessions/{session_id}/messages": {
@@ -3868,12 +3887,47 @@ export interface components {
           )
         | null;
     };
+    /** TestConfigurationChangeRead */
+    TestConfigurationChangeRead: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "model" | "parameters" | "prompt" | "tools" | "variable";
+      /** Name */
+      name?: string | null;
+      /** Before */
+      before?: string | null;
+      /** After */
+      after?: string | null;
+    };
+    /** TestConfigurationEventRead */
+    TestConfigurationEventRead: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** After Message Id */
+      after_message_id: string | null;
+      /** Revision */
+      revision: number;
+      /** Changes */
+      changes: components["schemas"]["TestConfigurationChangeRead"][];
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+    };
     /** TestMessageCreate */
     TestMessageCreate: {
       /** Content */
       content: string;
       /** Client Message Id */
       client_message_id?: string | null;
+      /** Expected Revision */
+      expected_revision?: number | null;
     };
     /** TestMessageRead */
     TestMessageRead: {
@@ -3928,6 +3982,24 @@ export interface components {
       /** Parameters */
       parameters: components["schemas"]["ModelParameterRead"][];
     };
+    /** TestSessionConfigurationUpdate */
+    TestSessionConfigurationUpdate: {
+      /** Prompt Version Id */
+      prompt_version_id?: string | null;
+      /** Model Id */
+      model_id?: string | null;
+      model_parameters?: components["schemas"]["ModelParameters"] | null;
+      /** Variable Values */
+      variable_values?: {
+        [key: string]: string;
+      } | null;
+      /** Tool Configuration */
+      tool_configuration?: components["schemas"]["ToolSelection"][] | null;
+      /** Expected Revision */
+      expected_revision: number;
+      /** Expected Prompt Revision */
+      expected_prompt_revision?: number | null;
+    };
     /** TestSessionCreate */
     TestSessionCreate: {
       /**
@@ -3938,6 +4010,12 @@ export interface components {
       /** Model Id */
       model_id?: string | null;
       model_parameters?: components["schemas"]["ModelParameters"] | null;
+      /** Variable Values */
+      variable_values?: {
+        [key: string]: string;
+      } | null;
+      /** Tool Configuration */
+      tool_configuration?: components["schemas"]["ToolSelection"][] | null;
     };
     /** TestSessionRead */
     TestSessionRead: {
@@ -3951,6 +4029,10 @@ export interface components {
        * Format: uuid
        */
       agent_id: string;
+      /** Name */
+      name: string | null;
+      /** Revision */
+      revision: number;
       /**
        * Prompt Version Id
        * Format: uuid
@@ -3975,6 +4057,14 @@ export interface components {
       updated_at: string;
       /** Message Count */
       message_count: number;
+      /** Prompt Template */
+      prompt_template: string;
+      /** Prompt Content */
+      prompt_content: string;
+      /** Variable Values */
+      variable_values: {
+        [key: string]: string;
+      };
       /** Variables */
       variables: {
         [key: string]: string;
@@ -3985,6 +4075,15 @@ export interface components {
       messages: components["schemas"]["TestMessageRead"][];
       /** Runs */
       runs: components["schemas"]["AgentRunSummary"][];
+      /** Events */
+      events: components["schemas"]["TestConfigurationEventRead"][];
+    };
+    /** TestSessionRename */
+    TestSessionRename: {
+      /** Name */
+      name: string;
+      /** Expected Revision */
+      expected_revision: number;
     };
     /** TestSessionSummary */
     TestSessionSummary: {
@@ -3998,6 +4097,10 @@ export interface components {
        * Format: uuid
        */
       agent_id: string;
+      /** Name */
+      name: string | null;
+      /** Revision */
+      revision: number;
       /**
        * Prompt Version Id
        * Format: uuid
@@ -5647,6 +5750,116 @@ export interface operations {
       cookie?: never;
     };
     requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TestSessionRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_test_session_api_v1_agents__agent_id__test_sessions__session_id__delete: {
+    parameters: {
+      query: {
+        expected_revision: number;
+      };
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+        session_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  rename_test_session_api_v1_agents__agent_id__test_sessions__session_id__patch: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+        session_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TestSessionRename"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TestSessionRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_test_configuration_api_v1_agents__agent_id__test_sessions__session_id__configuration_patch: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+        session_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TestSessionConfigurationUpdate"];
+      };
+    };
     responses: {
       /** @description Successful Response */
       200: {

@@ -1,7 +1,6 @@
 import { api } from "@/shared/api/client";
 import type { components } from "@/shared/api/generated/schema";
 import { fetchRealtimeStream } from "@/shared/api/realtime-stream";
-import type { ModelParameters } from "./agents-api";
 
 export type TestModelCatalog = components["schemas"]["TestModelCatalog"];
 export type TestSessionSummary = components["schemas"]["TestSessionSummary"];
@@ -10,6 +9,12 @@ export type TestMessageRead = components["schemas"]["TestMessageRead"];
 export type TestMessageCreate = components["schemas"]["TestMessageCreate"];
 export type TestMessageResponse = components["schemas"]["TestMessageResponse"];
 export type AgentRunRead = components["schemas"]["AgentRunRead"];
+export type TestSessionCreate = components["schemas"]["TestSessionCreate"];
+export type TestSessionRename = components["schemas"]["TestSessionRename"];
+export type TestSessionConfigurationUpdate =
+  components["schemas"]["TestSessionConfigurationUpdate"];
+export type TestConfigurationEventRead =
+  components["schemas"]["TestConfigurationEventRead"];
 
 export class TestMessageStreamError extends Error {
   readonly status?: number;
@@ -51,27 +56,59 @@ export async function getTestModels(): Promise<TestModelCatalog> {
 
 export async function listTestSessions(
   agentId: string,
+  offset = 0,
 ): Promise<TestSessionSummary[]> {
   const { data } = await api.get<TestSessionSummary[]>(
     `${agentPath(agentId)}/test-sessions`,
-    { workspace: true },
+    { workspace: true, params: { limit: 50, offset } },
   );
   return data;
 }
 
 export async function createTestSession(
   agentId: string,
-  promptVersionId: string,
-  modelId: string,
-  parameters: ModelParameters,
+  input: TestSessionCreate,
 ): Promise<TestSessionRead> {
   const { data } = await api.post<TestSessionRead>(
     `${agentPath(agentId)}/test-sessions`,
-    {
-      prompt_version_id: promptVersionId,
-      model_id: modelId,
-      model_parameters: parameters,
-    },
+    input,
+    { workspace: true },
+  );
+  return data;
+}
+
+export async function renameTestSession(
+  agentId: string,
+  sessionId: string,
+  input: TestSessionRename,
+): Promise<TestSessionRead> {
+  const { data } = await api.patch<TestSessionRead>(
+    `${agentPath(agentId)}/test-sessions/${encodeURIComponent(sessionId)}`,
+    input,
+    { workspace: true },
+  );
+  return data;
+}
+
+export async function deleteTestSession(
+  agentId: string,
+  sessionId: string,
+  expectedRevision: number,
+): Promise<void> {
+  await api.delete(
+    `${agentPath(agentId)}/test-sessions/${encodeURIComponent(sessionId)}`,
+    { workspace: true, params: { expected_revision: expectedRevision } },
+  );
+}
+
+export async function updateTestConfiguration(
+  agentId: string,
+  sessionId: string,
+  input: TestSessionConfigurationUpdate,
+): Promise<TestSessionRead> {
+  const { data } = await api.patch<TestSessionRead>(
+    `${agentPath(agentId)}/test-sessions/${encodeURIComponent(sessionId)}/configuration`,
+    input,
     { workspace: true },
   );
   return data;

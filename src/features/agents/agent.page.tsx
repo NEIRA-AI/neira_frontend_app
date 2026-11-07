@@ -44,7 +44,6 @@ function AgentDetail({
   >({});
   const [name, setName] = useState(agent.name);
   const [description, setDescription] = useState(agent.description);
-  const [hasUnsavedPrompt, setHasUnsavedPrompt] = useState(false);
   const { statusToast, setStatusToast } = useAgentStatusToast();
 
   async function handleStatusChange(active: boolean) {
@@ -177,7 +176,6 @@ function AgentDetail({
             <AgentPromptEditor
               agentId={agent.id}
               canManage={canManage}
-              onDirtyChange={setHasUnsavedPrompt}
               toolbar={(version, dirty) => (
                 <AgentModelToolbar
                   agent={agent}
@@ -276,7 +274,6 @@ function AgentDetail({
         defaultModelId={agent.model_id}
         defaultModelParameters={agent.model_parameters}
         canManage={canManage}
-        hasUnsavedPrompt={hasUnsavedPrompt}
         workspaceId={workspaceId}
       />
       {statusToast && (

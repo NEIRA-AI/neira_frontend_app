@@ -17,6 +17,7 @@ import {
   type ModelParameter,
 } from "./model-configuration";
 import "./model-configuration-popover.css";
+import { testSessionError } from "./test-session-error";
 
 function ParameterControl({
   spec,
@@ -160,7 +161,7 @@ function ConfigurationForm({
   const { t } = useTranslation("agents");
   const [draft, setDraft] = useState(value);
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const model = models.find((item) => item.id === draft.modelId);
   const changed = !sameModelConfiguration(draft, value);
 
@@ -168,12 +169,16 @@ function ConfigurationForm({
     event.preventDefault();
     if (pending || !changed || readOnly) return;
     setPending(true);
-    setError(false);
+    setError(null);
     try {
       await onApply(draft);
       onClose();
-    } catch {
-      setError(true);
+    } catch (reason) {
+      setError(
+        scope === "test"
+          ? testSessionError(reason, t)
+          : t("modelConfiguration.saveError"),
+      );
     } finally {
       setPending(false);
     }
@@ -244,7 +249,7 @@ function ConfigurationForm({
           </p>
           {error && (
             <p className="mt-2 text-xs text-danger" role="alert">
-              {t("modelConfiguration.saveError")}
+              {error}
             </p>
           )}
           <Button

@@ -1,5 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { ModelParameters } from "../api/agents-api";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 import {
   createTestSession,
@@ -15,6 +19,7 @@ import {
   type TestMessageCreate,
   type TestMessageResponse,
   type TestSessionRead,
+  type TestSessionCreate,
 } from "../api/agent-test-api";
 
 function mergeTestMessage(
@@ -54,9 +59,13 @@ export function useTestModels(workspaceId: string) {
 }
 
 export function useTestSessions(workspaceId: string, agentId: string) {
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: testSessionsQueryKey(workspaceId, agentId),
-    queryFn: () => listTestSessions(agentId),
+    queryFn: ({ pageParam }) => listTestSessions(agentId, pageParam),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage, _pages, offset) =>
+      lastPage.length === 50 ? offset + 50 : undefined,
+    select: (data) => data.pages.flat(),
     enabled: Boolean(workspaceId && agentId),
   });
 }
@@ -88,17 +97,7 @@ export function useTestRun(
 export function useCreateTestSession(workspaceId: string, agentId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: {
-      promptVersionId: string;
-      modelId: string;
-      parameters: ModelParameters;
-    }) =>
-      createTestSession(
-        agentId,
-        input.promptVersionId,
-        input.modelId,
-        input.parameters,
-      ),
+    mutationFn: (input: TestSessionCreate) => createTestSession(agentId, input),
     onSuccess: (session) => {
       queryClient.setQueryData(
         testSessionQueryKey(workspaceId, agentId, session.id),

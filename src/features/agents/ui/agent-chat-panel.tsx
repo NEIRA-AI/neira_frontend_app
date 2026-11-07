@@ -7,6 +7,7 @@ import {
   SendHorizontal,
 } from "lucide-react";
 import {
+  Fragment,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -22,8 +23,10 @@ import { Select } from "@/shared/ui/select";
 
 import {
   getTestSession,
+  TestMessageStreamError,
   testSessionQueryKey,
   type TestMessageRead,
+  type TestSessionConfigurationUpdate,
 } from "../api/agent-test-api";
 import type { ModelParameters } from "../api/agents-api";
 import {
@@ -38,13 +41,24 @@ import {
   useTestSession,
   useTestSessions,
 } from "../model/use-agent-test";
-import { usePromptVersions } from "../model/use-prompt-versions";
+import {
+  usePromptVersion,
+  usePromptVersions,
+} from "../model/use-prompt-versions";
 import { testRunErrorKey } from "./agent-test-labels";
 import { AgentTestRunDialog } from "./agent-test-run-dialog";
 import { useAgentTools } from "../model/use-agent-tools";
-import { toolConfigurationKey } from "./tool-configuration";
+import { useAgentVariables } from "../model/use-agent-variables";
+import { useUpdateTestConfiguration } from "../model/use-update-test-configuration";
 import type { ModelConfiguration } from "./model-configuration";
 import { ModelConfigurationPopover } from "./model-configuration-popover";
+import { TestSessionPicker } from "./test-session-picker";
+import {
+  TestSessionConfigurationPopover,
+  type TestSandboxConfiguration,
+} from "./test-session-configuration-popover";
+import { TestConfigurationNotice } from "./test-configuration-notice";
+import { testSessionError } from "./test-session-error";
 
 type AgentChatPanelProps = {
   agentId: string;
@@ -52,12 +66,10 @@ type AgentChatPanelProps = {
   defaultModelId: string;
   defaultModelParameters: ModelParameters;
   canManage: boolean;
-  hasUnsavedPrompt: boolean;
   workspaceId: string;
 };
 
 type PendingMessage = { content: string; clientId: string };
-const NEW_SESSION = "__new__";
 
 export function AgentChatPanel({
   agentId,
@@ -65,14 +77,14 @@ export function AgentChatPanel({
   defaultModelId,
   defaultModelParameters,
   canManage,
-  hasUnsavedPrompt,
   workspaceId,
 }: AgentChatPanelProps) {
-  const { t, i18n } = useTranslation("agents");
+  const { t } = useTranslation("agents");
   const queryClient = useQueryClient();
   const testWorkspaceId = canManage ? workspaceId : "";
   const modelsQuery = useTestModels(testWorkspaceId);
   const toolsQuery = useAgentTools(testWorkspaceId, agentId);
+  const variablesQuery = useAgentVariables(testWorkspaceId, agentId);
   const versionsQuery = usePromptVersions(testWorkspaceId, agentId);
   const sessionsQuery = useTestSessions(testWorkspaceId, agentId);
   const [sessionOverride, setSessionOverride] = useState<
@@ -81,6 +93,11 @@ export function AgentChatPanel({
   const [draftVersionId, setDraftVersionId] = useState<string | null>(null);
   const [draftModelConfiguration, setDraftModelConfiguration] =
     useState<ModelConfiguration | null>(null);
+  const [draftSandbox, setDraftSandbox] =
+    useState<TestSandboxConfiguration | null>(null);
+  const [configurationError, setConfigurationError] = useState<string | null>(
+    null,
+  );
   const [draft, setDraft] = useState("");
   const [pendingMessage, setPendingMessage] = useState<PendingMessage | null>(
     null,
@@ -115,12 +132,17 @@ export function AgentChatPanel({
   );
   const refetchSession = sessionQuery.refetch;
   const activeSession = sessionQuery.data;
-  const toolsChanged = Boolean(
-    activeSession &&
-    toolsQuery.data &&
-    toolConfigurationKey(activeSession.tool_configuration) !==
-      toolConfigurationKey(toolsQuery.data.tools),
-  );
+  const sandbox: TestSandboxConfiguration = activeSession
+    ? {
+        tools: activeSession.tool_configuration,
+        variables: activeSession.variable_values,
+      }
+    : (draftSandbox ?? {
+        tools: toolsQuery.data?.tools ?? [],
+        variables: Object.fromEntries(
+          (variablesQuery.data ?? []).map((item) => [item.name, item.value]),
+        ),
+      });
   const sessionSummary = sessionsQuery.data?.find(
     (item) => item.id === selectedSessionId,
   );
@@ -147,20 +169,45 @@ export function AgentChatPanel({
   const selectedModelId = selectedConfiguration.modelId;
   const createSession = useCreateTestSession(testWorkspaceId, agentId);
   const sendMessage = useSendTestMessage(testWorkspaceId, agentId);
+  const updateConfiguration = useUpdateTestConfiguration(
+    testWorkspaceId,
+    agentId,
+  );
   const busy = createSession.isPending || sendMessage.isPending;
+  const configurationBusy = updateConfiguration.isPending;
   const hasRunningRun =
     activeSession?.runs.some((run) => run.status === "running") ?? false;
   const canSend =
     canManage &&
     !busy &&
+    !configurationBusy &&
     !hasRunningRun &&
     Boolean(selectedVersionId && selectedModelId) &&
     modelsQuery.data?.configured === true &&
     !sessionsQuery.isError &&
     (!selectedSessionId || !sessionQuery.isPending) &&
     !sessionQuery.isError &&
-    !versionsQuery.isError;
+    !versionsQuery.isError &&
+    Boolean(
+      activeSession || (toolsQuery.isSuccess && variablesQuery.isSuccess),
+    );
+  const settingsDisabled =
+    busy ||
+    hasRunningRun ||
+    Boolean(pendingMessage && !sendError) ||
+    (Boolean(selectedSessionId) && !activeSession);
+  const controlsDisabled = settingsDisabled || configurationBusy;
+  const sandboxReady = Boolean(
+    activeSession || (toolsQuery.isSuccess && variablesQuery.isSuccess),
+  );
   const messages = activeSession?.messages ?? [];
+  const events = activeSession?.events ?? [];
+  const promptQuery = usePromptVersion(
+    testWorkspaceId,
+    agentId,
+    selectedVersionId || null,
+  );
+  const savedVersion = promptQuery.data;
   const pendingRunId = messages.find(
     (message) => message.client_message_id === pendingMessage?.clientId,
   )?.run_id;
@@ -218,6 +265,7 @@ export function AgentChatPanel({
     chatWidth,
     selectedSessionId,
     messages.length,
+    events.length,
     pendingMessage,
     streamedContent,
   ]);
@@ -278,6 +326,7 @@ export function AgentChatPanel({
     resetStreamContent();
     setStreamInterrupted(false);
     setFailedPartial(null);
+    setConfigurationError(null);
     shouldAutoScrollRef.current = true;
   }
 
@@ -288,31 +337,107 @@ export function AgentChatPanel({
       parameters: defaultModelParameters,
     });
     setSessionOverride(null);
+    setDraftSandbox(null);
     clearSendState();
   }
 
   function selectHistory(value: string) {
-    if (value === NEW_SESSION) {
-      startNewSession();
-      return;
-    }
     setSessionOverride(value);
     clearSendState();
   }
 
-  function changeVersion(value: string) {
-    if (value === selectedVersionId) return;
-    setDraftVersionId(value);
-    setDraftModelConfiguration(selectedConfiguration);
-    setSessionOverride(null);
-    clearSendState();
+  async function applyConfiguration(
+    input: Omit<TestSessionConfigurationUpdate, "expected_revision">,
+    expectedRevision = activeSession?.revision,
+  ) {
+    if (!activeSession) return;
+    setConfigurationError(null);
+    await updateConfiguration.mutateAsync({
+      sessionId: activeSession.id,
+      input: {
+        ...input,
+        expected_revision: expectedRevision ?? activeSession.revision,
+      },
+    });
   }
 
-  function changeModel(value: ModelConfiguration) {
-    setDraftVersionId(selectedVersionId);
-    setDraftModelConfiguration(value);
-    setSessionOverride(null);
-    clearSendState();
+  async function changeVersion(value: string) {
+    if (value === selectedVersionId) return;
+    if (!activeSession) {
+      setDraftVersionId(value);
+      return;
+    }
+    try {
+      await applyConfiguration({
+        prompt_version_id: value,
+        expected_prompt_revision: versionsQuery.data?.find(
+          (version) => version.id === value,
+        )?.revision,
+      });
+    } catch (error) {
+      setConfigurationError(testSessionError(error, t));
+    }
+  }
+
+  async function changeModel(value: ModelConfiguration) {
+    if (!activeSession) {
+      setDraftModelConfiguration(value);
+      return;
+    }
+    await applyConfiguration({
+      model_id: value.modelId,
+      model_parameters: value.parameters,
+    });
+  }
+
+  async function changeSandbox(
+    value: TestSandboxConfiguration,
+    refreshPrompt: boolean,
+    expectedRevision: number | null,
+  ) {
+    if (!activeSession) {
+      setDraftSandbox(value);
+      return;
+    }
+    if (expectedRevision === null)
+      throw new TestMessageStreamError(
+        "Test changed",
+        409,
+        "test_configuration_conflict",
+      );
+    await applyConfiguration(
+      {
+        tool_configuration: value.tools,
+        variable_values: value.variables,
+        ...(refreshPrompt && savedVersion
+          ? {
+              prompt_version_id: savedVersion.id,
+              expected_prompt_revision: savedVersion.revision,
+            }
+          : {}),
+      },
+      expectedRevision,
+    );
+  }
+
+  async function reloadSandbox() {
+    if (!selectedSessionId) return { value: sandbox, revision: null };
+    const current = await queryClient.fetchQuery({
+      queryKey: testSessionQueryKey(
+        testWorkspaceId,
+        agentId,
+        selectedSessionId,
+      ),
+      queryFn: () => getTestSession(agentId, selectedSessionId),
+      staleTime: 0,
+    });
+    return {
+      value: {
+        tools: current.tool_configuration,
+        variables: current.variable_values,
+      },
+      revision: current.revision,
+    };
   }
 
   async function submit(message: PendingMessage) {
@@ -329,14 +454,18 @@ export function AgentChatPanel({
     const controller = new AbortController();
     streamControllerRef.current = controller;
     let sessionId = selectedSessionId;
+    let expectedRevision = activeSession?.revision;
     try {
       if (!sessionId) {
         const session = await createSession.mutateAsync({
-          promptVersionId: selectedVersionId,
-          modelId: selectedModelId,
-          parameters: selectedConfiguration.parameters,
+          prompt_version_id: selectedVersionId,
+          model_id: selectedModelId,
+          model_parameters: selectedConfiguration.parameters,
+          tool_configuration: sandbox.tools,
+          variable_values: sandbox.variables,
         });
         sessionId = session.id;
+        expectedRevision = session.revision;
         setSessionOverride(session.id);
       }
       const result = await sendMessage.mutateAsync({
@@ -346,6 +475,7 @@ export function AgentChatPanel({
         message: {
           content: message.content,
           client_message_id: message.clientId,
+          expected_revision: expectedRevision,
         },
       });
       if (result.run.status === "completed") {
@@ -358,6 +488,16 @@ export function AgentChatPanel({
       }
     } catch (error) {
       if (controller.signal.aborted) return;
+      if (
+        error instanceof TestMessageStreamError &&
+        (error.code === "test_configuration_conflict" ||
+          error.code === "test_run_in_progress")
+      ) {
+        setPendingMessage(null);
+        setConfigurationError(testSessionError(error, t));
+        void refetchSession();
+        return;
+      }
       const detail: unknown = isAxiosError(error)
         ? error.response?.data?.detail
         : null;
@@ -426,20 +566,6 @@ export function AgentChatPanel({
     void submit({ content, clientId: crypto.randomUUID() });
   }
 
-  const historyOptions = [
-    { value: NEW_SESSION, label: t("chat.newSessionOption") },
-    ...(sessionsQuery.data ?? []).map((session) => ({
-      value: session.id,
-      label: t("chat.sessionOption", {
-        date: new Intl.DateTimeFormat(i18n.language, {
-          day: "2-digit",
-          month: "2-digit",
-          hour: "2-digit",
-          minute: "2-digit",
-        }).format(new Date(session.created_at)),
-      }),
-    })),
-  ];
   const versionOptions = (versionsQuery.data ?? []).map((version) => ({
     value: version.id,
     label: t("detail.promptVersions.version", {
@@ -502,18 +628,42 @@ export function AgentChatPanel({
             </span>
             {canManage && (
               <div className="ml-auto flex min-w-[160px] flex-[1_1_220px] items-center gap-2 sm:max-w-[380px]">
-                <Select
-                  ariaLabel={t("chat.historyLabel")}
-                  className="min-h-9 min-w-0 flex-1 gap-1 [&>span:first-child]:truncate"
-                  disabled={sessionsQuery.isPending || busy}
-                  onValueChange={selectHistory}
-                  options={historyOptions}
-                  value={selectedSessionId ?? NEW_SESSION}
+                <TestSessionPicker
+                  agentId={agentId}
+                  workspaceId={testWorkspaceId}
+                  sessions={sessionsQuery.data ?? []}
+                  selectedId={selectedSessionId}
+                  disabled={
+                    sessionsQuery.isPending ||
+                    busy ||
+                    configurationBusy ||
+                    Boolean(pendingMessage && !sendError)
+                  }
+                  onSelect={selectHistory}
+                  onNew={startNewSession}
+                  onDeleted={(id) => {
+                    if (id === selectedSessionId) {
+                      setSessionOverride(
+                        (sessionsQuery.data ?? []).find(
+                          (item) => item.id !== id,
+                        )?.id ?? null,
+                      );
+                      setTraceRunId(null);
+                      clearSendState();
+                    }
+                  }}
+                  hasMore={sessionsQuery.hasNextPage}
+                  loadingMore={sessionsQuery.isFetchingNextPage}
+                  onLoadMore={() => void sessionsQuery.fetchNextPage()}
                 />
                 <Button
                   aria-label={t("chat.newSession")}
                   className="size-9 shrink-0 rounded-lg p-0"
-                  disabled={busy}
+                  disabled={
+                    busy ||
+                    configurationBusy ||
+                    Boolean(pendingMessage && !sendError)
+                  }
                   onClick={startNewSession}
                   title={t("chat.newSession")}
                   variant="outline"
@@ -525,53 +675,64 @@ export function AgentChatPanel({
           </div>
           {canManage && (
             <div className="shrink-0 border-b border-line bg-surface px-3 py-3 sm:px-4">
-              <div className="flex flex-wrap gap-2">
-                <label className="min-w-0 flex-[1_1_180px] text-xs text-muted">
+              <div className="flex flex-wrap items-end gap-2">
+                <label className="min-w-0 flex-[1_1_120px] text-xs text-muted">
                   {t("chat.promptVersionLabel")}
                   <Select
                     ariaLabel={t("chat.promptVersionLabel")}
                     className="mt-1 min-h-9 w-full min-w-0 gap-1 [&>span:first-child]:truncate"
-                    disabled={versionsQuery.isPending || busy}
-                    onValueChange={changeVersion}
+                    disabled={versionsQuery.isPending || controlsDisabled}
+                    onValueChange={(value) => void changeVersion(value)}
                     options={versionOptions}
                     value={selectedVersionId}
                   />
                 </label>
-                <div className="min-w-0 flex-[1_1_180px] text-xs text-muted">
+                <div className="min-w-0 flex-[1_1_120px] text-xs text-muted">
                   {t("chat.modelLabel")}
                   <ModelConfigurationPopover
                     className="mt-1 min-h-9 w-full min-w-0 gap-1"
-                    disabled={modelsQuery.isPending || busy}
+                    disabled={modelsQuery.isPending || controlsDisabled}
                     models={modelsQuery.data?.models ?? []}
                     onApply={changeModel}
                     scope="test"
                     value={selectedConfiguration}
                   />
                 </div>
+                <TestSessionConfigurationPopover
+                  revision={activeSession?.revision ?? null}
+                  onReload={reloadSandbox}
+                  workspaceId={testWorkspaceId}
+                  disabled={settingsDisabled || !sandboxReady || !savedVersion}
+                  model={selectedConfiguration}
+                  modelLabel={
+                    modelsQuery.data?.models.find(
+                      (model) => model.id === selectedModelId,
+                    )?.label ?? selectedModelId
+                  }
+                  value={sandbox}
+                  prompt={{
+                    number:
+                      activeSession?.prompt_version_number ??
+                      savedVersion?.version_number ??
+                      1,
+                    template:
+                      activeSession?.prompt_template ??
+                      savedVersion?.content ??
+                      "",
+                    savedTemplate: savedVersion?.content ?? "",
+                    changed: Boolean(
+                      activeSession &&
+                      savedVersion &&
+                      activeSession.prompt_revision !== savedVersion.revision,
+                    ),
+                  }}
+                  onApply={changeSandbox}
+                />
               </div>
-              {hasUnsavedPrompt && (
-                <p
-                  className="mt-1.5 text-xs leading-4 text-warning-ink"
-                  role="status"
-                >
-                  {t("chat.unsavedPromptNotice")}
+              {configurationError && (
+                <p className="mt-2 text-xs leading-5 text-danger" role="alert">
+                  {configurationError}
                 </p>
-              )}
-              {toolsChanged && (
-                <div
-                  className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-5 text-muted-strong"
-                  role="status"
-                >
-                  <p>{t("chat.toolsChanged")}</p>
-                  <button
-                    className="cursor-pointer font-medium text-brand underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50"
-                    disabled={busy}
-                    onClick={startNewSession}
-                    type="button"
-                  >
-                    {t("chat.newSession")}
-                  </button>
-                </div>
               )}
             </div>
           )}
@@ -617,7 +778,9 @@ export function AgentChatPanel({
                   {t("chat.retry")}
                 </Button>
               </div>
-            ) : messages.length === 0 && !pendingMessage ? (
+            ) : messages.length === 0 &&
+              events.length === 0 &&
+              !pendingMessage ? (
               <div className="m-auto flex flex-col items-center px-3 py-6 text-center">
                 <span className="grid size-12 place-items-center rounded-2xl bg-brand-soft text-brand">
                   <MessageSquareText aria-hidden="true" className="size-6" />
@@ -631,6 +794,15 @@ export function AgentChatPanel({
               </div>
             ) : (
               <div className="mt-auto space-y-3">
+                {events
+                  .filter((event) => !event.after_message_id)
+                  .map((event) => (
+                    <TestConfigurationNotice
+                      event={event}
+                      key={event.id}
+                      models={modelsQuery.data?.models ?? []}
+                    />
+                  ))}
                 {messages.map((message: TestMessageRead) => {
                   if (
                     pendingMessage &&
@@ -643,43 +815,55 @@ export function AgentChatPanel({
                     (item) => item.id === message.run_id,
                   );
                   return (
-                    <div
-                      className={cn(
-                        "flex flex-col",
-                        message.role === "user" ? "items-end" : "items-start",
-                      )}
-                      key={message.id}
-                    >
-                      <p
+                    <Fragment key={message.id}>
+                      <div
                         className={cn(
-                          "max-w-[92%] rounded-2xl px-3 py-2 text-sm leading-5 whitespace-pre-wrap break-words",
-                          message.role === "user"
-                            ? "rounded-br-md bg-brand-fill text-on-brand"
-                            : "rounded-bl-md border border-line bg-surface text-ink",
+                          "flex flex-col",
+                          message.role === "user" ? "items-end" : "items-start",
                         )}
                       >
-                        {message.content}
-                      </p>
-                      {message.role === "user" && (
-                        <div className="mt-1 max-w-[92%] text-xs">
-                          {run?.status === "failed" && (
-                            <p
-                              className="mb-1 rounded-lg bg-danger-soft px-2 py-1 text-danger"
-                              role="alert"
-                            >
-                              {t(testRunErrorKey(run.error_code))}
-                            </p>
+                        <p
+                          className={cn(
+                            "max-w-[92%] rounded-2xl px-3 py-2 text-sm leading-5 whitespace-pre-wrap break-words",
+                            message.role === "user"
+                              ? "rounded-br-md bg-brand-fill text-on-brand"
+                              : "rounded-bl-md border border-line bg-surface text-ink",
                           )}
-                          <button
-                            className="cursor-pointer text-muted underline-offset-2 hover:text-brand hover:underline"
-                            onClick={() => setTraceRunId(message.run_id)}
-                            type="button"
-                          >
-                            {t("chat.runDetails")}
-                          </button>
-                        </div>
-                      )}
-                    </div>
+                        >
+                          {message.content}
+                        </p>
+                        {message.role === "user" && (
+                          <div className="mt-1 max-w-[92%] text-xs">
+                            {run?.status === "failed" && (
+                              <p
+                                className="mb-1 rounded-lg bg-danger-soft px-2 py-1 text-danger"
+                                role="alert"
+                              >
+                                {t(testRunErrorKey(run.error_code))}
+                              </p>
+                            )}
+                            <button
+                              className="cursor-pointer text-muted underline-offset-2 hover:text-brand hover:underline"
+                              onClick={() => setTraceRunId(message.run_id)}
+                              type="button"
+                            >
+                              {t("chat.runDetails")}
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                      {events
+                        .filter(
+                          (event) => event.after_message_id === message.id,
+                        )
+                        .map((event) => (
+                          <TestConfigurationNotice
+                            event={event}
+                            key={event.id}
+                            models={modelsQuery.data?.models ?? []}
+                          />
+                        ))}
+                    </Fragment>
                   );
                 })}
                 {hasRunningRun && !pendingMessage && (
