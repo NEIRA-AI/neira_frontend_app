@@ -34,15 +34,14 @@ export function AgentToolDrawer({
   onRefresh: () => void;
 }) {
   const { t, i18n } = useTranslation("tools");
-  const [actions, setActions] = useState(selection.enabled_actions);
-  const [enabled, setEnabled] = useState(selection.enabled);
+  const savedActions = selection.enabled ? selection.enabled_actions : [];
+  const [actions, setActions] = useState(savedActions);
   const update = useUpdateAgentTools(workspaceId, agentId);
   const conflict =
     isAxiosError(update.error) && update.error.response?.status === 409;
   const dirty =
-    selection.enabled !== enabled ||
     JSON.stringify([...actions].sort()) !==
-      JSON.stringify([...selection.enabled_actions].sort());
+    JSON.stringify([...savedActions].sort());
 
   async function save(remove = false) {
     try {
@@ -54,7 +53,7 @@ export function AgentToolDrawer({
               item.tool_id === tool.id
                 ? {
                     ...item,
-                    enabled,
+                    enabled: actions.length > 0,
                     enabled_actions: actions,
                   }
                 : item,
@@ -112,26 +111,6 @@ export function AgentToolDrawer({
         </div>
       }
     >
-      <div className="mb-5 flex items-center justify-between gap-4">
-        <p className="text-sm font-medium">{t("groupEnabled")}</p>
-        <Switch
-          checked={enabled}
-          disabled={update.isPending}
-          label={t("toggle", {
-            name: toolText(tool.name, i18n.resolvedLanguage),
-          })}
-          onCheckedChange={(checked) => {
-            setEnabled(checked);
-            if (checked && actions.length === 0)
-              setActions(tool.actions.map((action) => action.id));
-          }}
-        />
-      </div>
-      {tool.id === "time" && (
-        <p className="mb-6 text-sm leading-6 text-muted-strong">
-          {t("timeContextHint")}
-        </p>
-      )}
       <div className="flex items-center justify-between gap-3">
         <h3 className="text-sm font-semibold">{t("actionsTitle")}</h3>
         <span className="text-xs text-muted-strong tabular-nums">
@@ -141,7 +120,6 @@ export function AgentToolDrawer({
           })}
         </span>
       </div>
-      <p className="mt-2 text-sm text-muted-strong">{t("configurationHint")}</p>
       <ul className="mt-3 divide-y divide-line">
         {tool.actions.map((action) => (
           <li className="flex items-start gap-4 py-5" key={action.id}>
@@ -165,16 +143,11 @@ export function AgentToolDrawer({
                     ? [...current, action.id]
                     : current.filter((id) => id !== action.id),
                 );
-                if (checked) setEnabled(true);
-                else if (actions.length === 1) setEnabled(false);
               }}
             />
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-xs leading-5 text-muted-strong">
-        {t("newTestsHint")}
-      </p>
     </SideDrawer>
   );
 }
