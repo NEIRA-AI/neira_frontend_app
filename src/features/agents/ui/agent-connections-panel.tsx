@@ -24,7 +24,6 @@ import { useTestModels } from "../model/use-agent-test";
 import { AgentChannelPicker } from "./agent-channel-picker";
 import { AgentLiveConfirmDialog } from "./agent-live-confirm-dialog";
 import { liveDate, liveErrorKey } from "./agent-live-labels";
-import { AgentRepliesPanel } from "./agent-replies-panel";
 
 export function AgentConnectionsPanel({
   agent,
@@ -234,14 +233,6 @@ export function AgentConnectionsPanel({
           </p>
         )}
       </section>
-      {canManage && (
-        <AgentRepliesPanel
-          agentId={agent.id}
-          workspaceId={workspaceId}
-          timezone={timezone}
-          channels={data.channels}
-        />
-      )}
       {pickerOpen && (
         <AgentChannelPicker
           agentId={agent.id}

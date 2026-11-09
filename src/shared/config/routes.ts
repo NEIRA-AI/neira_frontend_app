@@ -30,7 +30,12 @@ export const ROUTES = {
   SETTINGS: "/settings",
 } as const;
 
-export const AGENT_SECTIONS = ["prompt", "settings", "connections"] as const;
+export const AGENT_SECTIONS = [
+  "prompt",
+  "settings",
+  "connections",
+  "statistics",
+] as const;
 export type AgentSection = (typeof AGENT_SECTIONS)[number];
 
 export function isAgentSection(

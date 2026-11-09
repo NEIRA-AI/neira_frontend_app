@@ -1,5 +1,6 @@
 import { isAxiosError } from "axios";
 import { ChevronLeft, RotateCcw } from "lucide-react";
+import { useLayoutEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, useNavigate, useParams } from "react-router";
 
@@ -25,6 +26,7 @@ import { AgentStatusToast } from "./ui/agent-status-toast";
 import { AgentVariablesPanel } from "./ui/agent-variables-panel";
 import { AgentToolsPanel } from "./ui/agent-tools-panel";
 import { AgentConnectionsPanel } from "./ui/agent-connections-panel";
+import { AgentRepliesPanel } from "./ui/agent-replies-panel";
 import { AgentPublishButton } from "./ui/agent-publish-button";
 import { AgentReplySettingsPanel } from "./ui/agent-reply-settings-panel";
 import { AgentDetailsForm } from "./ui/agent-details-form";
@@ -47,6 +49,13 @@ function AgentDetail({
   const updateFlags = useUpdateAgentFlags(workspaceId);
   const navigate = useNavigate();
   const { statusToast, setStatusToast } = useAgentStatusToast();
+  const activeTabRef = useRef<HTMLAnchorElement>(null);
+  useLayoutEffect(() => {
+    activeTabRef.current?.scrollIntoView({
+      block: "nearest",
+      inline: "nearest",
+    });
+  }, [section]);
 
   async function handleStatusChange(active: boolean) {
     if (agent.is_active === active) return;
@@ -120,7 +129,9 @@ function AgentDetail({
               aria-label={t("detail.tabs")}
               className="flex gap-1 overflow-x-auto"
             >
-              {AGENT_SECTIONS.map((item) => (
+              {AGENT_SECTIONS.filter(
+                (item) => canManage || item !== "statistics",
+              ).map((item) => (
                 <NavLink
                   className={({ isActive }) =>
                     `inline-flex min-h-10 shrink-0 items-center rounded-xl px-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-brand sm:px-4 ${isActive ? "bg-brand-soft text-brand" : "text-muted hover:bg-subtle hover:text-ink"}`
@@ -128,15 +139,18 @@ function AgentDetail({
                   end
                   id={`agent-${item}-tab`}
                   key={item}
+                  ref={item === section ? activeTabRef : undefined}
                   to={agentSectionPath(agent.id, item)}
                 >
                   {item === "connections"
                     ? liveT("connectionTab")
-                    : t(
-                        item === "prompt"
-                          ? "detail.promptTab"
-                          : "detail.settingsTab",
-                      )}
+                    : item === "statistics"
+                      ? liveT("statisticsTab")
+                      : t(
+                          item === "prompt"
+                            ? "detail.promptTab"
+                            : "detail.settingsTab",
+                        )}
                 </NavLink>
               ))}
             </nav>
@@ -219,6 +233,24 @@ function AgentDetail({
                   navigate(agentSectionPath(agent.id, "prompt"))
                 }
               />
+            </div>
+          )}
+          {section === "statistics" && (
+            <div
+              aria-label={liveT("statisticsTab")}
+              id="agent-statistics-panel"
+              role="group"
+            >
+              {canManage ? (
+                <AgentRepliesPanel
+                  agentId={agent.id}
+                  workspaceId={workspaceId}
+                />
+              ) : (
+                <p className="py-5 text-sm text-muted-strong" role="status">
+                  {liveT("statisticsRestricted")}
+                </p>
+              )}
             </div>
           )}
         </div>

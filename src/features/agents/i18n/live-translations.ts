@@ -6,6 +6,9 @@ const ru = {
   agentAuthorHint: "Ответ отправлен AI-агентом по опубликованным настройкам.",
   openAgent: "Открыть агента",
   connectionTab: "Подключение",
+  statisticsTab: "Статистика и лог",
+  statisticsRestricted:
+    "Статистика и лог доступны владельцу и администраторам аккаунта.",
   replyFilter: "Фильтр ответов",
   retryWithPublishedHint:
     "При повторе агент заново подготовит ответ по текущей публикации. Если нужно исправить настройки, сначала опубликуйте изменения.",
@@ -155,6 +158,9 @@ const en = {
     "This reply was sent by an AI agent using its published settings.",
   openAgent: "Open agent",
   connectionTab: "Connections",
+  statisticsTab: "Statistics and logs",
+  statisticsRestricted:
+    "Statistics and logs are available to account owners and administrators.",
   replyFilter: "Filter replies",
   retryWithPublishedHint:
     "Retrying prepares a new reply using the current publication. Publish any settings changes first.",

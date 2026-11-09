@@ -2,10 +2,11 @@ import { ChevronRight, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { useAuth } from "@/features/auth";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 
-import type { AgentConnectionRead } from "../api/agent-live-api";
+import { useAgentConnections } from "../model/use-agent-connections";
 import { useAgentReplies } from "../model/use-agent-replies";
 import { liveDate } from "./agent-live-labels";
 import { AgentReplyDetailDrawer } from "./agent-reply-detail-drawer";
@@ -13,15 +14,15 @@ import { AgentReplyDetailDrawer } from "./agent-reply-detail-drawer";
 export function AgentRepliesPanel({
   agentId,
   workspaceId,
-  timezone,
-  channels,
 }: {
   agentId: string;
   workspaceId: string;
-  timezone?: string;
-  channels: AgentConnectionRead[];
 }) {
   const { t, i18n } = useTranslation("agentsLive");
+  const { workspaces } = useAuth();
+  const timezone = workspaces.find((item) => item.id === workspaceId)?.timezone;
+  const connections = useAgentConnections(workspaceId, agentId);
+  const channels = connections.data?.channels ?? [];
   const [attentionOnly, setAttentionOnly] = useState(false);
   const replies = useAgentReplies(workspaceId, agentId, attentionOnly);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -33,8 +34,10 @@ export function AgentRepliesPanel({
         <Button
           aria-label={t("refresh")}
           className="size-9 p-0 text-muted-strong"
-          disabled={replies.isFetching}
-          onClick={() => void replies.refetch()}
+          disabled={replies.isFetching || connections.isFetching}
+          onClick={() =>
+            void Promise.all([replies.refetch(), connections.refetch()])
+          }
           size="sm"
           variant="ghost"
         >
@@ -72,11 +75,11 @@ export function AgentRepliesPanel({
           </Button>
         </div>
       )}
-      {replies.isPending ? (
+      {replies.isPending || connections.isPending ? (
         <p className="py-6 text-sm text-muted-strong" role="status">
           {t("loading")}
         </p>
-      ) : replies.isError ? (
+      ) : replies.isError || connections.isError ? (
         <p className="py-6 text-sm text-danger" role="alert">
           {t("loadError")}
         </p>
