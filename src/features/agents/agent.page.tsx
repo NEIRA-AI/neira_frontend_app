@@ -1,11 +1,16 @@
 import { isAxiosError } from "axios";
 import { ChevronLeft, RotateCcw } from "lucide-react";
-import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useParams } from "react-router";
+import { Link, NavLink, useNavigate, useParams } from "react-router";
 
 import { useAuth } from "@/features/auth";
-import { ROUTES } from "@/shared/config/routes";
+import {
+  AGENT_SECTIONS,
+  agentSectionPath,
+  isAgentSection,
+  ROUTES,
+  type AgentSection,
+} from "@/shared/config/routes";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 
@@ -24,27 +29,23 @@ import { AgentPublishButton } from "./ui/agent-publish-button";
 import { AgentReplySettingsPanel } from "./ui/agent-reply-settings-panel";
 import { AgentDetailsForm } from "./ui/agent-details-form";
 
-type AgentTab = "prompt" | "settings" | "connections";
-const agentTabs: AgentTab[] = ["prompt", "settings", "connections"];
-
 function AgentDetail({
   agent,
   workspaceId,
   canManage,
   onReload,
+  section,
 }: {
   agent: AgentRead;
   workspaceId: string;
   canManage: boolean;
   onReload: () => Promise<void>;
+  section: AgentSection;
 }) {
   const { t } = useTranslation("agents");
   const { t: liveT } = useTranslation("agentsLive");
   const updateFlags = useUpdateAgentFlags(workspaceId);
-  const [tab, setTab] = useState<AgentTab>("prompt");
-  const tabButtons = useRef<
-    Partial<Record<AgentTab, HTMLButtonElement | null>>
-  >({});
+  const navigate = useNavigate();
   const { statusToast, setStatusToast } = useAgentStatusToast();
 
   async function handleStatusChange(active: boolean) {
@@ -115,43 +116,19 @@ function AgentDetail({
                 {t("actionError")}
               </p>
             )}
-            <div
+            <nav
               aria-label={t("detail.tabs")}
               className="flex gap-1 overflow-x-auto"
-              role="tablist"
             >
-              {agentTabs.map((item, index) => (
-                <button
-                  aria-controls={`agent-${item}-panel`}
-                  aria-selected={tab === item}
-                  className={`min-h-10 shrink-0 cursor-pointer rounded-xl px-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-brand sm:px-4 ${tab === item ? "bg-brand-soft text-brand" : "text-muted hover:bg-subtle hover:text-ink"}`}
+              {AGENT_SECTIONS.map((item) => (
+                <NavLink
+                  className={({ isActive }) =>
+                    `inline-flex min-h-10 shrink-0 items-center rounded-xl px-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-brand sm:px-4 ${isActive ? "bg-brand-soft text-brand" : "text-muted hover:bg-subtle hover:text-ink"}`
+                  }
+                  end
                   id={`agent-${item}-tab`}
                   key={item}
-                  onClick={() => setTab(item)}
-                  onKeyDown={(event) => {
-                    let nextIndex: number;
-                    if (event.key === "ArrowRight")
-                      nextIndex = (index + 1) % agentTabs.length;
-                    else if (event.key === "ArrowLeft")
-                      nextIndex =
-                        (index + agentTabs.length - 1) % agentTabs.length;
-                    else if (event.key === "Home") nextIndex = 0;
-                    else if (event.key === "End")
-                      nextIndex = agentTabs.length - 1;
-                    else return;
-                    event.preventDefault();
-                    const next = agentTabs[nextIndex];
-                    if (next) {
-                      setTab(next);
-                      tabButtons.current[next]?.focus();
-                    }
-                  }}
-                  ref={(node) => {
-                    tabButtons.current[item] = node;
-                  }}
-                  role="tab"
-                  tabIndex={tab === item ? 0 : -1}
-                  type="button"
+                  to={agentSectionPath(agent.id, item)}
                 >
                   {item === "connections"
                     ? liveT("connectionTab")
@@ -160,19 +137,19 @@ function AgentDetail({
                           ? "detail.promptTab"
                           : "detail.settingsTab",
                       )}
-                </button>
+                </NavLink>
               ))}
-            </div>
+            </nav>
           </div>
         </div>
 
         <div className="min-w-0 px-4 pb-12 sm:px-6 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:pl-10 lg:pr-8">
           <div
-            hidden={tab !== "prompt"}
+            hidden={section !== "prompt"}
             aria-labelledby="agent-prompt-tab"
             className="space-y-4"
             id="agent-prompt-panel"
-            role="tabpanel"
+            role="group"
           >
             <AgentPromptEditor
               agentId={agent.id}
@@ -210,9 +187,9 @@ function AgentDetail({
           <div
             aria-labelledby="agent-settings-tab"
             className="space-y-4"
-            hidden={tab !== "settings"}
+            hidden={section !== "settings"}
             id="agent-settings-panel"
-            role="tabpanel"
+            role="group"
           >
             <AgentDetailsForm
               agent={agent}
@@ -220,7 +197,7 @@ function AgentDetail({
               canManage={canManage}
               onReload={onReload}
             />
-            {tab === "settings" && (
+            {section === "settings" && (
               <AgentReplySettingsPanel
                 agentId={agent.id}
                 workspaceId={workspaceId}
@@ -228,17 +205,19 @@ function AgentDetail({
               />
             )}
           </div>
-          {tab === "connections" && (
+          {section === "connections" && (
             <div
               aria-labelledby="agent-connections-tab"
               id="agent-connections-panel"
-              role="tabpanel"
+              role="group"
             >
               <AgentConnectionsPanel
                 agent={agent}
                 workspaceId={workspaceId}
                 canManage={canManage}
-                onOpenPrompt={() => setTab("prompt")}
+                onOpenPrompt={() =>
+                  navigate(agentSectionPath(agent.id, "prompt"))
+                }
               />
             </div>
           )}
@@ -269,10 +248,10 @@ export function Component() {
   const membership = workspaces.find((item) => item.id === workspaceId);
   const canManage =
     membership?.role === "owner" || membership?.role === "admin";
-  const { agentId } = useParams<"agentId">();
+  const { agentId, agentSection } = useParams<"agentId" | "agentSection">();
   const agentQuery = useAgent(workspaceId ?? "", agentId ?? "");
 
-  if (!agentId) {
+  if (!agentId || !isAgentSection(agentSection)) {
     return <p className="p-8 text-sm text-muted">{t("detail.notFound")}</p>;
   }
 
@@ -316,6 +295,7 @@ export function Component() {
   return (
     <AgentDetail
       agent={agentQuery.data}
+      section={agentSection}
       onReload={async () => {
         const result = await agentQuery.refetch();
         if (!result.isSuccess) throw result.error;

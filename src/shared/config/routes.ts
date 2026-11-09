@@ -14,6 +14,7 @@ export const ROUTES = {
   AGENTS: "/agents",
   TOOLS: "/tools",
   AGENT_DETAILS: "/agents/:agentId",
+  AGENT_SECTION: "/agents/:agentId/:agentSection?",
   AGENTS_PREVIEW: "/agents-preview",
   AGENTS_PREVIEW_NEW: "/agents-preview/new",
   AGENT_PREVIEW_DETAILS: "/agents-preview/:agentId",
@@ -29,9 +30,22 @@ export const ROUTES = {
   SETTINGS: "/settings",
 } as const;
 
+export const AGENT_SECTIONS = ["prompt", "settings", "connections"] as const;
+export type AgentSection = (typeof AGENT_SECTIONS)[number];
+
+export function isAgentSection(
+  value: string | undefined,
+): value is AgentSection {
+  return AGENT_SECTIONS.some((section) => section === value);
+}
+
 export type PathParams = {
   [ROUTES.AGENT_DETAILS]: {
     agentId: string;
+  };
+  [ROUTES.AGENT_SECTION]: {
+    agentId: string;
+    agentSection?: AgentSection;
   };
   [ROUTES.AGENT_PREVIEW_DETAILS]: {
     agentId: string;
@@ -61,7 +75,11 @@ export function agentPreviewDetailsPath(agentId: string) {
 }
 
 export function agentDetailsPath(agentId: string) {
-  return generatePath(ROUTES.AGENT_DETAILS, { agentId });
+  return agentSectionPath(agentId, "prompt");
+}
+
+export function agentSectionPath(agentId: string, agentSection: AgentSection) {
+  return generatePath(ROUTES.AGENT_SECTION, { agentId, agentSection });
 }
 
 export function channelDetailsPath(channelId: string) {

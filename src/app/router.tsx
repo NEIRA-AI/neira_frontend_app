@@ -1,8 +1,12 @@
-import { createBrowserRouter, redirect } from "react-router";
+import { createBrowserRouter, redirect, replace } from "react-router";
 
 import { RouteErrorBoundary } from "@/features/error-boundary";
 import { NotFoundPage } from "@/features/not-found";
-import { ROUTES } from "@/shared/config/routes";
+import {
+  agentSectionPath,
+  isAgentSection,
+  ROUTES,
+} from "@/shared/config/routes";
 import { LoadingScreen } from "@/shared/ui/loading-screen";
 
 import { App } from "./app";
@@ -93,7 +97,20 @@ export const router = createBrowserRouter([
                     lazy: () => import("@/features/tools/tools.page"),
                   },
                   {
-                    path: ROUTES.AGENT_DETAILS,
+                    path: ROUTES.AGENT_SECTION,
+                    loader: ({ params, request }) => {
+                      if (!params.agentId)
+                        throw new Response(null, { status: 404 });
+                      const section = params.agentSection ?? "prompt";
+                      if (!isAgentSection(section))
+                        throw new Response(null, { status: 404 });
+                      const url = new URL(request.url);
+                      if (!params.agentSection || url.pathname.endsWith("/")) {
+                        const path = agentSectionPath(params.agentId, section);
+                        return replace(`${path}${url.search}`);
+                      }
+                      return null;
+                    },
                     lazy: () => import("@/features/agents/agent.page"),
                   },
                   {
