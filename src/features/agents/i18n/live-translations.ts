@@ -61,6 +61,9 @@ const ru = {
   noAvailableChannels: "В аккаунте пока нет подключённых каналов.",
   createChannel: "Подключить новый канал",
   openChannel: "Открыть канал «{{name}}»",
+  channelActions: "Действия с каналом «{{name}}»",
+  exclusionLists: "Списки исключений",
+  disconnectFromAgent: "Отключить от агента",
   disconnect: "Отключить агента",
   disconnectTitle: "Отключить агента от канала?",
   disconnectHint:
@@ -213,6 +216,9 @@ const en = {
   noAvailableChannels: "This account has no connected channels yet.",
   createChannel: "Connect a new channel",
   openChannel: "Open {{name}}",
+  channelActions: "Actions for channel {{name}}",
+  exclusionLists: "Exclusion lists",
+  disconnectFromAgent: "Disconnect from agent",
   disconnect: "Disconnect agent",
   disconnectTitle: "Disconnect the agent from this channel?",
   disconnectHint:

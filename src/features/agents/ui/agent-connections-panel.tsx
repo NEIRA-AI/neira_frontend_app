@@ -1,11 +1,4 @@
-import {
-  Check,
-  CircleAlert,
-  Link2,
-  Plus,
-  RotateCcw,
-  Unplug,
-} from "lucide-react";
+import { Check, CircleAlert, Link2, Plus, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -22,6 +15,7 @@ import { useAgentConnections } from "../model/use-agent-connections";
 import { useDisconnectAgentChannel } from "../model/use-disconnect-agent-channel";
 import { useTestModels } from "../model/use-agent-test";
 import { AgentChannelPicker } from "./agent-channel-picker";
+import { AgentChannelMenu } from "./agent-channel-menu";
 import { AgentLiveConfirmDialog } from "./agent-live-confirm-dialog";
 import { liveDate, liveErrorKey } from "./agent-live-labels";
 
@@ -209,18 +203,13 @@ export function AgentConnectionsPanel({
                     )}
                   </Badge>
                   {canManage && (
-                    <Button
-                      aria-label={`${t("disconnect")}: ${channel.name}`}
-                      className="size-9 shrink-0 p-0 text-muted-strong hover:text-danger"
-                      onClick={() => {
+                    <AgentChannelMenu
+                      channelName={channel.name}
+                      onDisconnect={() => {
                         disconnect.reset();
                         setDisconnectTarget(channel);
                       }}
-                      size="sm"
-                      variant="ghost"
-                    >
-                      <Unplug aria-hidden="true" className="size-4" />
-                    </Button>
+                    />
                   )}
                 </li>
               );
