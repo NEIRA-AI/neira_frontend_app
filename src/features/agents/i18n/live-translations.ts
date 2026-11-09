@@ -1,5 +1,7 @@
 const ru = {
   collecting: "Собирает сообщения",
+  waitingForWorkingHours: "Ожидает рабочего времени",
+  nextWorkingTime: "Начало рабочего времени: {{date}}",
   sourceMessageCount: "Сообщений: {{count}} · один ответ",
   sourceMessages: "Сообщения клиента · {{count}}",
   collectingUntil: "Ждём продолжения до {{date}}",
@@ -140,6 +142,7 @@ const ru = {
     channel_already_assigned:
       "Канал уже связан с другим агентом. Сначала отключите его от прежнего агента.",
     channel_unbound: "Агент отключён от этого канала.",
+    operator_replied: "Клиенту уже ответил оператор. Ответ агента отменён.",
     delivery_unknown:
       "Канал не подтвердил доставку. Проверьте диалог перед повторной отправкой.",
     agent_disabled: "Агент выключен. Включите его, чтобы продолжить обработку.",
@@ -154,6 +157,8 @@ const ru = {
 
 const en = {
   collecting: "Collecting messages",
+  waitingForWorkingHours: "Waiting for working hours",
+  nextWorkingTime: "Working hours begin: {{date}}",
   sourceMessageCount: "Messages: {{count}} · one reply",
   sourceMessages: "Customer messages · {{count}}",
   collectingUntil: "Waiting for more messages until {{date}}",
@@ -296,6 +301,8 @@ const en = {
     channel_already_assigned:
       "This channel is assigned to another agent. Disconnect it from that agent first.",
     channel_unbound: "The agent has been disconnected from this channel.",
+    operator_replied:
+      "An operator has already replied. The agent reply was cancelled.",
     delivery_unknown:
       "The channel did not confirm delivery. Check the conversation before sending again.",
     agent_disabled: "The agent is off. Turn it on to continue processing.",

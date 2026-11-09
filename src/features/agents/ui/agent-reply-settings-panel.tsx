@@ -199,10 +199,7 @@ export function AgentReplySettingsPanel({
   const { t } = useTranslation("agents");
   const settings = useAgentReplySettings(workspaceId, agentId);
   return (
-    <section
-      aria-label={t("replySettings.buffering")}
-      className="rounded-2xl border border-line bg-surface p-4 sm:p-6"
-    >
+    <section aria-label={t("replySettings.buffering")} className="py-5 sm:py-6">
       {settings.isPending ? (
         <p className="mt-5 text-sm text-muted-strong" role="status">
           {t("replySettings.loading")}

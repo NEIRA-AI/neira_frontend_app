@@ -29,6 +29,7 @@ import { AgentConnectionsPanel } from "./ui/agent-connections-panel";
 import { AgentRepliesPanel } from "./ui/agent-replies-panel";
 import { AgentPublishButton } from "./ui/agent-publish-button";
 import { AgentReplySettingsPanel } from "./ui/agent-reply-settings-panel";
+import { AgentWorkingHoursPanel } from "./ui/agent-working-hours-panel";
 import { AgentDetailsForm } from "./ui/agent-details-form";
 
 function AgentDetail({
@@ -212,11 +213,18 @@ function AgentDetail({
               onReload={onReload}
             />
             {section === "settings" && (
-              <AgentReplySettingsPanel
-                agentId={agent.id}
-                workspaceId={workspaceId}
-                canManage={canManage}
-              />
+              <div className="divide-y divide-line rounded-2xl border border-line bg-surface px-4 sm:px-6">
+                <AgentReplySettingsPanel
+                  agentId={agent.id}
+                  workspaceId={workspaceId}
+                  canManage={canManage}
+                />
+                <AgentWorkingHoursPanel
+                  agentId={agent.id}
+                  workspaceId={workspaceId}
+                  canManage={canManage}
+                />
+              </div>
             )}
           </div>
           {section === "connections" && (

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
+import { cn } from "@/shared/lib/cn";
 
 import type { WorkspaceSummary } from "../api/workspaces-api";
 import { timezoneLabel } from "../model/timezone-label";
@@ -17,16 +18,57 @@ export function WorkspaceTimezonePicker({
   workspace: WorkspaceSummary;
 }) {
   const { t, i18n } = useTranslation("workspaces");
+  const update = useUpdateWorkspaceTimezone();
+  const current = timezoneLabel(
+    workspace.timezone,
+    i18n.resolvedLanguage ?? "ru",
+  );
+  const label = [
+    ...new Set([current.offset, current.name].filter(Boolean)),
+  ].join(" · ");
+  if (workspace.role !== "owner" && workspace.role !== "admin") {
+    return <span title={workspace.timezone}>{label}</span>;
+  }
+  return (
+    <TimezoneSelect
+      className="min-h-8 w-auto rounded-lg border-0 bg-transparent p-0 font-bold text-muted hover:bg-transparent hover:text-ink sm:max-w-88"
+      description={t("timezoneDescription", { name: workspace.name })}
+      timezone={workspace.timezone}
+      onValueChange={async (timezone) => {
+        await update.mutateAsync({ id: workspace.id, timezone });
+      }}
+    />
+  );
+}
+
+export function TimezoneSelect({
+  timezone,
+  onValueChange,
+  disabled = false,
+  className,
+  description,
+  ariaLabel,
+}: {
+  timezone: string;
+  onValueChange: (timezone: string) => void | Promise<void>;
+  disabled?: boolean;
+  className?: string;
+  description?: string;
+  ariaLabel?: string;
+}) {
+  const { t, i18n } = useTranslation("workspaces");
   const locale = i18n.resolvedLanguage ?? "ru";
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
-  const [activeId, setActiveId] = useState(workspace.timezone);
+  const [activeId, setActiveId] = useState(timezone);
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [portalContainer, setPortalContainer] = useState<HTMLElement>();
   const listId = useId();
   const listRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const timezones = useTimezones(open);
-  const update = useUpdateWorkspaceTimezone();
-  const canManage = workspace.role === "owner" || workspace.role === "admin";
-  const current = timezoneLabel(workspace.timezone, locale);
+  const current = timezoneLabel(timezone, locale);
   const label = [
     ...new Set([current.offset, current.name].filter(Boolean)),
   ].join(" · ");
@@ -54,56 +96,73 @@ export function WorkspaceTimezonePicker({
   }, [open, active?.id]);
 
   function changeOpen(next: boolean) {
-    if (update.isPending) return;
+    if (saving) return;
+    if (next) {
+      setPortalContainer(
+        triggerRef.current?.closest<HTMLElement>('[role="dialog"]') ??
+          undefined,
+      );
+    }
     setOpen(next);
     setSearch("");
-    setActiveId(workspace.timezone);
-    update.reset();
+    setActiveId(timezone);
+    setFailed(false);
   }
 
-  async function select(timezone: string) {
-    if (update.isPending) return;
-    if (timezone === workspace.timezone) {
+  async function select(nextTimezone: string) {
+    if (saving) return;
+    if (nextTimezone === timezone) {
       setOpen(false);
       return;
     }
+    setSaving(true);
+    setFailed(false);
     try {
-      await update.mutateAsync({ id: workspace.id, timezone });
+      await onValueChange(nextTimezone);
       setOpen(false);
     } catch {
-      // Keep the picker open so the user can retry without losing their search.
+      setFailed(true);
+    } finally {
+      setSaving(false);
     }
-  }
-
-  if (!canManage) {
-    return <span title={workspace.timezone}>{label}</span>;
   }
 
   return (
     <Popover.Root onOpenChange={changeOpen} open={open}>
       <Popover.Trigger asChild>
         <button
-          aria-label={`${t("timezone")} — ${label}`}
-          className="inline-flex min-h-8 max-w-full cursor-pointer items-center gap-2 rounded-lg text-left font-bold text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:max-w-88"
-          title={workspace.timezone}
+          aria-label={`${ariaLabel ?? t("timezone")} — ${label}`}
+          className={cn(
+            "inline-flex min-h-12 w-full max-w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3 text-left text-sm text-ink hover:bg-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60",
+            className,
+          )}
+          disabled={disabled}
+          ref={triggerRef}
+          title={timezone}
           type="button"
         >
           <span className="min-w-0 truncate">{label}</span>
           <ChevronDown aria-hidden="true" className="size-4 shrink-0" />
         </button>
       </Popover.Trigger>
-      <Popover.Portal>
+      <Popover.Portal container={portalContainer}>
         <Popover.Content
           align="end"
-          aria-label={t("timezone")}
+          aria-label={ariaLabel ?? t("timezone")}
           className="z-50 w-[min(400px,calc(100vw-32px))] overflow-hidden rounded-xl border border-line bg-surface text-ink shadow-lg outline-none"
           collisionPadding={16}
+          onEscapeKeyDown={(event) => {
+            event.preventDefault();
+            changeOpen(false);
+          }}
           sideOffset={8}
         >
           <div className="border-b border-line p-3">
-            <p className="mb-3 break-words text-sm leading-5 text-muted">
-              {t("timezoneDescription", { name: workspace.name })}
-            </p>
+            {description && (
+              <p className="mb-3 break-words text-sm leading-5 text-muted">
+                {description}
+              </p>
+            )}
             <div className="relative">
               <Search
                 aria-hidden="true"
@@ -119,7 +178,7 @@ export function WorkspaceTimezonePicker({
                 aria-label={t("timezoneSearch")}
                 autoComplete="off"
                 className="min-h-10 pl-9"
-                disabled={update.isPending}
+                disabled={saving}
                 onChange={(event) => setSearch(event.target.value)}
                 onKeyDown={(event) => {
                   if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -141,8 +200,8 @@ export function WorkspaceTimezonePicker({
             </div>
           </div>
           <div
-            aria-busy={update.isPending || timezones.isPending}
-            aria-label={t("timezone")}
+            aria-busy={saving || timezones.isPending}
+            aria-label={ariaLabel ?? t("timezone")}
             className="max-h-[min(320px,40dvh)] overflow-y-auto overscroll-contain p-1"
             id={listId}
             ref={listRef}
@@ -151,10 +210,10 @@ export function WorkspaceTimezonePicker({
             {visible.map((option) => (
               <button
                 key={option.id}
-                aria-selected={option.id === workspace.timezone}
+                aria-selected={option.id === timezone}
                 className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left outline-none hover:bg-brand-soft focus-visible:bg-brand-soft disabled:cursor-wait data-[active=true]:bg-subtle"
                 data-active={option.id === active?.id}
-                disabled={update.isPending}
+                disabled={saving}
                 id={`${listId}-${option.id}`}
                 onClick={() => void select(option.id)}
                 role="option"
@@ -169,7 +228,7 @@ export function WorkspaceTimezonePicker({
                     {[option.offset, option.id].filter(Boolean).join(" · ")}
                   </span>
                 </span>
-                {option.id === workspace.timezone && (
+                {option.id === timezone && (
                   <Check
                     aria-hidden="true"
                     className="size-4 shrink-0 text-brand"
@@ -181,8 +240,8 @@ export function WorkspaceTimezonePicker({
           {(timezones.isPending ||
             timezones.isError ||
             !visible.length ||
-            update.isPending ||
-            update.isError) && (
+            saving ||
+            failed) && (
             <div className="px-4 py-3 text-sm text-muted" role="status">
               {timezones.isPending && t("timezoneLoading")}
               {timezones.isError && (
@@ -201,8 +260,8 @@ export function WorkspaceTimezonePicker({
                 !timezones.isError &&
                 !visible.length &&
                 t("timezoneNoResults")}
-              {update.isPending && t("timezoneSaving")}
-              {update.isError && (
+              {saving && t("timezoneSaving")}
+              {failed && (
                 <p className="text-danger" role="alert">
                   {t("timezoneSaveError")}
                 </p>

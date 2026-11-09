@@ -10,9 +10,11 @@ export type ReplySettingsNotice = { kind: "success" | "error" };
 export function AgentReplySettingsToast({
   notice,
   onDismiss,
+  message,
 }: {
   notice: ReplySettingsNotice;
   onDismiss: () => void;
+  message?: string;
 }) {
   const { t } = useTranslation("agents");
   const success = notice.kind === "success";
@@ -41,9 +43,12 @@ export function AgentReplySettingsToast({
         )}
       />
       <span className="min-w-0 break-words">
-        {t(
-          success ? "replySettings.appliedToast" : "replySettings.failedToast",
-        )}
+        {message ??
+          t(
+            success
+              ? "replySettings.appliedToast"
+              : "replySettings.failedToast",
+          )}
       </span>
       <button
         aria-label={t("dismissToast")}

@@ -2,6 +2,8 @@ import { X } from "lucide-react";
 import { useRef, type ReactNode } from "react";
 import { Drawer } from "vaul";
 
+import { cn } from "@/shared/lib/cn";
+
 import { Button } from "./button";
 
 export function SideDrawer({
@@ -13,17 +15,20 @@ export function SideDrawer({
   busy = false,
   children,
   footer,
+  className,
 }: {
   title: string;
-  description: string;
+  description?: string;
   icon?: ReactNode;
   closeLabel: string;
   onClose: () => void;
   busy?: boolean;
   children: ReactNode;
   footer?: ReactNode;
+  className?: string;
 }) {
   const previousFocus = useRef(document.activeElement);
+  const contentRef = useRef<HTMLDivElement>(null);
   return (
     <Drawer.Root
       autoFocus
@@ -38,8 +43,23 @@ export function SideDrawer({
       <Drawer.Portal>
         <Drawer.Overlay className="fixed inset-0 z-50 bg-overlay motion-reduce:animate-none!" />
         <Drawer.Content
+          {...(description ? {} : { "aria-describedby": undefined })}
           aria-busy={busy}
-          className="fixed inset-y-0 right-0 z-50 flex h-dvh w-full flex-col border-l border-line bg-surface text-ink outline-none motion-reduce:animate-none! motion-reduce:transition-none! sm:max-w-[480px]"
+          ref={contentRef}
+          className={cn(
+            "fixed inset-y-0 right-0 z-50 flex h-dvh w-full flex-col border-l border-line bg-surface text-ink outline-none motion-reduce:animate-none! motion-reduce:transition-none! sm:max-w-[480px]",
+            className,
+          )}
+          onEscapeKeyDown={(event) => {
+            // A nested popover owns the first Escape, including when the
+            // primitives come from separate dismissable-layer instances.
+            if (
+              event.target instanceof Element &&
+              event.target.closest('[role="dialog"]') !== contentRef.current
+            ) {
+              event.preventDefault();
+            }
+          }}
           onCloseAutoFocus={(event) => {
             event.preventDefault();
             if (
@@ -65,9 +85,11 @@ export function SideDrawer({
                 <X aria-hidden="true" className="size-5" />
               </Button>
             </div>
-            <Drawer.Description className="mt-3 text-sm leading-6 text-muted-strong">
-              {description}
-            </Drawer.Description>
+            {description && (
+              <Drawer.Description className="mt-3 text-sm leading-6 text-muted-strong">
+                {description}
+              </Drawer.Description>
+            )}
           </header>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 sm:p-6">
             {children}

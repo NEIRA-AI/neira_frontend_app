@@ -1069,6 +1069,24 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/agents/{agent_id}/working-hours": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Working Hours */
+    get: operations["get_working_hours_api_v1_agents__agent_id__working_hours_get"];
+    /** Update Working Hours */
+    put: operations["update_working_hours_api_v1_agents__agent_id__working_hours_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/agents/{agent_id}/model-configuration": {
     parameters: {
       query?: never;
@@ -2541,6 +2559,32 @@ export interface components {
       /** Expected Revision */
       expected_revision: number;
     };
+    /** AgentWorkingHoursRead */
+    AgentWorkingHoursRead: {
+      /** Timezone */
+      timezone?: string | null;
+      /** Weekly Schedule */
+      weekly_schedule?: components["schemas"]["WeeklyWorkingDay"][];
+      /** Special Dates */
+      special_dates?: components["schemas"]["SpecialWorkingDates"][];
+      /** Workspace Timezone */
+      workspace_timezone: string;
+      /** Effective Timezone */
+      effective_timezone: string;
+      /** Revision */
+      revision: number;
+    };
+    /** AgentWorkingHoursUpdate */
+    AgentWorkingHoursUpdate: {
+      /** Timezone */
+      timezone?: string | null;
+      /** Weekly Schedule */
+      weekly_schedule?: components["schemas"]["WeeklyWorkingDay"][];
+      /** Special Dates */
+      special_dates?: components["schemas"]["SpecialWorkingDates"][];
+      /** Expected Revision */
+      expected_revision: number;
+    };
     /** AvatarResponse */
     AvatarResponse: {
       /** Avatar Url */
@@ -3963,6 +4007,29 @@ export interface components {
       /** Sessions */
       sessions: components["schemas"]["SessionSummary"][];
     };
+    /** SpecialWorkingDates */
+    SpecialWorkingDates: {
+      /**
+       * Mode
+       * @default all_day
+       * @enum {string}
+       */
+      mode: "off" | "all_day" | "hours";
+      /** Start Time */
+      start_time?: string | null;
+      /** End Time */
+      end_time?: string | null;
+      /**
+       * Start Date
+       * Format: date
+       */
+      start_date: string;
+      /**
+       * End Date
+       * Format: date
+       */
+      end_date: string;
+    };
     /** StatusCreate */
     StatusCreate: {
       /** Name */
@@ -4436,6 +4503,21 @@ export interface components {
       input?: unknown;
       /** Context */
       ctx?: Record<string, never>;
+    };
+    /** WeeklyWorkingDay */
+    WeeklyWorkingDay: {
+      /**
+       * Mode
+       * @default all_day
+       * @enum {string}
+       */
+      mode: "off" | "all_day" | "hours";
+      /** Start Time */
+      start_time?: string | null;
+      /** End Time */
+      end_time?: string | null;
+      /** Weekday */
+      weekday: number;
     };
     /** WorkspaceCreateRequest */
     WorkspaceCreateRequest: {
@@ -6895,6 +6977,76 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AgentReplySettingsRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_working_hours_api_v1_agents__agent_id__working_hours_get: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AgentWorkingHoursRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_working_hours_api_v1_agents__agent_id__working_hours_put: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AgentWorkingHoursUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AgentWorkingHoursRead"];
         };
       };
       /** @description Validation Error */

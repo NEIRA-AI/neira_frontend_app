@@ -118,9 +118,11 @@ export function AgentRepliesPanel({
                       }
                     >
                       {t(
-                        job.is_buffering
-                          ? "collecting"
-                          : `status.${job.status}`,
+                        job.last_error_code === "outside_working_hours"
+                          ? "waitingForWorkingHours"
+                          : job.is_buffering
+                            ? "collecting"
+                            : `status.${job.status}`,
                       )}
                     </Badge>
                   </span>

@@ -122,7 +122,13 @@ export function AgentReplyDetailDrawer({
                       : "neutral"
                 }
               >
-                {t(job.is_buffering ? "collecting" : `status.${job.status}`)}
+                {t(
+                  job.last_error_code === "outside_working_hours"
+                    ? "waitingForWorkingHours"
+                    : job.is_buffering
+                      ? "collecting"
+                      : `status.${job.status}`,
+                )}
               </Badge>
             </div>
             {sourceMessages.length > 1 ? (
@@ -156,20 +162,34 @@ export function AgentReplyDetailDrawer({
               {t("attempts", { count: job.attempt_count })}
             </p>
           </div>
-          {job.last_error_code && (
-            <p className="rounded-xl bg-warning-soft p-3 text-sm leading-6 text-warning-ink">
-              {t(liveErrorKey(job.last_error_code))}
-            </p>
-          )}
+          {job.last_error_code &&
+            job.last_error_code !== "outside_working_hours" && (
+              <p
+                className={
+                  job.last_error_code === "operator_replied"
+                    ? "text-sm leading-6 text-muted-strong"
+                    : "rounded-xl bg-warning-soft p-3 text-sm leading-6 text-warning-ink"
+                }
+              >
+                {t(liveErrorKey(job.last_error_code))}
+              </p>
+            )}
           {job.next_attempt_at && (
             <p className="text-sm leading-6 text-muted-strong">
-              {t(job.is_buffering ? "collectingUntil" : "nextAttempt", {
-                date: liveDate(
-                  job.next_attempt_at,
-                  i18n.resolvedLanguage ?? "ru",
-                  timezone,
-                ),
-              })}
+              {t(
+                job.last_error_code === "outside_working_hours"
+                  ? "nextWorkingTime"
+                  : job.is_buffering
+                    ? "collectingUntil"
+                    : "nextAttempt",
+                {
+                  date: liveDate(
+                    job.next_attempt_at,
+                    i18n.resolvedLanguage ?? "ru",
+                    timezone,
+                  ),
+                },
+              )}
             </p>
           )}
           {(job.status === "failed" || job.status === "uncertain") && (
