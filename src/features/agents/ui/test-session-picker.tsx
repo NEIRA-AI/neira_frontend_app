@@ -165,24 +165,24 @@ export function TestSessionPicker({
             }}
           >
             <button
-              className="mb-1.5 flex w-full cursor-pointer items-center gap-3 rounded-lg bg-brand-soft px-3 py-3 text-left text-brand hover:bg-brand-soft/70 focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-50"
+              className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-ink hover:bg-subtle focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-50"
               disabled={pending}
               onClick={() => {
                 onNew();
                 setOpen(false);
               }}
+              title={t("testSessions.newDescription")}
               type="button"
             >
-              <Plus aria-hidden="true" className="size-5 shrink-0" />
-              <span className="min-w-0">
-                <span className="block text-sm font-medium">
-                  {t("chat.newSession")}
-                </span>
-                <span className="mt-0.5 block text-xs leading-4">
-                  {t("testSessions.newDescription")}
-                </span>
-              </span>
+              <Plus
+                aria-hidden="true"
+                className="size-4 shrink-0 text-muted-strong"
+              />
+              {t("chat.newSession")}
             </button>
+            {sessions.length > 0 && (
+              <div className="my-1 h-px bg-line" role="separator" />
+            )}
             <ul
               className="max-h-[min(360px,55dvh)] overflow-y-auto overscroll-contain"
               aria-label={t("chat.historyLabel")}
