@@ -1,8 +1,9 @@
-import { Check, Copy, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/shared/ui/button";
+import { cn } from "@/shared/lib/cn";
 
 import type { AgentVariableRead } from "../api/agents-api";
 import { useAgentVariables } from "../model/use-agent-variables";
@@ -10,6 +11,11 @@ import {
   AgentVariableDialog,
   DeleteAgentVariableDialog,
 } from "./agent-variable-dialog";
+import { VariableHelp } from "./variable-help";
+import {
+  AgentVariableCopyToast,
+  type VariableCopyNotice,
+} from "./agent-variable-copy-toast";
 
 export function AgentVariablesPanel({
   workspaceId,
@@ -26,31 +32,35 @@ export function AgentVariablesPanel({
     undefined,
   );
   const [deleting, setDeleting] = useState<AgentVariableRead | null>(null);
-  const [copied, setCopied] = useState<string | null>(null);
-  const [copyFailed, setCopyFailed] = useState(false);
+  const [copyNotice, setCopyNotice] = useState<VariableCopyNotice | null>(null);
+  const dismissCopyNotice = useCallback(() => setCopyNotice(null), []);
 
   async function copy(variable: AgentVariableRead) {
     try {
       await navigator.clipboard.writeText(`{{${variable.name}}}`);
-      setCopied(variable.id);
-      setCopyFailed(false);
+      setCopyNotice({ kind: "success" });
     } catch {
-      setCopyFailed(true);
+      setCopyNotice({ kind: "error" });
     }
   }
 
   return (
     <section
       aria-labelledby="agent-variables-title"
-      className="rounded-2xl border border-line bg-surface p-4 sm:p-6"
+      className="min-w-0 rounded-2xl border border-line bg-surface p-4 sm:p-6"
     >
       <div className="flex items-center justify-between gap-3">
-        <h2
-          className="text-base font-semibold text-ink"
-          id="agent-variables-title"
-        >
-          {t("detail.variablesTitle")}
-        </h2>
+        <div className="flex min-w-0 items-center gap-1">
+          <h2
+            className="text-base font-semibold text-ink"
+            id="agent-variables-title"
+          >
+            {t("detail.variablesTitle")}
+          </h2>
+          <VariableHelp label={t("variables.help")}>
+            {t("variables.description")}
+          </VariableHelp>
+        </div>
         {canManage && (
           <Button
             disabled={variables.isPending}
@@ -64,9 +74,6 @@ export function AgentVariablesPanel({
           </Button>
         )}
       </div>
-      <p className="mt-1 text-xs leading-5 text-muted">
-        {t("variables.description")}
-      </p>
       {variables.isPending ? (
         <div
           aria-busy="true"
@@ -90,36 +97,38 @@ export function AgentVariablesPanel({
           {t("variables.empty")}
         </p>
       ) : (
-        <ul className="mt-4 divide-y divide-line">
+        <ul className="mt-3 divide-y divide-line">
           {variables.data.map((variable) => (
             <li
-              className="flex min-w-0 items-start gap-3 py-4 first:pt-0 last:pb-0"
+              className="flex min-w-0 items-center gap-2 py-3"
               key={variable.id}
             >
-              <div className="min-w-0 flex-1">
-                <button
-                  aria-label={t("variables.copy", { name: variable.name })}
-                  className="inline-flex max-w-full cursor-pointer items-center gap-2 rounded-md bg-brand-soft px-2 py-1 text-xs text-brand focus-visible:outline-2 focus-visible:outline-brand"
-                  onClick={() => void copy(variable)}
-                  title={t("variables.copy", { name: variable.name })}
-                  type="button"
-                >
-                  <code className="truncate">{`{{${variable.name}}}`}</code>
-                  {copied === variable.id ? (
-                    <Check aria-hidden="true" className="size-3.5 shrink-0" />
-                  ) : (
-                    <Copy aria-hidden="true" className="size-3.5 shrink-0" />
-                  )}
-                </button>
-                <p className="mt-2 line-clamp-3 whitespace-pre-wrap break-words text-sm leading-5 text-ink">
-                  {variable.value || t("variables.emptyValue")}
-                </p>
-              </div>
+              <button
+                aria-label={t("variables.copy", { name: variable.name })}
+                className="inline-flex min-w-0 max-w-[min(40%,24ch)] shrink-0 cursor-pointer items-center gap-2 rounded-md py-1.5 text-xs text-brand hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-brand"
+                onClick={() => void copy(variable)}
+                title={t("variables.copy", { name: variable.name })}
+                type="button"
+              >
+                <code className="truncate">{`{{${variable.name}}}`}</code>
+              </button>
+              <span aria-hidden="true" className="text-sm text-muted-strong">
+                —
+              </span>
+              <p
+                className={cn(
+                  "min-w-0 flex-1 truncate text-sm leading-5",
+                  variable.value ? "text-ink" : "text-muted-strong",
+                )}
+                title={variable.value || undefined}
+              >
+                {variable.value || t("variables.emptyValue")}
+              </p>
               {canManage && (
                 <div className="flex shrink-0 gap-1">
                   <Button
                     aria-label={t("variables.edit", { name: variable.name })}
-                    className="size-8 min-h-8 p-0 text-muted"
+                    className="size-8 min-h-8 p-0 text-muted-strong"
                     onClick={() => setEditing(variable)}
                     variant="ghost"
                   >
@@ -127,7 +136,7 @@ export function AgentVariablesPanel({
                   </Button>
                   <Button
                     aria-label={t("variables.delete", { name: variable.name })}
-                    className="size-8 min-h-8 p-0 text-muted hover:text-danger"
+                    className="size-8 min-h-8 p-0 text-muted-strong hover:text-danger"
                     onClick={() => setDeleting(variable)}
                     variant="ghost"
                   >
@@ -139,15 +148,11 @@ export function AgentVariablesPanel({
           ))}
         </ul>
       )}
-      {copied && (
-        <span className="sr-only" role="status">
-          {t("variables.copied")}
-        </span>
-      )}
-      {copyFailed && (
-        <p className="mt-2 text-xs text-danger" role="alert">
-          {t("variables.copyError")}
-        </p>
+      {copyNotice && (
+        <AgentVariableCopyToast
+          notice={copyNotice}
+          onDismiss={dismissCopyNotice}
+        />
       )}
       {editing !== undefined && (
         <AgentVariableDialog

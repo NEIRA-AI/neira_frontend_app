@@ -7,3 +7,15 @@ export function testPromptVariableNames(template: string): string[] {
     ),
   ];
 }
+
+export function testPromptVariableValues(
+  template: string,
+  values: Record<string, string>,
+): Record<string, string> {
+  return Object.fromEntries(
+    testPromptVariableNames(template).map((name) => [
+      name,
+      Object.hasOwn(values, name) ? (values[name] ?? "") : "",
+    ]),
+  );
+}

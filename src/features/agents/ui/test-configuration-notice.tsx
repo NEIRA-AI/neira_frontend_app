@@ -3,23 +3,28 @@ import type { TestConfigurationEventRead } from "../api/agent-test-api";
 import type { ModelOption } from "./model-configuration";
 
 export function TestConfigurationNotice({
-  event,
+  events,
   models,
 }: {
-  event: TestConfigurationEventRead;
+  events: TestConfigurationEventRead[];
   models: ModelOption[];
 }) {
   const { t } = useTranslation("agents");
   const modelName = (id: string | null | undefined) =>
     models.find((model) => model.id === id)?.label ?? id;
+  const changes = events.flatMap((event) =>
+    event.changes.map((change, index) => ({
+      change,
+      key: `${event.id}-${index}`,
+    })),
+  );
+  if (changes.length === 0) return null;
+
   return (
-    <div className="px-3 py-1" role="note">
-      <ul className="space-y-1 text-center text-xs leading-5 text-muted-strong">
-        {event.changes.map((change, index) => (
-          <li
-            className="break-words"
-            key={`${change.kind}-${change.name ?? index}`}
-          >
+    <div className="px-3 py-2" role="note">
+      <ul className="flex flex-col gap-2 text-center text-xs leading-5 text-muted-strong">
+        {changes.map(({ change, key }) => (
+          <li className="break-words text-balance" key={key}>
             {change.kind === "model"
               ? t("testSessions.modelChanged", {
                   before: modelName(change.before),

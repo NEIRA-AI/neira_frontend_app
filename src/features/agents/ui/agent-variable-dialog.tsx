@@ -1,7 +1,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { isAxiosError } from "axios";
 import { X } from "lucide-react";
-import { useRef, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/shared/ui/button";
@@ -11,6 +11,9 @@ import type { AgentVariableRead } from "../api/agents-api";
 import { useCreateAgentVariable } from "../model/use-create-agent-variable";
 import { useDeleteAgentVariable } from "../model/use-delete-agent-variable";
 import { useUpdateAgentVariable } from "../model/use-update-agent-variable";
+import { VariableHelp } from "./variable-help";
+
+const variableNamePattern = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;
 
 type VariableDialogProps = {
   variable: AgentVariableRead | null;
@@ -28,6 +31,8 @@ export function AgentVariableDialog({
   const { t } = useTranslation("agents");
   const [name, setName] = useState(variable?.name ?? "");
   const [value, setValue] = useState(variable?.value ?? "");
+  const [nameError, setNameError] = useState(false);
+  const id = useId();
   const nameRef = useRef<HTMLInputElement>(null);
   const create = useCreateAgentVariable(workspaceId, agentId);
   const update = useUpdateAgentVariable(workspaceId, agentId);
@@ -39,6 +44,11 @@ export function AgentVariableDialog({
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
+    if (!variableNamePattern.test(name)) {
+      setNameError(true);
+      nameRef.current?.focus();
+      return;
+    }
     setError(null);
     try {
       if (variable)
@@ -74,6 +84,7 @@ export function AgentVariableDialog({
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-overlay" />
         <Dialog.Content
+          aria-describedby={undefined}
           aria-label={t(
             variable ? "variables.editTitle" : "variables.createTitle",
           )}
@@ -93,67 +104,70 @@ export function AgentVariableDialog({
           <Dialog.Title className="pr-8 text-lg font-semibold">
             {t(variable ? "variables.editTitle" : "variables.createTitle")}
           </Dialog.Title>
-          <Dialog.Description className="mt-2 text-sm leading-5 text-muted">
-            {t("variables.editorDescription")}
-          </Dialog.Description>
           <form
             className="mt-5 space-y-4"
+            noValidate
             onSubmit={(event) => void submit(event)}
           >
             <div>
-              <label
-                className="mb-2 block text-sm font-medium"
-                htmlFor="variable-name"
-              >
-                {t("variables.name")}
-              </label>
+              <div className="mb-1.5 flex items-center gap-1">
+                <label className="text-sm font-medium" htmlFor={`${id}-name`}>
+                  {t("variables.name")}
+                </label>
+                <VariableHelp label={t("variables.nameHelp")}>
+                  {t("variables.nameHint")}
+                </VariableHelp>
+              </div>
               <Input
                 autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
                 disabled={pending}
-                id="variable-name"
+                id={`${id}-name`}
                 maxLength={64}
-                onChange={(event) => setName(event.target.value)}
+                onChange={(event) => {
+                  const next = event.target.value;
+                  if (next === "" || variableNamePattern.test(next)) {
+                    setName(next);
+                    setNameError(false);
+                  } else {
+                    setNameError(true);
+                  }
+                }}
                 pattern="[A-Za-z_][A-Za-z0-9_]{0,63}"
                 placeholder="company_name"
                 required
                 ref={nameRef}
                 value={name}
-                aria-describedby="variable-name-help"
+                aria-invalid={nameError}
+                aria-describedby={nameError ? `${id}-name-error` : undefined}
               />
-              <p
-                className="mt-1.5 text-xs leading-5 text-muted"
-                id="variable-name-help"
-              >
-                {t("variables.nameHint")}
-              </p>
+              {nameError && (
+                <p
+                  className="mt-1.5 text-xs leading-5 text-danger"
+                  id={`${id}-name-error`}
+                  role="alert"
+                >
+                  {t("variables.nameHint")}
+                </p>
+              )}
             </div>
             <div>
               <label
-                className="mb-2 block text-sm font-medium"
-                htmlFor="variable-value"
+                className="mb-1.5 block text-sm font-medium"
+                htmlFor={`${id}-value`}
               >
                 {t("variables.value")}
               </label>
               <textarea
-                className="min-h-32 w-full resize-y rounded-xl border border-line bg-surface px-3 py-2 text-sm leading-6 text-ink outline-none focus-visible:border-brand focus-visible:ring-3 focus-visible:ring-brand/15 disabled:opacity-50"
+                className="min-h-28 w-full resize-y rounded-xl border border-line bg-surface px-3 py-2 text-sm leading-6 text-ink outline-none focus-visible:border-brand focus-visible:ring-3 focus-visible:ring-brand/15 disabled:opacity-50"
                 disabled={pending}
-                id="variable-value"
+                id={`${id}-value`}
                 onChange={(event) => setValue(event.target.value)}
                 placeholder={t("variables.valuePlaceholder")}
                 value={value}
               />
             </div>
-            {name && (
-              <p className="text-xs leading-5 text-muted">
-                {t("variables.useInPrompt")}{" "}
-                <code className="rounded bg-brand-soft px-1.5 py-0.5 text-brand">{`{{${name}}}`}</code>
-              </p>
-            )}
-            {variable && (
-              <p className="text-xs leading-5 text-muted">
-                {t("variables.renameHint")}
-              </p>
-            )}
             {error && (
               <p className="text-sm text-danger" role="alert">
                 {t(`variables.${error}`)}
@@ -163,7 +177,19 @@ export function AgentVariableDialog({
               <Button disabled={pending} onClick={onClose} variant="ghost">
                 {t("cancel")}
               </Button>
-              <Button disabled={pending} type="submit">
+              <Button
+                disabled={
+                  pending ||
+                  nameError ||
+                  !name ||
+                  Boolean(
+                    variable &&
+                    name === variable.name &&
+                    value === variable.value,
+                  )
+                }
+                type="submit"
+              >
                 {t(pending ? "variables.saving" : "variables.save")}
               </Button>
             </div>

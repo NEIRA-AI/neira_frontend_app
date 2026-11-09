@@ -29,7 +29,7 @@ export function TestToolSettings({
   const actionsId = useId();
   const title = toolText(tool.name, i18n.language);
   return (
-    <div className="mt-3 border-b border-line pb-3 last:border-b-0">
+    <div className="mt-3 border-b border-line pb-3 last:border-b-0 last:pb-0">
       <div className="flex items-center gap-2">
         <ToolIcon
           className="size-7 shrink-0 rounded-lg [&>svg]:size-4"
@@ -49,9 +49,10 @@ export function TestToolSettings({
             expanded ? "testSessions.hideActions" : "testSessions.showActions",
             { name: title },
           )}
-          className="size-8 shrink-0 p-0 text-muted-strong"
+          className="size-9 shrink-0 px-0"
           disabled={disabled}
           onClick={() => setExpanded((value) => !value)}
+          size="sm"
           variant="ghost"
         >
           <ChevronDown

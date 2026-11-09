@@ -1,219 +1,178 @@
-import { Check, Plus, Trash2, X } from "lucide-react";
+import { Check, Pencil } from "lucide-react";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/shared/ui/button";
-import { Input } from "@/shared/ui/input";
-import { testPromptVariableNames } from "./test-prompt-variables";
+import { cn } from "@/shared/lib/cn";
+
+import {
+  testPromptVariableNames,
+  testPromptVariableValues,
+} from "./test-prompt-variables";
+import { VariableHelp } from "./variable-help";
+
+function TestVariableValue({
+  name,
+  value,
+  disabled,
+  onChange,
+}: {
+  name: string;
+  value: string;
+  disabled: boolean;
+  onChange: (value: string) => void;
+}) {
+  const { t } = useTranslation("agents");
+  const [editing, setEditing] = useState(false);
+  const original = useRef(value);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const editRef = useRef<HTMLButtonElement>(null);
+  const restoreFocus = useRef(false);
+  useLayoutEffect(() => {
+    if (editing && inputRef.current) {
+      const input = inputRef.current;
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+    } else if (restoreFocus.current) {
+      editRef.current?.focus();
+      restoreFocus.current = false;
+    }
+  }, [editing]);
+
+  function finish() {
+    restoreFocus.current = true;
+    setEditing(false);
+  }
+
+  return (
+    <div className="flex min-w-0 items-center gap-2 py-2.5">
+      <code
+        className="min-w-0 max-w-[40%] shrink-0 truncate text-xs text-brand"
+        title={`{{${name}}}`}
+      >{`{{${name}}}`}</code>
+      <span aria-hidden="true" className="text-sm text-muted-strong">
+        —
+      </span>
+      {editing ? (
+        <textarea
+          aria-label={`{{${name}}}`}
+          className="min-h-8 min-w-0 flex-1 resize-none border-0 border-b border-line bg-transparent py-1.5 text-sm leading-5 text-ink caret-brand outline-none placeholder:text-muted-strong focus-visible:border-brand disabled:opacity-50"
+          data-test-variable-editor
+          disabled={disabled}
+          onBlur={(event) => {
+            if (
+              !event.currentTarget.parentElement?.contains(event.relatedTarget)
+            )
+              setEditing(false);
+          }}
+          onChange={(event) => onChange(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              event.preventDefault();
+              event.stopPropagation();
+              onChange(original.current);
+              finish();
+            } else if (
+              event.key === "Enter" &&
+              !event.shiftKey &&
+              !event.nativeEvent.isComposing
+            ) {
+              event.preventDefault();
+              finish();
+            }
+          }}
+          placeholder={t("variables.emptyValue")}
+          ref={inputRef}
+          rows={Math.min(4, value.split("\n").length)}
+          value={value}
+        />
+      ) : (
+        <span
+          className={cn(
+            "min-w-0 flex-1 truncate text-sm leading-5",
+            value ? "text-ink" : "text-muted-strong",
+          )}
+          title={value || undefined}
+        >
+          {value || t("variables.emptyValue")}
+        </span>
+      )}
+      {editing ? (
+        <Button
+          aria-label={t("testSessions.finishVariableEdit", { name })}
+          className="size-8 shrink-0 p-0 text-brand"
+          disabled={disabled}
+          onClick={finish}
+          variant="ghost"
+        >
+          <Check aria-hidden="true" className="size-4" />
+        </Button>
+      ) : (
+        <Button
+          aria-label={t("testSessions.editVariable", { name })}
+          className="size-8 shrink-0 p-0 text-muted-strong"
+          disabled={disabled}
+          onClick={() => {
+            original.current = value;
+            setEditing(true);
+          }}
+          ref={editRef}
+          variant="ghost"
+        >
+          <Pencil aria-hidden="true" className="size-4" />
+        </Button>
+      )}
+    </div>
+  );
+}
 
 export function TestVariableValues({
   template,
   values,
   disabled,
-  adding,
-  onAddingChange,
   onChange,
 }: {
   template: string;
   values: Record<string, string>;
   disabled: boolean;
-  adding: boolean;
-  onAddingChange: (adding: boolean) => void;
   onChange: (values: Record<string, string>) => void;
 }) {
   const { t } = useTranslation("agents");
   const id = useId();
-  const usedNames = testPromptVariableNames(template);
-  const names = [...new Set([...Object.keys(values), ...usedNames])].sort();
-  const [newName, setNewName] = useState("");
-  const [nameError, setNameError] = useState<string | null>(null);
-  const nameRef = useRef<HTMLInputElement>(null);
-  const addRef = useRef<HTMLButtonElement>(null);
-  const valueRefs = useRef(new Map<string, HTMLTextAreaElement>());
-  const focusValue = useRef<string | null>(null);
-  const restoreAddFocus = useRef(false);
-  useLayoutEffect(() => {
-    if (adding) nameRef.current?.focus();
-    else if (focusValue.current) {
-      valueRefs.current.get(focusValue.current)?.focus();
-      focusValue.current = null;
-    } else if (restoreAddFocus.current) {
-      addRef.current?.focus();
-      restoreAddFocus.current = false;
-    }
-  }, [adding, values]);
-
-  function addValue() {
-    const name = newName.trim();
-    if (!/^[A-Za-z_][A-Za-z0-9_]{0,63}$/.test(name)) {
-      setNameError(t("variables.nameHint"));
-      return;
-    }
-    if (names.includes(name)) {
-      setNameError(t("testSessions.variableExists"));
-      return;
-    }
-    focusValue.current = name;
-    onChange({ ...values, [name]: "" });
-    onAddingChange(false);
-    setNewName("");
-    setNameError(null);
-  }
+  const names = testPromptVariableNames(template);
 
   return (
-    <section
-      className="mt-5 border-t border-line pt-4"
-      aria-labelledby={`${id}-title`}
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <section className="mt-4" aria-labelledby={`${id}-title`}>
+      <div className="flex items-center gap-1">
         <h4 className="text-sm font-semibold" id={`${id}-title`}>
           {t("testSessions.variables")}
         </h4>
-        <Button
-          ref={addRef}
-          className="min-h-8 gap-1 px-1 text-xs text-brand"
-          disabled={disabled || adding}
-          onClick={() => {
-            setNewName("");
-            setNameError(null);
-            onAddingChange(true);
-          }}
-          variant="ghost"
-        >
-          <Plus aria-hidden="true" className="size-3.5" />
-          {t("testSessions.addVariable")}
-        </Button>
+        <VariableHelp label={t("variables.help")}>
+          {t("testSessions.variableHint")}
+        </VariableHelp>
       </div>
-      <p className="mt-1 text-xs leading-5 text-muted-strong">
-        {t(
-          names.length
-            ? "testSessions.variableHint"
-            : "testSessions.noVariables",
-        )}
-      </p>
-      {adding && (
-        <div
-          className="mt-3"
-          data-test-variable-editor
-          onKeyDownCapture={(event) => {
-            if (event.key === "Escape") {
-              event.preventDefault();
-              event.stopPropagation();
-              restoreAddFocus.current = true;
-              onAddingChange(false);
-            }
-          }}
-        >
-          <label
-            className="mb-1 block text-xs font-medium"
-            htmlFor={`${id}-new`}
-          >
-            {t("testSessions.variableName")}
-          </label>
-          <div className="flex gap-1">
-            <Input
-              aria-describedby={nameError ? `${id}-error` : undefined}
-              aria-invalid={Boolean(nameError)}
-              className="min-h-9 min-w-0 rounded-lg px-2 text-xs"
+      {names.length === 0 ? (
+        <p className="mt-3 text-xs leading-5 text-muted-strong">
+          {t("testSessions.noVariables")}
+        </p>
+      ) : (
+        <div className="mt-2 divide-y divide-line">
+          {names.map((name) => (
+            <TestVariableValue
+              key={name}
+              name={name}
+              value={values[name] ?? ""}
               disabled={disabled}
-              id={`${id}-new`}
-              maxLength={64}
-              onChange={(event) => {
-                setNewName(event.target.value);
-                setNameError(null);
-              }}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") {
-                  event.preventDefault();
-                  addValue();
-                } else if (event.key === "Escape") {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  restoreAddFocus.current = true;
-                  onAddingChange(false);
-                }
-              }}
-              placeholder="contact_name"
-              ref={nameRef}
-              value={newName}
+              onChange={(value) =>
+                onChange({
+                  ...testPromptVariableValues(template, values),
+                  [name]: value,
+                })
+              }
             />
-            <Button
-              aria-label={t("testSessions.addVariable")}
-              className="size-9 shrink-0 p-0"
-              disabled={disabled || !newName.trim()}
-              onClick={addValue}
-              variant="ghost"
-            >
-              <Check aria-hidden="true" className="size-4" />
-            </Button>
-            <Button
-              aria-label={t("cancel")}
-              className="size-9 shrink-0 p-0 text-muted-strong"
-              disabled={disabled}
-              onClick={() => {
-                restoreAddFocus.current = true;
-                onAddingChange(false);
-              }}
-              variant="ghost"
-            >
-              <X aria-hidden="true" className="size-4" />
-            </Button>
-          </div>
-          {nameError && (
-            <p
-              className="mt-1 text-xs leading-5 text-danger"
-              id={`${id}-error`}
-              role="alert"
-            >
-              {nameError}
-            </p>
-          )}
+          ))}
         </div>
       )}
-      {names.map((name) => (
-        <div className="mt-3" key={name}>
-          <div className="flex items-center gap-2">
-            <label
-              className="min-w-0 flex-1 break-words text-xs font-medium"
-              htmlFor={`${id}-${name}`}
-            >{`{{${name}}}`}</label>
-            {usedNames.includes(name) ? (
-              <span className="shrink-0 text-xs text-muted-strong">
-                {t("testSessions.requiredVariable")}
-              </span>
-            ) : (
-              <Button
-                aria-label={t("testSessions.removeVariable", { name })}
-                className="size-7 shrink-0 p-0 text-muted-strong hover:text-danger"
-                disabled={disabled || adding}
-                onClick={() => {
-                  addRef.current?.focus();
-                  const next = { ...values };
-                  delete next[name];
-                  onChange(next);
-                }}
-                variant="ghost"
-              >
-                <Trash2 aria-hidden="true" className="size-3.5" />
-              </Button>
-            )}
-          </div>
-          <textarea
-            className="mt-1 min-h-16 w-full resize-y rounded-lg border border-line bg-subtle px-3 py-2 text-sm text-ink outline-none focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/20 disabled:opacity-50"
-            disabled={disabled || adding}
-            id={`${id}-${name}`}
-            onChange={(event) =>
-              onChange({ ...values, [name]: event.target.value })
-            }
-            ref={(element) => {
-              if (element) valueRefs.current.set(name, element);
-              else valueRefs.current.delete(name);
-            }}
-            rows={2}
-            value={values[name] ?? ""}
-          />
-        </div>
-      ))}
     </section>
   );
 }

@@ -1,6 +1,6 @@
 import * as Popover from "@radix-ui/react-popover";
 import * as Tooltip from "@radix-ui/react-tooltip";
-import { Settings2, X } from "lucide-react";
+import { ChevronDown, Settings2, X } from "lucide-react";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -15,6 +15,7 @@ import {
 import { MessageBufferingFields } from "./message-buffering-fields";
 import { TestToolSettings } from "./test-tool-settings";
 import { TestVariableValues } from "./test-variable-values";
+import { testPromptVariableValues } from "./test-prompt-variables";
 import type { ModelConfiguration } from "./model-configuration";
 import { testSessionError, testSessionErrorCode } from "./test-session-error";
 
@@ -66,7 +67,6 @@ function SettingsForm({
     bufferingDraft(value.messageBuffering),
   );
   const parsedBuffering = bufferingValue(bufferDraft);
-  const [addingVariable, setAddingVariable] = useState(false);
   const [refreshPrompt, setRefreshPrompt] = useState(false);
   const [pending, setPending] = useState(false);
   const [reloading, setReloading] = useState(false);
@@ -88,6 +88,7 @@ function SettingsForm({
   }, [conflict, pending]);
   const [error, setError] = useState<string | null>(null);
   const template = refreshPrompt ? prompt.savedTemplate : prompt.template;
+  const variables = testPromptVariableValues(template, draft.variables);
   const available = (catalog.data ?? []).filter(
     (tool) =>
       tool.ready &&
@@ -95,8 +96,15 @@ function SettingsForm({
   );
   const changed =
     refreshPrompt ||
-    JSON.stringify(value) !==
-      JSON.stringify({ ...draft, messageBuffering: parsedBuffering });
+    JSON.stringify({
+      ...value,
+      variables: testPromptVariableValues(template, value.variables),
+    }) !==
+      JSON.stringify({
+        ...draft,
+        variables,
+        messageBuffering: parsedBuffering,
+      });
   function changeTool(id: string, change: Partial<ToolSelection>) {
     setDraft((current) => ({
       ...current,
@@ -113,18 +121,11 @@ function SettingsForm({
       className="flex max-h-[min(720px,calc(var(--radix-popover-content-available-height)-16px))] flex-col"
       onSubmit={(event) => {
         event.preventDefault();
-        if (
-          pending ||
-          !changed ||
-          conflict ||
-          addingVariable ||
-          !parsedBuffering
-        )
-          return;
+        if (pending || !changed || conflict || !parsedBuffering) return;
         setPending(true);
         setError(null);
         void onApply(
-          { ...draft, messageBuffering: parsedBuffering },
+          { ...draft, variables, messageBuffering: parsedBuffering },
           refreshPrompt,
           baseRevision,
         )
@@ -148,9 +149,6 @@ function SettingsForm({
         </Popover.Close>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
-        <p className="mt-2 text-xs leading-5 text-muted-strong">
-          {t("testSessions.settingsDescription")}
-        </p>
         <div className="mt-4 border-b border-line pb-4 text-xs leading-5">
           <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 font-medium">
             <span>
@@ -175,9 +173,15 @@ function SettingsForm({
               )
               .join(" · ") || t("modelConfiguration.defaultsUsed")}
           </p>
-          <details className="mt-2">
-            <summary className="w-fit cursor-pointer text-muted-strong underline-offset-4 hover:text-brand hover:underline focus-visible:outline-2 focus-visible:outline-brand">
-              {t("testSessions.promptPreview")}
+          <details className="group/prompt mt-2">
+            <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between gap-3 rounded-lg text-muted-strong hover:text-brand focus-visible:outline-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden">
+              <span>{t("testSessions.promptPreview")}</span>
+              <span className="grid size-9 shrink-0 place-items-center">
+                <ChevronDown
+                  aria-hidden="true"
+                  className="size-4 group-open/prompt:rotate-180"
+                />
+              </span>
             </summary>
             <p className="mt-2 max-h-40 overflow-y-auto rounded-lg bg-subtle p-3 whitespace-pre-wrap break-words text-ink">
               {template || "—"}
@@ -211,7 +215,10 @@ function SettingsForm({
             onChange={setBufferDraft}
           />
         </section>
-        <section className="mt-4" aria-labelledby={`${id}-tools`}>
+        <section
+          className="mt-4 border-b border-line pb-4"
+          aria-labelledby={`${id}-tools`}
+        >
           <h4 className="text-sm font-semibold" id={`${id}-tools`}>
             {t("testSessions.tools")}
           </h4>
@@ -294,10 +301,8 @@ function SettingsForm({
         </section>
         <TestVariableValues
           template={template}
-          values={draft.variables}
+          values={variables}
           disabled={pending}
-          adding={addingVariable}
-          onAddingChange={setAddingVariable}
           onChange={(variables) =>
             setDraft((current) => ({ ...current, variables }))
           }
@@ -326,7 +331,6 @@ function SettingsForm({
                         setBufferDraft(
                           bufferingDraft(current.value.messageBuffering),
                         );
-                        setAddingVariable(false);
                         setBaseRevision(current.revision);
                         setRefreshPrompt(false);
                         setConflict(false);
@@ -357,7 +361,6 @@ function SettingsForm({
           disabled={
             pending ||
             conflict ||
-            addingVariable ||
             !changed ||
             !parsedBuffering ||
             catalog.isPending ||

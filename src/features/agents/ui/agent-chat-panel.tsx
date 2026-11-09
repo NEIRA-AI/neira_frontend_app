@@ -648,15 +648,10 @@ export function AgentChatPanel({
               </div>
             ) : (
               <div className="mt-auto space-y-3">
-                {events
-                  .filter((event) => !event.after_message_id)
-                  .map((event) => (
-                    <TestConfigurationNotice
-                      event={event}
-                      key={event.id}
-                      models={modelsQuery.data?.models ?? []}
-                    />
-                  ))}
+                <TestConfigurationNotice
+                  events={events.filter((event) => !event.after_message_id)}
+                  models={modelsQuery.data?.models ?? []}
+                />
                 {messages.map((message: TestMessageRead) => {
                   if (
                     stream.runId &&
@@ -713,17 +708,12 @@ export function AgentChatPanel({
                             </div>
                           )}
                       </div>
-                      {events
-                        .filter(
+                      <TestConfigurationNotice
+                        events={events.filter(
                           (event) => event.after_message_id === message.id,
-                        )
-                        .map((event) => (
-                          <TestConfigurationNotice
-                            event={event}
-                            key={event.id}
-                            models={modelsQuery.data?.models ?? []}
-                          />
-                        ))}
+                        )}
+                        models={modelsQuery.data?.models ?? []}
+                      />
                     </Fragment>
                   );
                 })}

@@ -191,22 +191,19 @@ const ru = {
     },
   },
   variables: {
+    help: "О переменных",
+    nameHelp: "Правила имени переменной",
     description:
       "Задайте значения для промпта. Нажмите на имя переменной, чтобы скопировать её для вставки. Для применения изменений в каналах обновите публикацию.",
     empty:
       "Переменных пока нет. Добавьте первую, чтобы использовать её значение в промпте.",
     createTitle: "Добавить переменную",
     editTitle: "Изменить переменную",
-    editorDescription:
-      "Значение будет подставлено в сохранённый промпт при создании нового теста.",
     name: "Имя",
     nameHint:
       "До 64 символов: латинские буквы, цифры и _. Первый символ — буква или _.",
     value: "Значение",
     valuePlaceholder: "Например, название компании или условия доставки",
-    useInPrompt: "Вставьте в промпт:",
-    renameHint:
-      "При смене имени обновите ссылки на переменную в промпте. Уже начатые тесты сохранят прежнее значение.",
     emptyValue: "Пустое значение",
     save: "Сохранить",
     saving: "Сохраняем…",
@@ -225,7 +222,7 @@ const ru = {
       "Удалите или замените ссылки на неё в промпте перед новым тестом. Уже начатые тесты продолжат использовать сохранённое значение.",
     deleteError: "Не удалось удалить переменную. Повторите попытку.",
     copy: "Скопировать переменную {{name}}",
-    copied: "Переменная скопирована",
+    copied: "Название переменной скопировано в буфер обмена",
     copyError:
       "Не удалось скопировать. Выделите имя переменной и скопируйте вручную.",
     missing:
@@ -248,8 +245,6 @@ const ru = {
     closeSettings: "Закрыть настройки теста",
     reloadSettings: "Загрузить актуальные настройки",
     actionHelp: "О действии «{{name}}»",
-    settingsDescription:
-      "Настройки применятся к следующим сообщениям. Переписка сохранится, настройки агента и его публикация не изменятся.",
     currentPrompt: "Промпт: версия {{number}}",
     promptUpdated: "Сохранённый промпт обновлён",
     reloadPrompt: "Применить сохранённый промпт",
@@ -258,15 +253,12 @@ const ru = {
     addTool: "Добавить инструмент",
     removeTool: "Убрать {{name}} из теста",
     noTools: "В этом тесте нет инструментов.",
-    variables: "Значения переменных",
-    noVariables: "В этом тесте нет переменных.",
+    variables: "Переменные",
+    editVariable: "Изменить значение {{name}}",
+    finishVariableEdit: "Завершить редактирование {{name}}",
+    noVariables: "В используемом промпте нет переменных.",
     variableHint:
-      "Значения используются только в этом тесте и могут быть пустыми.",
-    requiredVariable: "Из промпта",
-    addVariable: "Добавить значение",
-    variableName: "Имя переменной для теста",
-    variableExists: "Значение для этой переменной уже есть в тесте.",
-    removeVariable: "Убрать {{name}} из теста",
+      "Здесь показаны переменные промпта этого теста. Значения можно менять и оставлять пустыми; настройки агента не изменятся.",
     showActions: "Показать действия «{{name}}»",
     hideActions: "Скрыть действия «{{name}}»",
     apply: "Применить к тесту",
@@ -609,20 +601,17 @@ const en = {
     },
   },
   variables: {
+    help: "About variables",
+    nameHelp: "Variable name rules",
     description:
       "Define values for the prompt. Click a variable name to copy it for insertion. Update the publication to apply changes in connected channels.",
     empty: "No variables yet. Add one to use its value in the prompt.",
     createTitle: "Add variable",
     editTitle: "Edit variable",
-    editorDescription:
-      "The value will be substituted into the saved prompt when a new test is created.",
     name: "Name",
     nameHint: "Up to 64 Latin letters, digits and _. Start with a letter or _.",
     value: "Value",
     valuePlaceholder: "For example, a company name or delivery terms",
-    useInPrompt: "Insert into the prompt:",
-    renameHint:
-      "Update prompt references after renaming. Existing tests will keep the previous value.",
     emptyValue: "Empty value",
     save: "Save",
     saving: "Saving…",
@@ -641,7 +630,7 @@ const en = {
       "Remove or replace its prompt references before starting a new test. Existing tests keep the saved value.",
     deleteError: "Could not delete the variable. Please try again.",
     copy: "Copy variable {{name}}",
-    copied: "Variable copied",
+    copied: "Variable name copied to the clipboard",
     copyError: "Could not copy. Select the variable name and copy it manually.",
     missing:
       "The prompt has variables without values: {{names}}. Add them in Variables or correct their names in the prompt.",
@@ -663,8 +652,6 @@ const en = {
     closeSettings: "Close test settings",
     reloadSettings: "Load current settings",
     actionHelp: "About {{name}}",
-    settingsDescription:
-      "Changes apply to the next messages. Conversation history stays; agent settings and its publication stay separate.",
     currentPrompt: "Prompt: version {{number}}",
     promptUpdated: "The saved prompt has changed",
     reloadPrompt: "Apply saved prompt",
@@ -673,14 +660,12 @@ const en = {
     addTool: "Add tool",
     removeTool: "Remove {{name}} from test",
     noTools: "No tools in this test.",
-    variables: "Variable values",
-    noVariables: "No variables in this test.",
-    variableHint: "Values are used only in this test and may be empty.",
-    requiredVariable: "Used in prompt",
-    addVariable: "Add value",
-    variableName: "Test variable name",
-    variableExists: "This test already has a value for that variable.",
-    removeVariable: "Remove {{name}} from test",
+    variables: "Variables",
+    editVariable: "Edit {{name}} value",
+    finishVariableEdit: "Finish editing {{name}}",
+    noVariables: "The prompt used in this test has no variables.",
+    variableHint:
+      "These variables come from this test’s prompt. Values can be changed or left empty without changing agent settings.",
     showActions: "Show {{name}} actions",
     hideActions: "Hide {{name}} actions",
     apply: "Apply to test",
