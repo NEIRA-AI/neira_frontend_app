@@ -7,6 +7,12 @@ import { useTranslation } from "react-i18next";
 import { toolText, useToolCatalog, type ToolSelection } from "@/features/tools";
 import { Button } from "@/shared/ui/button";
 import { Select } from "@/shared/ui/select";
+import {
+  bufferingDraft,
+  bufferingValue,
+  type MessageBufferingConfiguration,
+} from "./message-buffering";
+import { MessageBufferingFields } from "./message-buffering-fields";
 import { TestToolSettings } from "./test-tool-settings";
 import { TestVariableValues } from "./test-variable-values";
 import type { ModelConfiguration } from "./model-configuration";
@@ -15,6 +21,7 @@ import { testSessionError, testSessionErrorCode } from "./test-session-error";
 export type TestSandboxConfiguration = {
   tools: ToolSelection[];
   variables: Record<string, string>;
+  messageBuffering: MessageBufferingConfiguration;
 };
 type SettingsProps = {
   workspaceId: string;
@@ -55,6 +62,10 @@ function SettingsForm({
   const id = useId();
   const catalog = useToolCatalog(workspaceId);
   const [draft, setDraft] = useState(value);
+  const [bufferDraft, setBufferDraft] = useState(() =>
+    bufferingDraft(value.messageBuffering),
+  );
+  const parsedBuffering = bufferingValue(bufferDraft);
   const [addingVariable, setAddingVariable] = useState(false);
   const [refreshPrompt, setRefreshPrompt] = useState(false);
   const [pending, setPending] = useState(false);
@@ -83,7 +94,9 @@ function SettingsForm({
       !draft.tools.some((selection) => selection.tool_id === tool.id),
   );
   const changed =
-    refreshPrompt || JSON.stringify(value) !== JSON.stringify(draft);
+    refreshPrompt ||
+    JSON.stringify(value) !==
+      JSON.stringify({ ...draft, messageBuffering: parsedBuffering });
   function changeTool(id: string, change: Partial<ToolSelection>) {
     setDraft((current) => ({
       ...current,
@@ -100,10 +113,21 @@ function SettingsForm({
       className="flex max-h-[min(720px,calc(var(--radix-popover-content-available-height)-16px))] flex-col"
       onSubmit={(event) => {
         event.preventDefault();
-        if (pending || !changed || conflict || addingVariable) return;
+        if (
+          pending ||
+          !changed ||
+          conflict ||
+          addingVariable ||
+          !parsedBuffering
+        )
+          return;
         setPending(true);
         setError(null);
-        void onApply(draft, refreshPrompt, baseRevision)
+        void onApply(
+          { ...draft, messageBuffering: parsedBuffering },
+          refreshPrompt,
+          baseRevision,
+        )
           .then(onClose, (reason: unknown) => {
             setError(testSessionError(reason, t));
             setConflict(
@@ -177,6 +201,16 @@ function SettingsForm({
             </label>
           )}
         </div>
+        <section
+          className="mt-4 border-b border-line pb-4"
+          aria-label={t("replySettings.buffering")}
+        >
+          <MessageBufferingFields
+            value={bufferDraft}
+            disabled={pending || conflict}
+            onChange={setBufferDraft}
+          />
+        </section>
         <section className="mt-4" aria-labelledby={`${id}-tools`}>
           <h4 className="text-sm font-semibold" id={`${id}-tools`}>
             {t("testSessions.tools")}
@@ -289,6 +323,9 @@ function SettingsForm({
                       (current) => {
                         restoreAfterReload.current = true;
                         setDraft(current.value);
+                        setBufferDraft(
+                          bufferingDraft(current.value.messageBuffering),
+                        );
                         setAddingVariable(false);
                         setBaseRevision(current.revision);
                         setRefreshPrompt(false);
@@ -322,6 +359,7 @@ function SettingsForm({
             conflict ||
             addingVariable ||
             !changed ||
+            !parsedBuffering ||
             catalog.isPending ||
             catalog.isError
           }

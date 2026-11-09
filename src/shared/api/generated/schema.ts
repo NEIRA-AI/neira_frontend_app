@@ -773,6 +773,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/agents/{agent_id}/test-sessions/{session_id}/messages/queued": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Queue Test Message */
+    post: operations["queue_test_message_api_v1_agents__agent_id__test_sessions__session_id__messages_queued_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/agents/{agent_id}/test-runs/{run_id}/stream": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Observe Test Run */
+    get: operations["observe_test_run_api_v1_agents__agent_id__test_runs__run_id__stream_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/agents/{agent_id}/test-sessions/{session_id}/messages/stream": {
     parameters: {
       query?: never;
@@ -998,6 +1032,41 @@ export interface paths {
     head?: never;
     /** Update Agent Flags */
     patch: operations["update_agent_flags_api_v1_agents__agent_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/agents/{agent_id}/details": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Update Agent Details */
+    put: operations["update_agent_details_api_v1_agents__agent_id__details_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/agents/{agent_id}/reply-settings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Reply Settings */
+    get: operations["get_reply_settings_api_v1_agents__agent_id__reply_settings_get"];
+    /** Update Reply Settings */
+    put: operations["update_reply_settings_api_v1_agents__agent_id__reply_settings_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/api/v1/agents/{agent_id}/model-configuration": {
@@ -2010,6 +2079,10 @@ export interface components {
        * Format: uuid
        */
       source_message_id: string;
+      /** Source Message Ids */
+      source_message_ids: string[];
+      /** Source Message Count */
+      source_message_count: number;
       /** Source Text */
       source_text: string;
       /** Contact Name */
@@ -2036,6 +2109,8 @@ export interface components {
       last_error_code: string | null;
       /** Next Attempt At */
       next_attempt_at: string | null;
+      /** Is Buffering */
+      is_buffering: boolean;
       /**
        * Created At
        * Format: date-time
@@ -2045,6 +2120,8 @@ export interface components {
       completed_at: string | null;
       /** Outgoing Message Ids */
       outgoing_message_ids: string[];
+      /** Source Messages */
+      source_messages: components["schemas"]["AgentDeliverySourceRead"][];
       /** Answer */
       answer: string | null;
       /** Runs */
@@ -2081,6 +2158,10 @@ export interface components {
        * Format: uuid
        */
       source_message_id: string;
+      /** Source Message Ids */
+      source_message_ids: string[];
+      /** Source Message Count */
+      source_message_count: number;
       /** Source Text */
       source_text: string;
       /** Contact Name */
@@ -2107,6 +2188,8 @@ export interface components {
       last_error_code: string | null;
       /** Next Attempt At */
       next_attempt_at: string | null;
+      /** Is Buffering */
+      is_buffering: boolean;
       /**
        * Created At
        * Format: date-time
@@ -2129,6 +2212,28 @@ export interface components {
        * @default false
        */
       use_current_publication: boolean;
+    };
+    /** AgentDeliverySourceRead */
+    AgentDeliverySourceRead: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Text */
+      text: string;
+    };
+    /** AgentDetailsUpdate */
+    AgentDetailsUpdate: {
+      /** Name */
+      name: string;
+      /**
+       * Description
+       * @default
+       */
+      description: string;
+      /** Expected Revision */
+      expected_revision: number;
     };
     /** AgentFlagsUpdate */
     AgentFlagsUpdate: {
@@ -2210,6 +2315,8 @@ export interface components {
       name: string;
       /** Description */
       description: string;
+      /** Details Revision */
+      details_revision: number;
       /** Model Id */
       model_id: string;
       model_parameters: components["schemas"]["ModelParameters"];
@@ -2230,6 +2337,34 @@ export interface components {
        */
       updated_at: string;
     };
+    /** AgentReplySettingsRead */
+    AgentReplySettingsRead: {
+      /** Message Buffering Enabled */
+      message_buffering_enabled: boolean;
+      /** Buffering Wait Seconds */
+      buffering_wait_seconds: number;
+      /**
+       * Buffering Max Seconds
+       * @description 0 means no total waiting limit; otherwise whole minutes (60–900 seconds).
+       */
+      buffering_max_seconds: number;
+      /** Revision */
+      revision: number;
+    };
+    /** AgentReplySettingsUpdate */
+    AgentReplySettingsUpdate: {
+      /** Message Buffering Enabled */
+      message_buffering_enabled: boolean;
+      /** Buffering Wait Seconds */
+      buffering_wait_seconds: number;
+      /**
+       * Buffering Max Seconds
+       * @description 0 means no total waiting limit; otherwise whole minutes (60–900 seconds).
+       */
+      buffering_max_seconds: number;
+      /** Expected Revision */
+      expected_revision: number;
+    };
     /** AgentRunRead */
     AgentRunRead: {
       /**
@@ -2241,7 +2376,9 @@ export interface components {
        * Status
        * @enum {string}
        */
-      status: "running" | "completed" | "failed";
+      status: "buffering" | "running" | "completed" | "failed";
+      /** Buffering Until */
+      buffering_until?: string | null;
       /** Error Code */
       error_code: string | null;
       /** Model Id */
@@ -2321,7 +2458,9 @@ export interface components {
        * Status
        * @enum {string}
        */
-      status: "running" | "completed" | "failed";
+      status: "buffering" | "running" | "completed" | "failed";
+      /** Buffering Until */
+      buffering_until?: string | null;
       /** Error Code */
       error_code: string | null;
       /** Model Id */
@@ -3497,6 +3636,18 @@ export interface components {
       /** Invitations */
       invitations: components["schemas"]["InvitationSummary"][];
     };
+    /** MessageBufferingConfiguration */
+    MessageBufferingConfiguration: {
+      /** Message Buffering Enabled */
+      message_buffering_enabled: boolean;
+      /** Buffering Wait Seconds */
+      buffering_wait_seconds: number;
+      /**
+       * Buffering Max Seconds
+       * @description 0 means no total waiting limit; otherwise whole minutes (60–900 seconds).
+       */
+      buffering_max_seconds: number;
+    };
     /** ModelConfigurationUpdate */
     ModelConfigurationUpdate: {
       /** Model Id */
@@ -3893,7 +4044,8 @@ export interface components {
        * Kind
        * @enum {string}
        */
-      kind: "model" | "parameters" | "prompt" | "tools" | "variable";
+      kind:
+        "model" | "parameters" | "prompt" | "tools" | "variable" | "buffering";
       /** Name */
       name?: string | null;
       /** Before */
@@ -3959,6 +4111,8 @@ export interface components {
     /** TestMessageResponse */
     TestMessageResponse: {
       user_message: components["schemas"]["TestMessageRead"];
+      /** User Messages */
+      user_messages?: components["schemas"]["TestMessageRead"][];
       assistant_message: components["schemas"]["TestMessageRead"] | null;
       run: components["schemas"]["AgentRunSummary"];
     };
@@ -3995,6 +4149,8 @@ export interface components {
       } | null;
       /** Tool Configuration */
       tool_configuration?: components["schemas"]["ToolSelection"][] | null;
+      message_buffering?:
+        components["schemas"]["MessageBufferingConfiguration"] | null;
       /** Expected Revision */
       expected_revision: number;
       /** Expected Prompt Revision */
@@ -4016,6 +4172,8 @@ export interface components {
       } | null;
       /** Tool Configuration */
       tool_configuration?: components["schemas"]["ToolSelection"][] | null;
+      message_buffering?:
+        components["schemas"]["MessageBufferingConfiguration"] | null;
     };
     /** TestSessionRead */
     TestSessionRead: {
@@ -4045,6 +4203,7 @@ export interface components {
       /** Model Id */
       model_id: string;
       model_parameters: components["schemas"]["ModelParameters"];
+      message_buffering: components["schemas"]["MessageBufferingConfiguration"];
       /**
        * Created At
        * Format: date-time
@@ -4113,6 +4272,7 @@ export interface components {
       /** Model Id */
       model_id: string;
       model_parameters: components["schemas"]["ModelParameters"];
+      message_buffering: components["schemas"]["MessageBufferingConfiguration"];
       /**
        * Created At
        * Format: date-time
@@ -5919,6 +6079,78 @@ export interface operations {
       };
     };
   };
+  queue_test_message_api_v1_agents__agent_id__test_sessions__session_id__messages_queued_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+        session_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TestMessageCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TestMessageResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  observe_test_run_api_v1_agents__agent_id__test_runs__run_id__stream_get: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+        run_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   stream_test_message_api_v1_agents__agent_id__test_sessions__session_id__messages_stream_post: {
     parameters: {
       query?: never;
@@ -6556,6 +6788,113 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AgentRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_agent_details_api_v1_agents__agent_id__details_put: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AgentDetailsUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AgentRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_reply_settings_api_v1_agents__agent_id__reply_settings_get: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AgentReplySettingsRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_reply_settings_api_v1_agents__agent_id__reply_settings_put: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AgentReplySettingsUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AgentReplySettingsRead"];
         };
       };
       /** @description Validation Error */

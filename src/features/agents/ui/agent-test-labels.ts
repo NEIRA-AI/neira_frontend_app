@@ -62,6 +62,8 @@ export function testRunToolKey(name: unknown) {
 
 export function testRunStatusKey(status: string) {
   switch (status) {
+    case "buffering":
+      return "chat.traceBuffering" as const;
     case "completed":
       return "chat.traceCompleted" as const;
     case "failed":

@@ -159,28 +159,31 @@ function parseStreamResponse(value: unknown): TestMessageResponse {
   return value as TestMessageResponse;
 }
 
-export async function streamTestMessage(
+export async function queueTestMessage(
   agentId: string,
   sessionId: string,
-  workspaceId: string,
   input: TestMessageCreate,
+): Promise<TestMessageResponse> {
+  const { data } = await api.post<TestMessageResponse>(
+    `${agentPath(agentId)}/test-sessions/${encodeURIComponent(sessionId)}/messages/queued`,
+    input,
+    { workspace: true },
+  );
+  return data;
+}
+
+export async function observeTestRun(
+  agentId: string,
+  runId: string,
+  workspaceId: string,
   signal: AbortSignal,
   callbacks: TestStreamCallbacks,
 ): Promise<TestMessageResponse> {
   const response = await fetchRealtimeStream(
-    `/api/v1${agentPath(agentId)}/test-sessions/${encodeURIComponent(sessionId)}/messages/stream`,
-    {
-      method: "POST",
-      headers: {
-        Accept: "text/event-stream",
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(input),
-      signal,
-    },
+    `/api/v1${agentPath(agentId)}/test-runs/${encodeURIComponent(runId)}/stream`,
+    { method: "GET", headers: { Accept: "text/event-stream" }, signal },
     workspaceId,
   );
-
   if (!response.ok) {
     const data: unknown = await response.json().catch(() => null);
     const detail =
@@ -222,7 +225,7 @@ export async function streamTestMessage(
         }
         if (event && data.length) {
           const payload: unknown = JSON.parse(data.join("\n"));
-          if (event === "started") {
+          if (event === "started" || event === "state") {
             callbacks.onStarted(parseStreamResponse(payload));
           } else if (event === "delta") {
             if (

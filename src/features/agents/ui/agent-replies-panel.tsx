@@ -114,12 +114,23 @@ export function AgentRepliesPanel({
                             : "neutral"
                       }
                     >
-                      {t(`status.${job.status}`)}
+                      {t(
+                        job.is_buffering
+                          ? "collecting"
+                          : `status.${job.status}`,
+                      )}
                     </Badge>
                   </span>
                   <span className="mt-2 line-clamp-2 break-words text-sm leading-6 text-muted-strong">
                     {job.source_text || t("attachment")}
                   </span>
+                  {job.source_message_count > 1 && (
+                    <span className="mt-1 block text-xs leading-5 text-muted-strong">
+                      {t("sourceMessageCount", {
+                        count: job.source_message_count,
+                      })}
+                    </span>
+                  )}
                   <span className="mt-2 block text-xs leading-5 text-muted-strong">
                     {
                       channels.find(

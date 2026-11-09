@@ -11,7 +11,7 @@ import {
   getTestRun,
   getTestSession,
   listTestSessions,
-  streamTestMessage,
+  queueTestMessage,
   testModelsQueryKey,
   testRunQueryKey,
   testSessionQueryKey,
@@ -22,23 +22,32 @@ import {
   type TestSessionCreate,
 } from "../api/agent-test-api";
 
-function mergeTestMessage(
+export function mergeTestMessage(
   current: TestSessionRead | undefined,
   response: TestMessageResponse,
 ): TestSessionRead | undefined {
   if (!current) return current;
   const incoming = [
-    response.user_message,
+    ...(response.user_messages?.length
+      ? response.user_messages
+      : [response.user_message]),
     ...(response.assistant_message ? [response.assistant_message] : []),
   ];
   const incomingIds = new Set(incoming.map((message) => message.id));
   const messages = [
     ...current.messages.filter((message) => !incomingIds.has(message.id)),
     ...incoming,
-  ];
+  ].sort(
+    (a, b) =>
+      a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id),
+  );
   const runs = [
     ...current.runs.filter((run) => run.id !== response.run.id),
-    response.run,
+    current.runs.find(
+      (run) =>
+        run.id === response.run.id &&
+        (run.status === "completed" || run.status === "failed"),
+    ) ?? response.run,
   ];
   return {
     ...current,
@@ -113,28 +122,8 @@ export function useCreateTestSession(workspaceId: string, agentId: string) {
 export function useSendTestMessage(workspaceId: string, agentId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: {
-      sessionId: string;
-      message: TestMessageCreate;
-      signal: AbortSignal;
-      onDelta: (content: string) => void;
-    }) =>
-      streamTestMessage(
-        agentId,
-        input.sessionId,
-        workspaceId,
-        input.message,
-        input.signal,
-        {
-          onStarted: (response) => {
-            queryClient.setQueryData<TestSessionRead>(
-              testSessionQueryKey(workspaceId, agentId, input.sessionId),
-              (current) => mergeTestMessage(current, response),
-            );
-          },
-          onDelta: input.onDelta,
-        },
-      ),
+    mutationFn: (input: { sessionId: string; message: TestMessageCreate }) =>
+      queueTestMessage(agentId, input.sessionId, input.message),
     onSuccess: (response, input) => {
       queryClient.setQueryData<TestSessionRead>(
         testSessionQueryKey(workspaceId, agentId, input.sessionId),

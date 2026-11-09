@@ -4,6 +4,7 @@ import type { components } from "@/shared/api/generated/schema";
 export type AgentRead = components["schemas"]["AgentRead"];
 export type AgentCreate = components["schemas"]["AgentCreate"];
 export type AgentFlagsUpdate = components["schemas"]["AgentFlagsUpdate"];
+export type AgentDetailsUpdate = components["schemas"]["AgentDetailsUpdate"];
 export type ModelParameters = components["schemas"]["ModelParameters"];
 export type ModelConfigurationUpdate =
   components["schemas"]["ModelConfigurationUpdate"];
@@ -69,6 +70,18 @@ export async function updateAgentFlags({
 
 export async function deleteAgent(id: string): Promise<void> {
   await api.delete(`/agents/${encodeURIComponent(id)}`, { workspace: true });
+}
+
+export async function updateAgentDetails(
+  agentId: string,
+  input: AgentDetailsUpdate,
+): Promise<AgentRead> {
+  const { data } = await api.put<AgentRead>(
+    `/agents/${encodeURIComponent(agentId)}/details`,
+    input,
+    { workspace: true },
+  );
+  return data;
 }
 
 export async function updateAgentModelConfiguration(

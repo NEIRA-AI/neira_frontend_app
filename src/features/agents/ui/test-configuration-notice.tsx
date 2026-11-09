@@ -27,20 +27,22 @@ export function TestConfigurationNotice({
                 })
               : change.kind === "parameters"
                 ? t("testSessions.parametersChanged")
-                : change.kind === "tools"
-                  ? t("testSessions.toolsChanged")
-                  : change.kind === "variable"
-                    ? t("testSessions.variableChanged", {
-                        name: `{{${change.name}}}`,
-                      })
-                    : change.before === change.after
-                      ? t("testSessions.promptRefreshed", {
-                          number: change.after,
+                : change.kind === "buffering"
+                  ? t("testSessions.bufferingChanged")
+                  : change.kind === "tools"
+                    ? t("testSessions.toolsChanged")
+                    : change.kind === "variable"
+                      ? t("testSessions.variableChanged", {
+                          name: `{{${change.name}}}`,
                         })
-                      : t("testSessions.promptChanged", {
-                          before: change.before,
-                          after: change.after,
-                        })}
+                      : change.before === change.after
+                        ? t("testSessions.promptRefreshed", {
+                            number: change.after,
+                          })
+                        : t("testSessions.promptChanged", {
+                            before: change.before,
+                            after: change.after,
+                          })}
           </li>
         ))}
       </ul>

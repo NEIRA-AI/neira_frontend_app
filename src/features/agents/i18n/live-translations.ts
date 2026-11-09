@@ -1,4 +1,8 @@
 const ru = {
+  collecting: "Собирает сообщения",
+  sourceMessageCount: "Сообщений: {{count}} · один ответ",
+  sourceMessages: "Сообщения клиента · {{count}}",
+  collectingUntil: "Ждём продолжения до {{date}}",
   agentAuthorHint: "Ответ отправлен AI-агентом по опубликованным настройкам.",
   openAgent: "Открыть агента",
   connectionTab: "Подключение",
@@ -143,6 +147,10 @@ const ru = {
 } as const;
 
 const en = {
+  collecting: "Collecting messages",
+  sourceMessageCount: "Messages: {{count}} · one reply",
+  sourceMessages: "Customer messages · {{count}}",
+  collectingUntil: "Waiting for more messages until {{date}}",
   agentAuthorHint:
     "This reply was sent by an AI agent using its published settings.",
   openAgent: "Open agent",

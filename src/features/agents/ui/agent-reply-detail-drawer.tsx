@@ -36,6 +36,7 @@ export function AgentReplyDetailDrawer({
     null,
   );
   const job = detail.data;
+  const sourceMessages = job?.source_messages ?? [];
   const busy = retry.isPending || cancel.isPending;
 
   async function performRetry(acknowledgeDuplicateRisk = false) {
@@ -121,12 +122,30 @@ export function AgentReplyDetailDrawer({
                       : "neutral"
                 }
               >
-                {t(`status.${job.status}`)}
+                {t(job.is_buffering ? "collecting" : `status.${job.status}`)}
               </Badge>
             </div>
-            <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-6">
-              {job.source_text || t("attachment")}
-            </p>
+            {sourceMessages.length > 1 ? (
+              <div className="mt-4">
+                <h3 className="text-sm font-medium">
+                  {t("sourceMessages", { count: job.source_message_count })}
+                </h3>
+                <ol className="mt-2 divide-y divide-line">
+                  {sourceMessages.map((message) => (
+                    <li
+                      className="py-3 whitespace-pre-wrap break-words text-sm leading-6"
+                      key={message.id}
+                    >
+                      {message.text || t("attachment")}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ) : (
+              <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-6">
+                {job.source_text || t("attachment")}
+              </p>
+            )}
             <p className="mt-3 text-xs leading-5 text-muted-strong">
               {liveDate(
                 job.created_at,
@@ -144,7 +163,7 @@ export function AgentReplyDetailDrawer({
           )}
           {job.next_attempt_at && (
             <p className="text-sm leading-6 text-muted-strong">
-              {t("nextAttempt", {
+              {t(job.is_buffering ? "collectingUntil" : "nextAttempt", {
                 date: liveDate(
                   job.next_attempt_at,
                   i18n.resolvedLanguage ?? "ru",

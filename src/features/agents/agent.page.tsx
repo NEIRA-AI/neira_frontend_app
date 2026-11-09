@@ -8,7 +8,6 @@ import { useAuth } from "@/features/auth";
 import { ROUTES } from "@/shared/config/routes";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
-import { Input } from "@/shared/ui/input";
 
 import type { AgentRead } from "./api/agents-api";
 import { useAgentStatusToast } from "./hooks/use-agent-status-toast";
@@ -22,6 +21,8 @@ import { AgentVariablesPanel } from "./ui/agent-variables-panel";
 import { AgentToolsPanel } from "./ui/agent-tools-panel";
 import { AgentConnectionsPanel } from "./ui/agent-connections-panel";
 import { AgentPublishButton } from "./ui/agent-publish-button";
+import { AgentReplySettingsPanel } from "./ui/agent-reply-settings-panel";
+import { AgentDetailsForm } from "./ui/agent-details-form";
 
 type AgentTab = "prompt" | "settings" | "connections";
 const agentTabs: AgentTab[] = ["prompt", "settings", "connections"];
@@ -30,10 +31,12 @@ function AgentDetail({
   agent,
   workspaceId,
   canManage,
+  onReload,
 }: {
   agent: AgentRead;
   workspaceId: string;
   canManage: boolean;
+  onReload: () => Promise<void>;
 }) {
   const { t } = useTranslation("agents");
   const { t: liveT } = useTranslation("agentsLive");
@@ -42,8 +45,6 @@ function AgentDetail({
   const tabButtons = useRef<
     Partial<Record<AgentTab, HTMLButtonElement | null>>
   >({});
-  const [name, setName] = useState(agent.name);
-  const [description, setDescription] = useState(agent.description);
   const { statusToast, setStatusToast } = useAgentStatusToast();
 
   async function handleStatusChange(active: boolean) {
@@ -206,52 +207,27 @@ function AgentDetail({
               workspaceId={workspaceId}
             />
           </div>
-          <section
+          <div
             aria-labelledby="agent-settings-tab"
-            className="rounded-2xl border border-line bg-surface p-4 sm:p-6"
+            className="space-y-4"
             hidden={tab !== "settings"}
             id="agent-settings-panel"
             role="tabpanel"
           >
-            <h2 className="text-base font-semibold">
-              {t("detail.settingsTitle")}
-            </h2>
-            <p className="mt-1 text-sm text-muted">
-              {t("detail.settingsHint")}
-            </p>
-            <div className="mt-6 space-y-5">
-              <div>
-                <label
-                  className="mb-2 block text-sm font-medium"
-                  htmlFor="agent-settings-name"
-                >
-                  {t("detail.name")}
-                </label>
-                <Input
-                  id="agent-settings-name"
-                  maxLength={120}
-                  onChange={(event) => setName(event.target.value)}
-                  value={name}
-                />
-              </div>
-              <div>
-                <label
-                  className="mb-2 block text-sm font-medium"
-                  htmlFor="agent-settings-description"
-                >
-                  {t("detail.description")}
-                </label>
-                <textarea
-                  className="min-h-28 w-full resize-y rounded-xl border border-line bg-surface px-4 py-3 text-sm leading-6 text-ink outline-none focus-visible:border-brand focus-visible:ring-3 focus-visible:ring-brand/15"
-                  id="agent-settings-description"
-                  maxLength={2000}
-                  onChange={(event) => setDescription(event.target.value)}
-                  value={description}
-                />
-              </div>
-            </div>
-            <p className="mt-3 text-xs text-muted">{t("detail.localOnly")}</p>
-          </section>
+            <AgentDetailsForm
+              agent={agent}
+              workspaceId={workspaceId}
+              canManage={canManage}
+              onReload={onReload}
+            />
+            {tab === "settings" && (
+              <AgentReplySettingsPanel
+                agentId={agent.id}
+                workspaceId={workspaceId}
+                canManage={canManage}
+              />
+            )}
+          </div>
           {tab === "connections" && (
             <div
               aria-labelledby="agent-connections-tab"
@@ -340,6 +316,10 @@ export function Component() {
   return (
     <AgentDetail
       agent={agentQuery.data}
+      onReload={async () => {
+        const result = await agentQuery.refetch();
+        if (!result.isSuccess) throw result.error;
+      }}
       canManage={canManage}
       key={`${workspaceId}:${agentQuery.data.id}`}
       workspaceId={workspaceId ?? ""}

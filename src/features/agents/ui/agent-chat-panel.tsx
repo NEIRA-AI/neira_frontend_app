@@ -8,8 +8,6 @@ import {
 } from "lucide-react";
 import {
   Fragment,
-  useCallback,
-  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -33,7 +31,8 @@ import {
   MIN_CHAT_WIDTH,
   useResizableAgentChat,
 } from "../hooks/use-resizable-agent-chat";
-import { useSmoothStreamingText } from "../hooks/use-smooth-streaming-text";
+import { useTestRunStream } from "../hooks/use-test-run-stream";
+import { useAgentReplySettings } from "../model/use-agent-reply-settings";
 import {
   useCreateTestSession,
   useSendTestMessage,
@@ -84,6 +83,7 @@ export function AgentChatPanel({
   const testWorkspaceId = canManage ? workspaceId : "";
   const modelsQuery = useTestModels(testWorkspaceId);
   const toolsQuery = useAgentTools(testWorkspaceId, agentId);
+  const replySettingsQuery = useAgentReplySettings(testWorkspaceId, agentId);
   const variablesQuery = useAgentVariables(testWorkspaceId, agentId);
   const versionsQuery = usePromptVersions(testWorkspaceId, agentId);
   const sessionsQuery = useTestSessions(testWorkspaceId, agentId);
@@ -106,20 +106,8 @@ export function AgentChatPanel({
   const [missingVariables, setMissingVariables] = useState<string[] | null>(
     null,
   );
-  const {
-    visibleText: streamedContent,
-    rawTextRef: streamedContentRef,
-    append: appendStreamContent,
-    complete: completeStreamContent,
-    reset: resetStreamContent,
-  } = useSmoothStreamingText();
-  const [streamInterrupted, setStreamInterrupted] = useState(false);
-  const [failedPartial, setFailedPartial] = useState<PendingMessage | null>(
-    null,
-  );
   const [traceRunId, setTraceRunId] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const streamControllerRef = useRef<AbortController | null>(null);
   const shouldAutoScrollRef = useRef(true);
   const selectedSessionId =
     sessionOverride === undefined
@@ -132,13 +120,28 @@ export function AgentChatPanel({
   );
   const refetchSession = sessionQuery.refetch;
   const activeSession = sessionQuery.data;
+  const stream = useTestRunStream(
+    testWorkspaceId,
+    agentId,
+    selectedSessionId,
+    activeSession,
+  );
   const sandbox: TestSandboxConfiguration = activeSession
     ? {
         tools: activeSession.tool_configuration,
         variables: activeSession.variable_values,
+        messageBuffering: activeSession.message_buffering,
       }
     : (draftSandbox ?? {
         tools: toolsQuery.data?.tools ?? [],
+        messageBuffering: {
+          message_buffering_enabled:
+            replySettingsQuery.data?.message_buffering_enabled ?? true,
+          buffering_wait_seconds:
+            replySettingsQuery.data?.buffering_wait_seconds ?? 10,
+          buffering_max_seconds:
+            replySettingsQuery.data?.buffering_max_seconds ?? 0,
+        },
         variables: Object.fromEntries(
           (variablesQuery.data ?? []).map((item) => [item.name, item.value]),
         ),
@@ -176,7 +179,12 @@ export function AgentChatPanel({
   const busy = createSession.isPending || sendMessage.isPending;
   const configurationBusy = updateConfiguration.isPending;
   const hasRunningRun =
-    activeSession?.runs.some((run) => run.status === "running") ?? false;
+    activeSession?.runs.some(
+      (run) =>
+        run.status === "running" ||
+        (run.status === "buffering" &&
+          !activeSession.message_buffering.message_buffering_enabled),
+    ) ?? false;
   const canSend =
     canManage &&
     !busy &&
@@ -189,16 +197,22 @@ export function AgentChatPanel({
     !sessionQuery.isError &&
     !versionsQuery.isError &&
     Boolean(
-      activeSession || (toolsQuery.isSuccess && variablesQuery.isSuccess),
+      activeSession ||
+      (toolsQuery.isSuccess &&
+        variablesQuery.isSuccess &&
+        replySettingsQuery.isSuccess),
     );
   const settingsDisabled =
     busy ||
-    hasRunningRun ||
+    stream.active ||
     Boolean(pendingMessage && !sendError) ||
     (Boolean(selectedSessionId) && !activeSession);
   const controlsDisabled = settingsDisabled || configurationBusy;
   const sandboxReady = Boolean(
-    activeSession || (toolsQuery.isSuccess && variablesQuery.isSuccess),
+    activeSession ||
+    (toolsQuery.isSuccess &&
+      variablesQuery.isSuccess &&
+      replySettingsQuery.isSuccess),
   );
   const messages = activeSession?.messages ?? [];
   const events = activeSession?.events ?? [];
@@ -208,10 +222,6 @@ export function AgentChatPanel({
     selectedVersionId || null,
   );
   const savedVersion = promptQuery.data;
-  const pendingRunId = messages.find(
-    (message) => message.client_message_id === pendingMessage?.clientId,
-  )?.run_id;
-
   const {
     chatWidth,
     maximumWidth,
@@ -224,38 +234,6 @@ export function AgentChatPanel({
     resetWidth,
   } = useResizableAgentChat();
 
-  const finishCompletedMessage = useCallback(
-    (clientId: string, content?: string) => {
-      completeStreamContent(content, () => {
-        resetStreamContent();
-        setPendingMessage((current) =>
-          current?.clientId === clientId ? null : current,
-        );
-        setDraft("");
-        setStreamInterrupted(false);
-      });
-    },
-    [completeStreamContent, resetStreamContent],
-  );
-
-  const finishFailedMessage = useCallback(
-    (clientId: string) => {
-      if (streamedContentRef.current) {
-        setFailedPartial({
-          clientId,
-          content: streamedContentRef.current,
-        });
-      }
-      resetStreamContent();
-      setPendingMessage((current) =>
-        current?.clientId === clientId ? null : current,
-      );
-      setDraft("");
-      setStreamInterrupted(false);
-    },
-    [resetStreamContent, streamedContentRef],
-  );
-
   useLayoutEffect(() => {
     const scrollArea = scrollRef.current;
     if (shouldAutoScrollRef.current && scrollArea) {
@@ -267,65 +245,14 @@ export function AgentChatPanel({
     messages.length,
     events.length,
     pendingMessage,
-    streamedContent,
+    stream.text,
   ]);
-
-  useEffect(
-    () => () => {
-      streamControllerRef.current?.abort();
-    },
-    [agentId, testWorkspaceId],
-  );
-
-  useEffect(() => {
-    if (!pendingMessage || sendError || !selectedSessionId || busy) return;
-    let canceled = false;
-    const interval = window.setInterval(() => {
-      void refetchSession().then((result) => {
-        if (canceled) return;
-        const user = result.data?.messages.find(
-          (message) => message.client_message_id === pendingMessage.clientId,
-        );
-        const run = result.data?.runs.find((item) => item.id === user?.run_id);
-        if (run?.status === "completed") {
-          const assistant = result.data?.messages.find(
-            (message) =>
-              message.role === "assistant" && message.run_id === run.id,
-          );
-          finishCompletedMessage(pendingMessage.clientId, assistant?.content);
-        } else if (run?.status === "failed") {
-          finishFailedMessage(pendingMessage.clientId);
-        }
-      });
-    }, 2500);
-    return () => {
-      canceled = true;
-      window.clearInterval(interval);
-    };
-  }, [
-    busy,
-    pendingMessage,
-    selectedSessionId,
-    sendError,
-    refetchSession,
-    finishCompletedMessage,
-    finishFailedMessage,
-  ]);
-
-  useEffect(() => {
-    if (!selectedSessionId || !hasRunningRun || pendingMessage) return;
-    const interval = window.setInterval(() => void refetchSession(), 2500);
-    return () => window.clearInterval(interval);
-  }, [hasRunningRun, pendingMessage, selectedSessionId, refetchSession]);
 
   function clearSendState() {
     setPendingMessage(null);
     setSendError(false);
     setMissingVariables(null);
     setDraft("");
-    resetStreamContent();
-    setStreamInterrupted(false);
-    setFailedPartial(null);
     setConfigurationError(null);
     shouldAutoScrollRef.current = true;
   }
@@ -409,6 +336,7 @@ export function AgentChatPanel({
       {
         tool_configuration: value.tools,
         variable_values: value.variables,
+        message_buffering: value.messageBuffering,
         ...(refreshPrompt && savedVersion
           ? {
               prompt_version_id: savedVersion.id,
@@ -435,6 +363,7 @@ export function AgentChatPanel({
       value: {
         tools: current.tool_configuration,
         variables: current.variable_values,
+        messageBuffering: current.message_buffering,
       },
       revision: current.revision,
     };
@@ -442,17 +371,10 @@ export function AgentChatPanel({
 
   async function submit(message: PendingMessage) {
     if (!canManage || busy || (!canSend && !pendingMessage)) return;
-    if (pendingMessage?.clientId !== message.clientId) {
-      resetStreamContent();
-      setFailedPartial(null);
-    }
     shouldAutoScrollRef.current = true;
     setPendingMessage(message);
     setSendError(false);
     setMissingVariables(null);
-    setStreamInterrupted(false);
-    const controller = new AbortController();
-    streamControllerRef.current = controller;
     let sessionId = selectedSessionId;
     let expectedRevision = activeSession?.revision;
     try {
@@ -463,99 +385,28 @@ export function AgentChatPanel({
           model_parameters: selectedConfiguration.parameters,
           tool_configuration: sandbox.tools,
           variable_values: sandbox.variables,
+          message_buffering: sandbox.messageBuffering,
         });
         sessionId = session.id;
         expectedRevision = session.revision;
         setSessionOverride(session.id);
       }
-      const result = await sendMessage.mutateAsync({
+      await sendMessage.mutateAsync({
         sessionId,
-        signal: controller.signal,
-        onDelta: appendStreamContent,
         message: {
           content: message.content,
           client_message_id: message.clientId,
           expected_revision: expectedRevision,
         },
       });
-      if (result.run.status === "completed") {
-        finishCompletedMessage(
-          message.clientId,
-          result.assistant_message?.content,
-        );
-      } else if (result.run.status === "failed") {
-        finishFailedMessage(message.clientId);
-      }
+      setPendingMessage((current) =>
+        current?.clientId === message.clientId ? null : current,
+      );
     } catch (error) {
-      if (controller.signal.aborted) return;
-      if (
-        error instanceof TestMessageStreamError &&
-        (error.code === "test_configuration_conflict" ||
-          error.code === "test_run_in_progress")
-      ) {
-        setPendingMessage(null);
+      setSendError(true);
+      if (isAxiosError(error) && error.response?.status === 409) {
         setConfigurationError(testSessionError(error, t));
         void refetchSession();
-        return;
-      }
-      const detail: unknown = isAxiosError(error)
-        ? error.response?.data?.detail
-        : null;
-      if (
-        detail &&
-        typeof detail === "object" &&
-        "code" in detail &&
-        detail.code === "missing_prompt_variables" &&
-        "names" in detail &&
-        Array.isArray(detail.names)
-      ) {
-        setMissingVariables(
-          detail.names.filter(
-            (name): name is string => typeof name === "string",
-          ),
-        );
-        setPendingMessage(null);
-        return;
-      }
-      if (sessionId) {
-        try {
-          const activeSessionId = sessionId;
-          const refreshed = await queryClient.fetchQuery({
-            queryKey: testSessionQueryKey(
-              testWorkspaceId,
-              agentId,
-              activeSessionId,
-            ),
-            queryFn: () => getTestSession(agentId, activeSessionId),
-            staleTime: 0,
-          });
-          const user = refreshed.messages.find(
-            (item) => item.client_message_id === message.clientId,
-          );
-          const run = refreshed.runs.find((item) => item.id === user?.run_id);
-          if (run?.status === "completed") {
-            const assistant = refreshed.messages.find(
-              (item) => item.role === "assistant" && item.run_id === run.id,
-            );
-            finishCompletedMessage(message.clientId, assistant?.content);
-            return;
-          }
-          if (run?.status === "failed") {
-            finishFailedMessage(message.clientId);
-            return;
-          }
-          if (run?.status === "running") {
-            setStreamInterrupted(true);
-            return;
-          }
-        } catch {
-          // The same ID remains safe to retry after an uncertain response.
-        }
-      }
-      setSendError(true);
-    } finally {
-      if (streamControllerRef.current === controller) {
-        streamControllerRef.current = null;
       }
     }
   }
@@ -563,6 +414,7 @@ export function AgentChatPanel({
   function sendDraft() {
     const content = draft.trim();
     if (!content || !canSend || pendingMessage) return;
+    setDraft("");
     void submit({ content, clientId: crypto.randomUUID() });
   }
 
@@ -636,6 +488,7 @@ export function AgentChatPanel({
                   disabled={
                     sessionsQuery.isPending ||
                     busy ||
+                    stream.active ||
                     configurationBusy ||
                     Boolean(pendingMessage && !sendError)
                   }
@@ -661,6 +514,7 @@ export function AgentChatPanel({
                   className="size-9 shrink-0 rounded-lg p-0"
                   disabled={
                     busy ||
+                    stream.active ||
                     configurationBusy ||
                     Boolean(pendingMessage && !sendError)
                   }
@@ -805,9 +659,9 @@ export function AgentChatPanel({
                   ))}
                 {messages.map((message: TestMessageRead) => {
                   if (
-                    pendingMessage &&
+                    stream.runId &&
                     message.role === "assistant" &&
-                    message.run_id === pendingRunId
+                    message.run_id === stream.runId
                   ) {
                     return null;
                   }
@@ -832,25 +686,32 @@ export function AgentChatPanel({
                         >
                           {message.content}
                         </p>
-                        {message.role === "user" && (
-                          <div className="mt-1 max-w-[92%] text-xs">
-                            {run?.status === "failed" && (
-                              <p
-                                className="mb-1 rounded-lg bg-danger-soft px-2 py-1 text-danger"
-                                role="alert"
+                        {message.role === "user" &&
+                          messages
+                            .filter(
+                              (item) =>
+                                item.run_id === message.run_id &&
+                                item.role === "user",
+                            )
+                            .at(-1)?.id === message.id && (
+                            <div className="mt-1 max-w-[92%] text-xs">
+                              {run?.status === "failed" && (
+                                <p
+                                  className="mb-1 rounded-lg bg-danger-soft px-2 py-1 text-danger"
+                                  role="alert"
+                                >
+                                  {t(testRunErrorKey(run.error_code))}
+                                </p>
+                              )}
+                              <button
+                                className="cursor-pointer text-muted underline-offset-2 hover:text-brand hover:underline"
+                                onClick={() => setTraceRunId(message.run_id)}
+                                type="button"
                               >
-                                {t(testRunErrorKey(run.error_code))}
-                              </p>
-                            )}
-                            <button
-                              className="cursor-pointer text-muted underline-offset-2 hover:text-brand hover:underline"
-                              onClick={() => setTraceRunId(message.run_id)}
-                              type="button"
-                            >
-                              {t("chat.runDetails")}
-                            </button>
-                          </div>
-                        )}
+                                {t("chat.runDetails")}
+                              </button>
+                            </div>
+                          )}
                       </div>
                       {events
                         .filter(
@@ -866,11 +727,6 @@ export function AgentChatPanel({
                     </Fragment>
                   );
                 })}
-                {hasRunningRun && !pendingMessage && (
-                  <p className="agent-chat-thinking flex min-h-9 items-center px-3 text-sm text-muted">
-                    {t("chat.thinking")}
-                  </p>
-                )}
                 {pendingMessage &&
                   !messages.some(
                     (message) =>
@@ -882,36 +738,39 @@ export function AgentChatPanel({
                       </p>
                     </div>
                   )}
-                {pendingMessage && !sendError && (
+                {stream.active && (
                   <div className="flex flex-col items-start gap-1">
-                    {streamedContent ? (
+                    {stream.text ? (
                       <div className="max-w-[92%] rounded-2xl rounded-bl-md border border-line bg-surface px-3 py-2 text-sm leading-5 whitespace-pre-wrap break-words text-ink">
-                        {streamedContent}
+                        {stream.text}
                       </div>
                     ) : (
-                      <p className="agent-chat-thinking flex min-h-9 items-center px-3 text-sm text-muted">
-                        {t("chat.thinking")}
+                      <p className="agent-chat-thinking flex min-h-9 items-center px-3 text-sm text-muted-strong">
+                        {t(
+                          stream.buffering
+                            ? "chat.collectingMessages"
+                            : "chat.thinking",
+                        )}
                       </p>
                     )}
-                    {streamInterrupted && (
-                      <div className="max-w-[92%] text-xs leading-4 text-warning-ink">
-                        <span>{t("chat.streamInterrupted")}</span>{" "}
+                    {stream.interrupted && (
+                      <p className="max-w-[92%] text-xs leading-4 text-warning-ink">
+                        {t("chat.streamInterrupted")}{" "}
                         <button
                           className="cursor-pointer font-medium underline-offset-2 hover:underline"
-                          disabled={busy}
-                          onClick={() => void submit(pendingMessage)}
+                          onClick={stream.reconnect}
                           type="button"
                         >
                           {t("chat.reconnect")}
                         </button>
-                      </div>
+                      </p>
                     )}
                   </div>
                 )}
-                {failedPartial && (
+                {stream.partial && (
                   <div className="flex flex-col items-start gap-1">
                     <p className="max-w-[92%] rounded-2xl rounded-bl-md border border-line bg-surface px-3 py-2 text-sm leading-5 whitespace-pre-wrap break-words text-ink">
-                      {failedPartial.content}
+                      {stream.partial}
                     </p>
                     <p className="max-w-[92%] text-xs leading-4 text-warning-ink">
                       {t("chat.partialReply")}
@@ -923,10 +782,14 @@ export function AgentChatPanel({
           </div>
 
           <span className="sr-only" role="status">
-            {pendingMessage && !sendError
-              ? streamedContent
-                ? t("chat.streaming")
-                : t("chat.thinking")
+            {stream.active
+              ? t(
+                  stream.text
+                    ? "chat.streaming"
+                    : stream.buffering
+                      ? "chat.collectingMessages"
+                      : "chat.thinking",
+                )
               : ""}
           </span>
 
@@ -1005,8 +868,7 @@ export function AgentChatPanel({
                   disabled={
                     !selectedVersionId ||
                     !selectedModelId ||
-                    modelsQuery.data?.configured === false ||
-                    Boolean(pendingMessage)
+                    modelsQuery.data?.configured === false
                   }
                   maxLength={10000}
                   onChange={(event) => setDraft(event.target.value)}
