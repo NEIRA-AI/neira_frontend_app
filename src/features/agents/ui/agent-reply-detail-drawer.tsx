@@ -14,6 +14,7 @@ import { useCancelAgentReply } from "../model/use-cancel-agent-reply";
 import { liveDate, liveErrorKey } from "./agent-live-labels";
 import { AgentLiveConfirmDialog } from "./agent-live-confirm-dialog";
 import { AgentRunDetails } from "./agent-run-details";
+import { InquiryClassificationDetails } from "./inquiry-classification-details";
 
 export function AgentReplyDetailDrawer({
   agentId,
@@ -227,6 +228,14 @@ export function AgentReplyDetailDrawer({
                 {job.answer}
               </p>
             </section>
+          )}
+          {job.classification && (
+            <InquiryClassificationDetails
+              classification={job.classification}
+              workspaceId={workspaceId}
+              agentId={agentId}
+              replyId={replyId}
+            />
           )}
           {job.runs.length > 0 && (
             <section className="border-t border-line pt-5">

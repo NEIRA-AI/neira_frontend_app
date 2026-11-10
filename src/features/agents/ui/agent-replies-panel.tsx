@@ -136,6 +136,11 @@ export function AgentRepliesPanel({
                       })}
                     </span>
                   )}
+                  {job.classification_status === "failed" && (
+                    <span className="mt-1 block text-xs text-danger">
+                      {t("classificationFailed")}
+                    </span>
+                  )}
                   <span className="mt-2 block text-xs leading-5 text-muted-strong">
                     {
                       channels.find(

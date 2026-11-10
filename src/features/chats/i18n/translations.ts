@@ -1,4 +1,10 @@
 const ru = {
+  inquiryEventOpened: "Обращение открыто:",
+  inquiryEventClosed: "Обращение закрыто:",
+  inquiryEventReopened: "Обращение открыто повторно:",
+  inquiryEventStatusChanged: "Смена статуса обращения:",
+  inquiryEventAutomatic: "Автоматически",
+  inquiryEventTo: "на",
   title: "Сообщения",
   search: "Поиск по диалогам",
   searchPlaceholder: "Поиск по диалогам (скоро)",
@@ -223,6 +229,12 @@ const ru = {
 } as const;
 
 const en = {
+  inquiryEventOpened: "Inquiry opened:",
+  inquiryEventClosed: "Inquiry closed:",
+  inquiryEventReopened: "Inquiry reopened:",
+  inquiryEventStatusChanged: "Inquiry status changed:",
+  inquiryEventAutomatic: "Automatically",
+  inquiryEventTo: "to",
   title: "Messages",
   search: "Search conversations",
   searchPlaceholder: "Search conversations (coming soon)",

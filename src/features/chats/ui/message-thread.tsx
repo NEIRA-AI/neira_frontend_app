@@ -52,6 +52,7 @@ import { MessagePhotoMosaic } from "./message-photo-mosaic";
 import { MessagePhotoViewer } from "./message-photo-viewer";
 import { MessageReplyPreview } from "./message-reply-preview";
 import { MessageVoice } from "./message-voice";
+import { InquiryTimelineEvent } from "./inquiry-timeline-event";
 
 type MessagePart = ChatMessage["parts"][number];
 type MediaGroup =
@@ -451,11 +452,15 @@ function MessageRow({
         data-message-id={message.id}
         tabIndex={-1}
       >
-        <span
-          className={`max-w-[80%] rounded-full px-4 py-2 text-center text-xs text-muted motion-safe:transition-colors motion-safe:duration-700 ${isHighlighted ? "bg-message-highlight" : "bg-subtle"}`}
-        >
-          {text || unsupportedMessage}
-        </span>
+        {message.system_event ? (
+          <InquiryTimelineEvent message={message} timeFormat={timeFormat} />
+        ) : (
+          <span
+            className={`max-w-[80%] rounded-full px-4 py-2 text-center text-xs text-muted motion-safe:transition-colors motion-safe:duration-700 ${isHighlighted ? "bg-message-highlight" : "bg-subtle"}`}
+          >
+            {text || unsupportedMessage}
+          </span>
+        )}
       </li>
     );
   }

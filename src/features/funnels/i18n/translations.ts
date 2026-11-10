@@ -1,4 +1,8 @@
 const ru = {
+  classificationInstructions: "Когда назначать этот статус (для AI)",
+  classificationPlaceholder:
+    "Например: клиент подтвердил интерес и спросил о стоимости или условиях покупки",
+  classificationHint: "Если условие не задано, AI использует описание статуса.",
   title: "Воронки",
   funnel: "Воронка",
   createFunnel: "Создать воронку",
@@ -117,6 +121,10 @@ const ru = {
 } as const;
 
 const en = {
+  classificationInstructions: "When to assign this status (for AI)",
+  classificationPlaceholder:
+    "For example: the client confirmed interest and asked about pricing or purchase terms",
+  classificationHint: "If left empty, AI uses the status description.",
   title: "Funnels",
   funnel: "Funnel",
   createFunnel: "Create funnel",

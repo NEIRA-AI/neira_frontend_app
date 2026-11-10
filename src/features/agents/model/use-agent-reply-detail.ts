@@ -12,6 +12,9 @@ export function useAgentReplyDetail(
     enabled: Boolean(workspaceId && agentId && replyId),
     refetchInterval: (query) =>
       query.state.data &&
+      !["pending", "running", "retry"].includes(
+        query.state.data.classification_status ?? "",
+      ) &&
       ["completed", "cancelled", "failed", "uncertain"].includes(
         query.state.data.status,
       )

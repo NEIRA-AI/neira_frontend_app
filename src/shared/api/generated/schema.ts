@@ -980,6 +980,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/agents/{agent_id}/replies/{job_id}/classification/retry": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Retry Classification */
+    post: operations["retry_classification_api_v1_agents__agent_id__replies__job_id__classification_retry_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/tools": {
     parameters: {
       query?: never;
@@ -2138,12 +2155,18 @@ export interface components {
       completed_at: string | null;
       /** Outgoing Message Ids */
       outgoing_message_ids: string[];
+      /** Classification Status */
+      classification_status?:
+        | ("pending" | "running" | "retry" | "completed" | "skipped" | "failed")
+        | null;
       /** Source Messages */
       source_messages: components["schemas"]["AgentDeliverySourceRead"][];
       /** Answer */
       answer: string | null;
       /** Runs */
       runs: components["schemas"]["AgentRunRead"][];
+      classification?:
+        components["schemas"]["InquiryClassificationRead"] | null;
     };
     /** AgentDeliveryPage */
     AgentDeliveryPage: {
@@ -2217,6 +2240,10 @@ export interface components {
       completed_at: string | null;
       /** Outgoing Message Ids */
       outgoing_message_ids: string[];
+      /** Classification Status */
+      classification_status?:
+        | ("pending" | "running" | "retry" | "completed" | "skipped" | "failed")
+        | null;
     };
     /** AgentDeliveryRetry */
     AgentDeliveryRetry: {
@@ -2831,6 +2858,15 @@ export interface components {
         [key: string]: unknown;
       };
     };
+    /** ClassificationProbabilityRead */
+    ClassificationProbabilityRead: {
+      /** Status Id */
+      status_id: string;
+      /** Status Name */
+      status_name: string;
+      /** Probability */
+      probability: number;
+    };
     /** ContactConversationRead */
     ContactConversationRead: {
       /** Provider */
@@ -3008,6 +3044,7 @@ export interface components {
       sequence: number;
       /** Direction */
       direction: string;
+      system_event?: components["schemas"]["InquiryTimelineEvent"] | null;
       /** Author Name */
       author_name: string | null;
       /** Author User Id */
@@ -3369,6 +3406,8 @@ export interface components {
       name: string;
       /** Description */
       description?: string | null;
+      /** Classification Instructions */
+      classification_instructions?: string | null;
       /**
        * Color
        * @default violet
@@ -3446,6 +3485,42 @@ export interface components {
       /** Total */
       total: number;
     };
+    /** InquiryClassificationRead */
+    InquiryClassificationRead: {
+      /**
+       * Status
+       * @enum {string}
+       */
+      status:
+        "pending" | "running" | "retry" | "completed" | "skipped" | "failed";
+      /** Attempt Count */
+      attempt_count: number;
+      /** Last Error Code */
+      last_error_code: string | null;
+      /** Next Attempt At */
+      next_attempt_at: string | null;
+      /** Request */
+      request: {
+        [key: string]: unknown;
+      } | null;
+      /** Result */
+      result: {
+        [key: string]: unknown;
+      } | null;
+      /** Model Id */
+      model_id?: string | null;
+      /** Outcome */
+      outcome?: string | null;
+      /** Selected Status Name */
+      selected_status_name?: string | null;
+      /** Probability */
+      probability?: number | null;
+      /**
+       * Probabilities
+       * @default []
+       */
+      probabilities: components["schemas"]["ClassificationProbabilityRead"][];
+    };
     /** InquiryPage */
     InquiryPage: {
       /** Items */
@@ -3518,6 +3593,36 @@ export interface components {
       closed_at: string | null;
       /** Last Message Text */
       last_message_text: string | null;
+    };
+    /** InquiryTimelineEvent */
+    InquiryTimelineEvent: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind:
+        | "inquiry.opened"
+        | "inquiry.closed"
+        | "inquiry.reopened"
+        | "inquiry.status_changed";
+      /**
+       * Inquiry Id
+       * Format: uuid
+       */
+      inquiry_id: string;
+      /** Funnel Name */
+      funnel_name: string;
+      /** Status Name */
+      status_name: string;
+      /** Previous Status Name */
+      previous_status_name?: string | null;
+      /**
+       * Actor Kind
+       * @enum {string}
+       */
+      actor_kind: "system" | "operator" | "agent";
+      /** Actor Name */
+      actor_name?: string | null;
     };
     /** InvitationCreateRequest */
     InvitationCreateRequest: {
@@ -4036,6 +4141,8 @@ export interface components {
       name: string;
       /** Description */
       description?: string | null;
+      /** Classification Instructions */
+      classification_instructions?: string | null;
       /**
        * Color
        * @default violet
@@ -4067,6 +4174,8 @@ export interface components {
       name: string;
       /** Description */
       description: string | null;
+      /** Classification Instructions */
+      classification_instructions?: string | null;
       /**
        * Color
        * @enum {string}
@@ -4091,6 +4200,8 @@ export interface components {
       name?: string | null;
       /** Description */
       description?: string | null;
+      /** Classification Instructions */
+      classification_instructions?: string | null;
       /** Color */
       color?:
         | (
@@ -6654,6 +6765,38 @@ export interface operations {
     };
   };
   cancel_reply_api_v1_agents__agent_id__replies__job_id__cancel_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        agent_id: string;
+        job_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  retry_classification_api_v1_agents__agent_id__replies__job_id__classification_retry_post: {
     parameters: {
       query?: never;
       header: {

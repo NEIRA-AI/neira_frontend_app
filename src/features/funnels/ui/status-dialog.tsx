@@ -23,6 +23,9 @@ export function StatusDialog({
   const { t } = useTranslation("funnels");
   const [name, setName] = useState(status.name);
   const [description, setDescription] = useState(status.description ?? "");
+  const [classificationInstructions, setClassificationInstructions] = useState(
+    status.classification_instructions ?? "",
+  );
   const [color, setColor] = useState(status.color);
   const [submitted, setSubmitted] = useState(false);
   const update = useUpdateStatus(workspaceId);
@@ -39,6 +42,7 @@ export function StatusDialog({
         statusId: status.id,
         name: name.trim(),
         description: description.trim() || null,
+        classification_instructions: classificationInstructions.trim() || null,
         color,
       });
       onClose();
@@ -89,11 +93,37 @@ export function StatusDialog({
             className="min-h-28 w-full resize-y rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink outline-none placeholder:text-muted/70 focus-visible:border-brand focus-visible:ring-3 focus-visible:ring-brand/15 disabled:opacity-60"
             disabled={pending}
             id="status-description"
-            maxLength={500}
+            maxLength={1000}
             onChange={(event) => setDescription(event.target.value)}
             placeholder={t("statusDescriptionPlaceholder")}
             value={description}
           />
+        </div>
+        <div>
+          <label
+            className="mb-2 block text-sm font-semibold"
+            htmlFor="status-classification"
+          >
+            {t("classificationInstructions")}
+          </label>
+          <textarea
+            className="min-h-24 w-full resize-y rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink outline-none placeholder:text-muted-strong focus-visible:border-brand focus-visible:ring-3 focus-visible:ring-brand/15 disabled:opacity-60"
+            disabled={pending}
+            id="status-classification"
+            maxLength={2000}
+            onChange={(event) =>
+              setClassificationInstructions(event.target.value)
+            }
+            placeholder={t("classificationPlaceholder")}
+            value={classificationInstructions}
+            aria-describedby="status-classification-hint"
+          />
+          <p
+            id="status-classification-hint"
+            className="mt-1.5 text-xs leading-5 text-muted-strong"
+          >
+            {t("classificationHint")}
+          </p>
         </div>
         <StatusColorPicker
           disabled={pending}

@@ -10,6 +10,8 @@ export type AgentConnectionRead = components["schemas"]["AgentConnectionRead"];
 export type AgentDeliveryRead = components["schemas"]["AgentDeliveryRead"];
 export type AgentDeliveryDetail = components["schemas"]["AgentDeliveryDetail"];
 export type AgentDeliveryPage = components["schemas"]["AgentDeliveryPage"];
+export type InquiryClassificationRead =
+  components["schemas"]["InquiryClassificationRead"];
 
 export const publicationQueryKey = (workspaceId: string, agentId: string) =>
   ["private", "agents", workspaceId, agentId, "publication"] as const;
@@ -127,6 +129,17 @@ export async function cancelAgentReply(
 ): Promise<void> {
   await api.post(
     `${base(agentId)}/replies/${encodeURIComponent(replyId)}/cancel`,
+    undefined,
+    { workspace: true },
+  );
+}
+
+export async function retryInquiryClassification(
+  agentId: string,
+  replyId: string,
+): Promise<void> {
+  await api.post(
+    `${base(agentId)}/replies/${encodeURIComponent(replyId)}/classification/retry`,
     undefined,
     { workspace: true },
   );

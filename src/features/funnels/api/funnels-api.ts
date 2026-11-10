@@ -72,6 +72,7 @@ export async function updateStatus(
     {
       name: input.name,
       description: input.description ?? null,
+      classification_instructions: input.classification_instructions,
       color: input.color,
     },
     { workspace: true },

@@ -1,4 +1,18 @@
 const ru = {
+  classificationTitle: "Определение статуса",
+  classificationWaiting:
+    "Ожидает определения статуса. Ответ клиенту обрабатывается отдельно.",
+  classificationFailed: "Не удалось определить статус обращения.",
+  classificationChanged: "Обращение переведено в статус «{{name}}».",
+  classificationUnchanged: "Текущий статус сохранён.",
+  classificationUncertain: "Недостаточно уверенности для смены статуса.",
+  classificationSkipped:
+    "Определение пропущено: обращение, воронка или подключение изменились.",
+  classificationProbabilities: "Вероятности статусов",
+  classificationKeepCurrent: "Оставить текущий статус",
+  classificationRetry: "Повторить определение статуса",
+  classificationRetryError:
+    "Не удалось запустить повтор. Обновите данные и попробуйте ещё раз.",
   collecting: "Собирает сообщения",
   waitingForWorkingHours: "Ожидает рабочего времени",
   nextWorkingTime: "Начало рабочего времени: {{date}}",
@@ -156,6 +170,19 @@ const ru = {
 } as const;
 
 const en = {
+  classificationTitle: "Status determination",
+  classificationWaiting:
+    "Waiting to determine the status. The customer reply is processed separately.",
+  classificationFailed: "Could not determine the inquiry status.",
+  classificationChanged: "Inquiry moved to “{{name}}”.",
+  classificationUnchanged: "The current status was kept.",
+  classificationUncertain: "Not enough certainty to change the status.",
+  classificationSkipped:
+    "Skipped because the inquiry, funnel, or connection changed.",
+  classificationProbabilities: "Status probabilities",
+  classificationKeepCurrent: "Keep the current status",
+  classificationRetry: "Retry status determination",
+  classificationRetryError: "Could not start a retry. Refresh and try again.",
   collecting: "Collecting messages",
   waitingForWorkingHours: "Waiting for working hours",
   nextWorkingTime: "Working hours begin: {{date}}",

@@ -19,6 +19,7 @@ type DraftStatus = {
   id?: string;
   name: string;
   description: string;
+  classification_instructions?: string;
   color: StatusColor;
 };
 
@@ -67,6 +68,7 @@ function statusesFromFunnel(funnel: FunnelRead): DraftStatus[] {
       id: status.id,
       name: status.name,
       description: status.description ?? "",
+      classification_instructions: status.classification_instructions ?? "",
       color: status.color,
     }));
 }
@@ -128,6 +130,8 @@ export function FunnelEditorDialog({
           ...(status.id ? { id: status.id } : {}),
           name: status.name.trim(),
           description: status.description.trim() || null,
+          classification_instructions:
+            status.classification_instructions?.trim() || null,
           color: status.color,
         })),
       };
@@ -282,6 +286,28 @@ export function FunnelEditorDialog({
                     value={status.description}
                   />
                 </div>
+                <details className="group mt-3">
+                  <summary className="flex w-full cursor-pointer list-none items-center justify-between gap-2 rounded-lg py-1 text-xs font-medium text-muted-strong hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden">
+                    {t("classificationInstructions")}
+                    <ChevronDown
+                      aria-hidden="true"
+                      className="size-3.5 transition-transform group-open:rotate-180"
+                    />
+                  </summary>
+                  <textarea
+                    aria-label={`${t("classificationInstructions")} ${index + 1}`}
+                    className="mt-2 min-h-20 w-full resize-y rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink outline-none placeholder:text-muted-strong focus-visible:border-brand focus-visible:ring-3 focus-visible:ring-brand/15 disabled:opacity-60"
+                    disabled={busy}
+                    maxLength={2000}
+                    onChange={(event) =>
+                      changeStatus(status.key, {
+                        classification_instructions: event.target.value,
+                      })
+                    }
+                    placeholder={t("classificationPlaceholder")}
+                    value={status.classification_instructions ?? ""}
+                  />
+                </details>
                 <details className="group mt-3">
                   <summary className="flex w-fit cursor-pointer list-none items-center gap-2 rounded-lg px-1 py-1 text-xs font-medium text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden">
                     <span
