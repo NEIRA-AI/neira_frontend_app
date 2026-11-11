@@ -30,7 +30,10 @@ export function notificationTarget(
       : null;
   }
 
-  if (notification.kind === "channel_reconnect_required") {
+  if (
+    notification.kind === "channel_reconnect_required" ||
+    notification.kind === "channel_access_restored"
+  ) {
     const match = channelPath.exec(path);
     return match?.[1]
       ? {

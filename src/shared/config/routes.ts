@@ -27,6 +27,7 @@ export const ROUTES = {
   MESSAGES: "/messages",
   MESSAGE_CONVERSATION: "/messages/:conversationId",
   NOTIFICATIONS: "/notifications",
+  NOTIFICATION_SETTINGS: "/notifications/settings",
   SETTINGS: "/settings",
 } as const;
 

@@ -1,8 +1,10 @@
 import { BellOff, RotateCcw, Settings2 } from "lucide-react";
 import { useDeferredValue, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
 import { useAuth } from "@/features/auth";
+import { ROUTES } from "@/shared/config/routes";
 import { Button } from "@/shared/ui/button";
 
 import type {
@@ -26,9 +28,11 @@ import { NotificationsToolbar } from "./ui/notifications-toolbar";
 function NotificationsUserPage({
   userId,
   workspaceId,
+  settingsAvailable,
 }: {
   userId: string;
   workspaceId: string | null;
+  settingsAvailable: boolean;
 }) {
   const { t } = useTranslation("notifications");
   const [scope, setScope] = useState<NotificationScope>(
@@ -151,17 +155,17 @@ function NotificationsUserPage({
               )}
             </div>
           </div>
-          <span title={t("settingsSoon")}>
-            <Button
-              aria-label={t("settings")}
-              disabled
-              size="sm"
-              variant="outline"
-            >
-              <Settings2 aria-hidden="true" className="size-4" />
-              <span className="hidden sm:inline">{t("settings")}</span>
+          {settingsAvailable && (
+            <Button asChild size="sm" variant="outline">
+              <Link
+                aria-label={t("settings")}
+                to={ROUTES.NOTIFICATION_SETTINGS}
+              >
+                <Settings2 aria-hidden="true" className="size-4" />
+                <span className="hidden sm:inline">{t("settings")}</span>
+              </Link>
             </Button>
-          </span>
+          )}
         </div>
       </header>
 
@@ -326,6 +330,7 @@ function NotificationsPage() {
       key={`${userId}:${workspaceId ?? "none"}`}
       userId={userId}
       workspaceId={workspaceId}
+      settingsAvailable={!user?.impersonation}
     />
   );
 }

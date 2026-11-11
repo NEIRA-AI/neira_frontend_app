@@ -1851,6 +1851,75 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/notifications/settings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Notification Settings */
+    get: operations["read_notification_settings_api_v1_notifications_settings_get"];
+    /** Update Notification Settings */
+    put: operations["update_notification_settings_api_v1_notifications_settings_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/notifications/settings/telegram/link": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Create Notification Telegram Link */
+    post: operations["create_notification_telegram_link_api_v1_notifications_settings_telegram_link_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/notifications/settings/telegram/confirm": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Confirm Notification Telegram Link */
+    post: operations["confirm_notification_telegram_link_api_v1_notifications_settings_telegram_confirm_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/notifications/settings/telegram": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Disconnect Notification Telegram */
+    delete: operations["disconnect_notification_telegram_api_v1_notifications_settings_telegram_delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/notifications": {
     parameters: {
       query?: never;
@@ -3914,6 +3983,30 @@ export interface components {
       /** Expected Revision */
       expected_revision: number;
     };
+    /** NotificationChannelPreference */
+    NotificationChannelPreference: {
+      /** Enabled */
+      enabled: boolean;
+      events: components["schemas"]["NotificationEvents"];
+    };
+    /** NotificationEvents */
+    NotificationEvents: {
+      /**
+       * Workspace Invitation
+       * @default true
+       */
+      workspace_invitation: boolean;
+      /**
+       * Channel Reconnect Required
+       * @default true
+       */
+      channel_reconnect_required: boolean;
+      /**
+       * Channel Access Restored
+       * @default true
+       */
+      channel_access_restored: boolean;
+    };
     /** NotificationList */
     NotificationList: {
       /** Items */
@@ -3922,6 +4015,18 @@ export interface components {
       unread_count: number;
       /** Next Cursor */
       next_cursor: string | null;
+    };
+    /** NotificationPreferences */
+    NotificationPreferences: {
+      in_app: components["schemas"]["NotificationChannelPreference"];
+      email: components["schemas"]["NotificationChannelPreference"];
+      telegram: components["schemas"]["NotificationChannelPreference"];
+    };
+    /** NotificationPreferencesUpdate */
+    NotificationPreferencesUpdate: {
+      preferences: components["schemas"]["NotificationPreferences"];
+      /** Expected Revision */
+      expected_revision: number;
     };
     /** NotificationRead */
     NotificationRead: {
@@ -3950,6 +4055,73 @@ export interface components {
     NotificationSelection: {
       /** Ids */
       ids: string[];
+    };
+    /** NotificationSettings */
+    NotificationSettings: {
+      preferences: components["schemas"]["NotificationPreferences"];
+      /** Revision */
+      revision: number;
+      /** Email */
+      email: string;
+      /** Email Available */
+      email_available: boolean;
+      telegram: components["schemas"]["NotificationTelegramStatus"];
+    };
+    /** NotificationTelegramConfirmation */
+    NotificationTelegramConfirmation: {
+      /**
+       * Challenge Id
+       * Format: uuid
+       */
+      challenge_id: string;
+    };
+    /** NotificationTelegramPending */
+    NotificationTelegramPending: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Expires At
+       * Format: date-time
+       */
+      expires_at: string;
+      /** Ready */
+      ready: boolean;
+      /** Username */
+      username: string | null;
+      /** Display Name */
+      display_name: string | null;
+    };
+    /** NotificationTelegramStartLink */
+    NotificationTelegramStartLink: {
+      /**
+       * Challenge Id
+       * Format: uuid
+       */
+      challenge_id: string;
+      /** Url */
+      url: string;
+      /**
+       * Expires At
+       * Format: date-time
+       */
+      expires_at: string;
+    };
+    /** NotificationTelegramStatus */
+    NotificationTelegramStatus: {
+      /** Available */
+      available: boolean;
+      /** Bot Username */
+      bot_username: string | null;
+      /** Connected At */
+      connected_at: string | null;
+      /** Username */
+      username: string | null;
+      /** Display Name */
+      display_name: string | null;
+      pending: components["schemas"]["NotificationTelegramPending"] | null;
     };
     /** PasswordResetConfirmRequest */
     PasswordResetConfirmRequest: {
@@ -9244,6 +9416,132 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  read_notification_settings_api_v1_notifications_settings_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["NotificationSettings"];
+        };
+      };
+    };
+  };
+  update_notification_settings_api_v1_notifications_settings_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NotificationPreferencesUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["NotificationSettings"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_notification_telegram_link_api_v1_notifications_settings_telegram_link_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["NotificationTelegramStartLink"];
+        };
+      };
+    };
+  };
+  confirm_notification_telegram_link_api_v1_notifications_settings_telegram_confirm_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NotificationTelegramConfirmation"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["NotificationSettings"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  disconnect_notification_telegram_api_v1_notifications_settings_telegram_delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["NotificationSettings"];
         };
       };
     };

@@ -2,11 +2,13 @@ import { cn } from "@/shared/lib/cn";
 
 export function Switch({
   checked,
+  className,
   disabled,
   label,
   onCheckedChange,
 }: {
   checked: boolean;
+  className?: string;
   disabled?: boolean;
   label: string;
   onCheckedChange: (checked: boolean) => void;
@@ -18,6 +20,7 @@ export function Switch({
       className={cn(
         "inline-flex h-6 w-10 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50",
         checked ? "bg-brand-fill" : "bg-muted/35",
+        className,
       )}
       disabled={disabled}
       onClick={() => onCheckedChange(!checked)}

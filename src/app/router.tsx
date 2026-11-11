@@ -82,6 +82,11 @@ export const router = createBrowserRouter([
                   import("@/features/notifications/notifications.page"),
               },
               {
+                path: ROUTES.NOTIFICATION_SETTINGS,
+                lazy: () =>
+                  import("@/features/notifications/notification-settings.page"),
+              },
+              {
                 element: <WorkspaceRequiredRoute />,
                 children: [
                   {
