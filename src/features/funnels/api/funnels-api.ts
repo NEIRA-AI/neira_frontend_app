@@ -9,9 +9,52 @@ export type CreateFunnelInput = components["schemas"]["FunnelCreate"];
 export type UpdateFunnelInput = components["schemas"]["FunnelUpdate"];
 export type CreateStatusInput = components["schemas"]["StatusCreate"];
 export type UpdateStatusInput = components["schemas"]["StatusUpdate"];
+export type StatusHandoffConfiguration =
+  components["schemas"]["StatusHandoffConfiguration"];
+export type StatusHandoffRead = components["schemas"]["StatusHandoffRead"];
+export type StatusHandoffUpdate = components["schemas"]["StatusHandoffUpdate"];
+
+type StatusReference = { funnelId: string; statusId: string };
 
 export const funnelsQueryKey = (workspaceId: string) =>
   ["private", "funnels", workspaceId] as const;
+
+export const statusHandoffQueryKey = (
+  workspaceId: string,
+  { funnelId, statusId }: StatusReference,
+) => [...funnelsQueryKey(workspaceId), "handoff", funnelId, statusId] as const;
+
+function statusHandoffPath({ funnelId, statusId }: StatusReference) {
+  return `/funnels/${encodeURIComponent(funnelId)}/statuses/${encodeURIComponent(statusId)}/handoff`;
+}
+
+export async function getStatusHandoff(
+  workspaceId: string,
+  status: StatusReference,
+  signal: AbortSignal,
+): Promise<StatusHandoffRead> {
+  const { data } = await api.get<StatusHandoffRead>(statusHandoffPath(status), {
+    signal,
+    workspace: true,
+    workspaceScopeId: workspaceId,
+  });
+  return data;
+}
+
+export async function saveStatusHandoff({
+  workspaceId,
+  funnelId,
+  statusId,
+  ...changes
+}: StatusReference &
+  StatusHandoffUpdate & { workspaceId: string }): Promise<StatusHandoffRead> {
+  const { data } = await api.put<StatusHandoffRead>(
+    statusHandoffPath({ funnelId, statusId }),
+    changes,
+    { workspace: true, workspaceScopeId: workspaceId },
+  );
+  return data;
+}
 
 export async function listFunnels(): Promise<FunnelRead[]> {
   const { data } = await api.get<FunnelRead[]>("/funnels", { workspace: true });

@@ -1,12 +1,15 @@
-import { Bell, Mail, Send, UserRound, UsersRound } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import { Bell, Mail, Send } from "lucide-react";
+import { useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
+import { ROUTES } from "@/shared/config/routes";
 import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Switch } from "@/shared/ui/switch";
 
+import type { useStatusHandoff } from "../model/use-status-handoff";
 import { StatusEditorFooter } from "./status-editor-footer";
 import { StatusHandoffMessagePreview } from "./status-handoff-message-preview";
 
@@ -21,60 +24,92 @@ const sampleKeys = {
   current_time: "handoffSampleTime",
   dialog_link: "handoffSampleDialogLink",
   dialog_id: "handoffSampleDialogId",
-  status_explanation: "handoffSampleExplanation",
-  custom_summary: "handoffSampleSummary",
 } as const;
 
-const variableNames = ["status_name", ...Object.keys(sampleKeys)];
+const variableNames = [
+  "status_name",
+  ...Object.keys(sampleKeys),
+  "status_explanation",
+  "custom_summary",
+];
 
 const deliveryChannels = [
   { key: "telegram", label: "handoffTelegram", icon: Send },
   { key: "email", label: "handoffEmail", icon: Mail },
-  { key: "inApp", label: "handoffInApp", icon: Bell },
+  { key: "in_app", label: "handoffInApp", icon: Bell },
 ] as const;
 
-const defaultDelivery = { telegram: false, email: false, inApp: true };
-const telegramDestinations = [
-  { key: "personal", label: "handoffPersonal", icon: UserRound },
-  { key: "group", label: "handoffGroup", icon: UsersRound },
+const handoffOptions = [
+  { key: "repeat", label: "handoffRepeat", hint: "handoffRepeatHint" },
+  { key: "pause_agent", label: "handoffPause", hint: "handoffPauseHint" },
+  {
+    key: "on_manual_change",
+    label: "handoffManual",
+    hint: "handoffManualHint",
+  },
 ] as const;
 
 const fieldClassName =
   "block w-full resize-y rounded-xl border border-line bg-surface px-3 py-2.5 text-sm leading-6 text-ink outline-none focus-visible:border-brand focus-visible:ring-3 focus-visible:ring-brand/15";
 
-export function StatusHandoffPreview({ stageName }: { stageName: string }) {
+export function StatusHandoffForm({
+  handoff,
+  stageName,
+}: {
+  handoff: ReturnType<typeof useStatusHandoff>;
+  stageName: string;
+}) {
   const { t } = useTranslation("funnels");
   const id = useId();
   const templateField = useRef<HTMLTextAreaElement>(null);
-  const [enabled, setEnabled] = useState(false);
-  const [delivery, setDelivery] = useState(defaultDelivery);
-  const [destination, setDestination] = useState<"personal" | "group">(
-    "personal",
-  );
-  const [emailSubjectDraft, setEmailSubjectDraft] = useState<string | null>(
-    null,
-  );
-  const [templateDraft, setTemplateDraft] = useState<string | null>(null);
-  const [summaryDraft, setSummaryDraft] = useState<string | null>(null);
-  const [repeat, setRepeat] = useState(false);
-  const [pause, setPause] = useState(false);
-  const template = templateDraft ?? t("handoffTemplateDefault");
-  const summary = summaryDraft ?? t("handoffSummaryDefault");
+  const { configuration } = handoff;
+  if (!configuration) {
+    return (
+      <div className="space-y-3 px-4 py-5 sm:px-6">
+        {handoff.loadError ? (
+          <>
+            <p className="text-sm text-danger" role="alert">
+              {t("handoffLoadError")}
+            </p>
+            <Button
+              disabled={handoff.reloading}
+              onClick={() => void handoff.reload()}
+              size="sm"
+              variant="outline"
+            >
+              {t("retry")}
+            </Button>
+          </>
+        ) : (
+          <p className="text-sm text-ink-70" role="status">
+            {t("handoffLoading")}
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  const { enabled } = configuration;
+  const channels = configuration.channels ?? ["in_app"];
+  const template = configuration.template ?? t("handoffTemplateDefault");
+  const summary =
+    configuration.summary_instructions ?? t("handoffSummaryDefault");
   const defaultEmailSubject = t("handoffEmailSubjectDefault", {
     name: stageName,
   });
-  const emailSubject = emailSubjectDraft ?? defaultEmailSubject;
-  const dirty =
-    enabled ||
-    deliveryChannels.some(
-      ({ key }) => delivery[key] !== defaultDelivery[key],
-    ) ||
-    destination !== "personal" ||
-    emailSubject !== defaultEmailSubject ||
-    repeat ||
-    pause ||
-    template !== t("handoffTemplateDefault") ||
-    summary !== t("handoffSummaryDefault");
+  const emailSubject = configuration.email_subject ?? "";
+  const validation = enabled
+    ? !template.trim()
+      ? "handoffMessageRequired"
+      : !channels.length
+        ? "handoffChannelRequired"
+        : null
+    : null;
+  const error = handoff.conflict
+    ? "handoffConflict"
+    : handoff.saveError
+      ? "handoffSaveError"
+      : validation;
   const message = template.replace(
     /<([a-z_]+)>/g,
     (placeholder, name: string) => {
@@ -89,9 +124,10 @@ export function StatusHandoffPreview({ stageName }: { stageName: string }) {
     if (!field) return;
     const { selectionStart, selectionEnd } = field;
     const token = `<${name}>`;
-    setTemplateDraft(
-      template.slice(0, selectionStart) + token + template.slice(selectionEnd),
-    );
+    const next =
+      template.slice(0, selectionStart) + token + template.slice(selectionEnd);
+    if (next.length > field.maxLength) return;
+    handoff.edit({ template: next });
     requestAnimationFrame(() => {
       field.focus({ preventScroll: true });
       const end = selectionStart + token.length;
@@ -99,20 +135,25 @@ export function StatusHandoffPreview({ stageName }: { stageName: string }) {
     });
   }
 
-  function reset() {
-    setEnabled(false);
-    setDelivery(defaultDelivery);
-    setDestination("personal");
-    setEmailSubjectDraft(null);
-    setTemplateDraft(null);
-    setSummaryDraft(null);
-    setRepeat(false);
-    setPause(false);
-  }
-
   return (
-    <>
-      <div className="grid gap-5 px-4 pt-3 pb-5 sm:px-6">
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!validation) {
+          void handoff.submit({
+            ...configuration,
+            channels,
+            template,
+            email_subject: emailSubject.trim() || null,
+            summary_instructions: summary,
+          });
+        }
+      }}
+    >
+      <fieldset
+        className="grid min-w-0 gap-5 px-4 pt-4 pb-5 sm:px-6"
+        disabled={handoff.saving || handoff.conflict}
+      >
         <div
           className={cn(
             "flex items-start gap-3 rounded-xl border px-3 py-3.5 sm:px-4",
@@ -134,14 +175,19 @@ export function StatusHandoffPreview({ stageName }: { stageName: string }) {
           <div className="min-w-0 flex-1">
             <h3 className="text-sm font-semibold">{t("handoffEnable")}</h3>
             <p className="mt-1 text-sm leading-5 wrap-anywhere text-ink-70">
-              {t("handoffTrigger", { name: stageName })}
+              {t(
+                configuration.on_manual_change
+                  ? "handoffTriggerManual"
+                  : "handoffTrigger",
+                { name: stageName },
+              )}
             </p>
           </div>
           <Switch
             checked={enabled}
             className="mt-0.5"
             label={t("handoffEnable")}
-            onCheckedChange={setEnabled}
+            onCheckedChange={(checked) => handoff.edit({ enabled: checked })}
           />
         </div>
         {enabled && (
@@ -157,7 +203,10 @@ export function StatusHandoffPreview({ stageName }: { stageName: string }) {
                 <textarea
                   className={cn(fieldClassName, "font-mono text-xs leading-5")}
                   id={`${id}-template`}
-                  onChange={(event) => setTemplateDraft(event.target.value)}
+                  maxLength={3000}
+                  onChange={(event) =>
+                    handoff.edit({ template: event.target.value })
+                  }
                   ref={templateField}
                   rows={9}
                   value={template}
@@ -189,40 +238,35 @@ export function StatusHandoffPreview({ stageName }: { stageName: string }) {
                 <textarea
                   className={fieldClassName}
                   id={`${id}-summary`}
-                  onChange={(event) => setSummaryDraft(event.target.value)}
+                  maxLength={3000}
+                  onChange={(event) =>
+                    handoff.edit({ summary_instructions: event.target.value })
+                  }
                   rows={3}
                   value={summary}
                 />
               </div>
               <div className="divide-y divide-line rounded-xl border border-line">
-                <div className="flex items-start justify-between gap-3 px-3.5 py-3">
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold">
-                      {t("handoffRepeat")}
-                    </p>
-                    <p className="mt-1 text-xs leading-5 text-ink-70">
-                      {t("handoffRepeatHint")}
-                    </p>
+                {handoffOptions.map(({ key, label, hint }) => (
+                  <div
+                    className="flex items-center justify-between gap-3 px-3.5 py-3"
+                    key={key}
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold">{t(label)}</p>
+                      <p className="mt-1 text-xs leading-5 text-ink-70">
+                        {t(hint)}
+                      </p>
+                    </div>
+                    <Switch
+                      checked={configuration[key]}
+                      label={t(label)}
+                      onCheckedChange={(checked) =>
+                        handoff.edit({ [key]: checked })
+                      }
+                    />
                   </div>
-                  <Switch
-                    checked={repeat}
-                    label={t("handoffRepeat")}
-                    onCheckedChange={setRepeat}
-                  />
-                </div>
-                <div className="flex items-start justify-between gap-3 px-3.5 py-3">
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold">{t("handoffPause")}</p>
-                    <p className="mt-1 text-xs leading-5 text-ink-70">
-                      {t("handoffPauseHint")}
-                    </p>
-                  </div>
-                  <Switch
-                    checked={pause}
-                    label={t("handoffPause")}
-                    onCheckedChange={setPause}
-                  />
-                </div>
+                ))}
               </div>
               <section
                 aria-labelledby={`${id}-delivery`}
@@ -243,60 +287,46 @@ export function StatusHandoffPreview({ stageName }: { stageName: string }) {
                           {t(label)}
                         </div>
                         <Switch
-                          checked={delivery[key]}
+                          checked={channels.includes(key)}
                           className="aria-[checked=false]:bg-ink-50"
                           label={t(label)}
                           onCheckedChange={(checked) =>
-                            setDelivery((current) => ({
-                              ...current,
-                              [key]: checked,
-                            }))
+                            handoff.edit({
+                              channels: checked
+                                ? [...channels, key]
+                                : channels.filter((channel) => channel !== key),
+                            })
                           }
                         />
                       </div>
-                      {key === "telegram" && delivery.telegram && (
-                        <fieldset className="min-w-0">
-                          <legend className="mb-2 text-xs font-medium text-ink-70">
-                            {t("handoffDestination")}
-                          </legend>
-                          <div className="flex flex-wrap gap-2">
-                            {telegramDestinations.map(
-                              ({
-                                key: chat,
-                                label: chatLabel,
-                                icon: ChatIcon,
-                              }) => (
-                                <Button
-                                  aria-pressed={destination === chat}
-                                  className="max-w-full"
-                                  key={chat}
-                                  onClick={() => setDestination(chat)}
-                                  size="sm"
-                                  variant={
-                                    destination === chat
-                                      ? "secondary"
-                                      : "outline"
-                                  }
-                                >
-                                  <ChatIcon
-                                    aria-hidden="true"
-                                    className="size-4 shrink-0"
-                                  />
-                                  {t(chatLabel)}
-                                </Button>
-                              ),
-                            )}
-                          </div>
-                        </fieldset>
+                      {key === "telegram" && channels.includes("telegram") && (
+                        <div className="grid justify-items-start gap-1.5 text-xs leading-5 text-ink-70">
+                          <p>{t("handoffTelegramRecipients")}</p>
+                          <Link
+                            className="rounded-sm font-medium text-brand-strong underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                            rel="noopener"
+                            target="_blank"
+                            to={ROUTES.NOTIFICATION_SETTINGS}
+                          >
+                            {t("handoffTelegramSettings")}
+                          </Link>
+                        </div>
                       )}
-                      {key === "email" && delivery.email && (
+                      {key === "email" && channels.includes("email") && (
                         <label className="grid min-w-0 gap-1.5 text-xs font-medium text-ink-70">
                           {t("handoffEmailSubject")}
                           <Input
                             className="min-h-9 px-3"
+                            maxLength={240}
                             onChange={(event) =>
-                              setEmailSubjectDraft(event.target.value)
+                              handoff.edit({
+                                email_subject: event.target.value.replace(
+                                  /[\p{Cc}\u2028\u2029]/gu,
+                                  "",
+                                ),
+                              })
                             }
+                            placeholder={defaultEmailSubject}
                             value={emailSubject}
                           />
                         </label>
@@ -307,14 +337,38 @@ export function StatusHandoffPreview({ stageName }: { stageName: string }) {
               </section>
             </div>
             <StatusHandoffMessagePreview
-              emailSubject={emailSubject}
+              emailSubject={emailSubject.trim() || defaultEmailSubject}
               message={message}
-              telegramGroup={destination === "group"}
             />
           </div>
         )}
-      </div>
-      <StatusEditorFooter dirty={dirty} onCancel={reset} preview />
-    </>
+      </fieldset>
+      {error && (
+        <div className="flex flex-wrap items-center gap-2.5 px-4 pb-4 sm:px-6">
+          <p className="text-sm text-danger" role="alert">
+            {t(error)}
+          </p>
+          {handoff.conflict && (
+            <Button
+              disabled={handoff.reloading}
+              onClick={() => void handoff.reload()}
+              size="sm"
+              variant="outline"
+            >
+              {t("handoffReload")}
+            </Button>
+          )}
+        </div>
+      )}
+      <StatusEditorFooter
+        busy={handoff.saving}
+        dirty={handoff.dirty || handoff.conflict}
+        disabled={Boolean(validation) || handoff.conflict}
+        onCancel={
+          handoff.conflict ? () => void handoff.reload() : handoff.reset
+        }
+        saved={handoff.saved}
+      />
+    </form>
   );
 }

@@ -46,7 +46,13 @@ export function NotificationCard({
           {notification.title}
         </span>
       </span>
-      <span className="mt-1.5 block text-sm leading-6 text-muted-strong">
+      <span
+        className={cn(
+          "mt-1.5 block text-sm leading-6 text-muted-strong",
+          notification.kind === "inquiry_status_handoff" &&
+            "wrap-anywhere whitespace-pre-wrap",
+        )}
+      >
         {notification.description}
       </span>
       {formattedDate && (

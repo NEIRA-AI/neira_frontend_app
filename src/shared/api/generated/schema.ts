@@ -1474,6 +1474,24 @@ export interface paths {
     patch: operations["update_status_api_v1_funnels__funnel_id__statuses__status_id__patch"];
     trace?: never;
   };
+  "/api/v1/funnels/{funnel_id}/statuses/{status_id}/handoff": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Status Handoff */
+    get: operations["get_status_handoff_api_v1_funnels__funnel_id__statuses__status_id__handoff_get"];
+    /** Save Status Handoff */
+    put: operations["save_status_handoff_api_v1_funnels__funnel_id__statuses__status_id__handoff_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/funnels/{funnel_id}/statuses/order": {
     parameters: {
       query?: never;
@@ -4402,6 +4420,49 @@ export interface components {
         | "coral"
         | "pink"
         | "slate";
+    };
+    /** StatusHandoffConfiguration */
+    StatusHandoffConfiguration: {
+      /**
+       * Enabled
+       * @default false
+       */
+      enabled: boolean;
+      /** Channels */
+      channels?: ("in_app" | "email" | "telegram")[];
+      /** Template */
+      template?: string | null;
+      /** Email Subject */
+      email_subject?: string | null;
+      /** Summary Instructions */
+      summary_instructions?: string | null;
+      /**
+       * Repeat
+       * @default false
+       */
+      repeat: boolean;
+      /**
+       * Pause Agent
+       * @default false
+       */
+      pause_agent: boolean;
+      /**
+       * On Manual Change
+       * @default false
+       */
+      on_manual_change: boolean;
+    };
+    /** StatusHandoffRead */
+    StatusHandoffRead: {
+      /** Revision */
+      revision: number;
+      configuration: components["schemas"]["StatusHandoffConfiguration"];
+    };
+    /** StatusHandoffUpdate */
+    StatusHandoffUpdate: {
+      /** Expected Revision */
+      expected_revision: number;
+      configuration: components["schemas"]["StatusHandoffConfiguration"];
     };
     /** StatusOrder */
     StatusOrder: {
@@ -8612,6 +8673,78 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["FunnelRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_status_handoff_api_v1_funnels__funnel_id__statuses__status_id__handoff_get: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        funnel_id: string;
+        status_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StatusHandoffRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  save_status_handoff_api_v1_funnels__funnel_id__statuses__status_id__handoff_put: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        funnel_id: string;
+        status_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["StatusHandoffUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StatusHandoffRead"];
         };
       };
       /** @description Validation Error */

@@ -14,11 +14,9 @@ type PreviewChannel = (typeof previewChannels)[number]["key"];
 export function StatusHandoffMessagePreview({
   emailSubject,
   message,
-  telegramGroup,
 }: {
   emailSubject: string;
   message: string;
-  telegramGroup: boolean;
 }) {
   const { t } = useTranslation("funnels");
   const id = useId();
@@ -65,11 +63,7 @@ export function StatusHandoffMessagePreview({
             <div className="flex items-center gap-2.5 border-b border-line px-3.5 py-3">
               <Send aria-hidden="true" className="size-4 shrink-0 text-muted" />
               <p className="text-sm font-semibold">
-                {t(
-                  telegramGroup
-                    ? "handoffSampleGroup"
-                    : "handoffSamplePersonal",
-                )}
+                {t("handoffSamplePersonal")}
               </p>
             </div>
             <div className="bg-success-soft p-3">
@@ -92,7 +86,7 @@ export function StatusHandoffMessagePreview({
           >
             <div className="border-b border-line bg-subtle/45 px-3.5 py-3">
               <p className="text-sm font-semibold wrap-anywhere">
-                {emailSubject.trim() || t("handoffEmailNoSubject")}
+                {emailSubject}
               </p>
               <div className="mt-2 flex items-start gap-2.5 text-xs leading-5">
                 <Mail

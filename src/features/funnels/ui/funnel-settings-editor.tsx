@@ -32,6 +32,7 @@ import type {
 import { useCreateStatus } from "../model/use-create-status";
 import { useMakeEntryStatus } from "../model/use-make-entry-status";
 import { useReorderStatuses } from "../model/use-reorder-statuses";
+import { useStatusHandoff } from "../model/use-status-handoff";
 import { useUpdateFunnel } from "../model/use-update-funnel";
 import { useUpdateStatus } from "../model/use-update-status";
 import { DeleteStatusDialog } from "./delete-status-dialog";
@@ -39,7 +40,7 @@ import { FunnelDialog } from "./funnel-dialog";
 import { FunnelStatusList } from "./funnel-status-list";
 import { StatusFollowUpPreview } from "./status-follow-up-preview";
 import { StatusGeneralForm } from "./status-general-form";
-import { StatusHandoffPreview } from "./status-handoff-preview";
+import { StatusHandoffForm } from "./status-handoff-form";
 
 const sectionLabels = {
   general: "statusGeneralTab",
@@ -80,6 +81,12 @@ export function FunnelSettingsEditor({
   const create = useCreateStatus(workspaceId);
   const reorder = useReorderStatuses(workspaceId);
   const makeEntry = useMakeEntryStatus(workspaceId);
+  const handoff = useStatusHandoff({
+    active: section === "handoff",
+    funnelId: funnel.id,
+    statusId: status.id,
+    workspaceId,
+  });
   const busy =
     saveStatus.isPending ||
     create.isPending ||
@@ -103,11 +110,13 @@ export function FunnelSettingsEditor({
       sameFunnel && (next?.statusId ?? funnel.statuses[0]?.id) === status.id;
     return (
       (nameDirty && !sameFunnel) ||
-      (statusDirty && !sameStatus && removedStatusId.current !== status.id)
+      ((statusDirty || handoff.dirty) &&
+        !sameStatus &&
+        removedStatusId.current !== status.id)
     );
   });
   useBeforeUnload((event) => {
-    if (nameDirty || statusDirty) event.preventDefault();
+    if (nameDirty || statusDirty || handoff.dirty) event.preventDefault();
   });
 
   async function saveFunnelName(event: FormEvent<HTMLFormElement>) {
@@ -345,7 +354,7 @@ export function FunnelSettingsEditor({
                 </Link>
               ))}
             </nav>
-            {section !== "general" && (
+            {section === "follow-up" && (
               <p className="px-4 pt-4 text-sm leading-5 text-ink-70 sm:px-6">
                 {t("statusPreviewOnly")}
               </p>
@@ -391,7 +400,7 @@ export function FunnelSettingsEditor({
               <StatusFollowUpPreview />
             </div>
             <div hidden={section !== "handoff"}>
-              <StatusHandoffPreview stageName={status.name} />
+              <StatusHandoffForm handoff={handoff} stageName={status.name} />
             </div>
           </Card>
         </div>
@@ -412,6 +421,7 @@ export function FunnelSettingsEditor({
             ) {
               removedStatusId.current = status.id;
               setStatusDraft(undefined);
+              handoff.reset();
               void navigate(settingsPath, { replace: true });
             }
           }}
@@ -433,6 +443,7 @@ export function FunnelSettingsEditor({
             <Button
               onClick={() => {
                 setStatusDraft(undefined);
+                handoff.reset();
                 blocker.proceed();
               }}
               variant="danger"

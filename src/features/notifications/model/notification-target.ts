@@ -50,7 +50,10 @@ export function notificationTarget(
       : null;
   }
 
-  if (notification.kind === "agent_notification") {
+  if (
+    notification.kind === "agent_notification" ||
+    notification.kind === "inquiry_status_handoff"
+  ) {
     const match = conversationPath.exec(path);
     return match?.[1] && match[2]
       ? { path: messageConversationPath(match[1]), workspaceId: match[2] }
