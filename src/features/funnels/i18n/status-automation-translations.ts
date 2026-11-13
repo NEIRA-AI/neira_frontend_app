@@ -86,6 +86,9 @@ const ru = {
   handoffSampleTime: "15:42",
   handoffSampleDialogLink: "app.example.com/messages/4821",
   handoffSampleDialogId: "4821",
+  handoffSampleReason: "Клиент попросил выставить счёт.",
+  handoffSampleSummary:
+    "Анна хочет подключить трёх агентов со следующей недели. Она попросила выставить счёт на anna@example.com.",
 } as const;
 
 const en = {
@@ -175,6 +178,9 @@ const en = {
   handoffSampleTime: "15:42",
   handoffSampleDialogLink: "app.example.com/messages/4821",
   handoffSampleDialogId: "4821",
+  handoffSampleReason: "The client asked for an invoice.",
+  handoffSampleSummary:
+    "Anna wants to start using three agents next week. She asked for the invoice to be sent to anna@example.com.",
 } satisfies Record<keyof typeof ru, string>;
 
 export const statusAutomationTranslations = { ru, en } as const;

@@ -24,14 +24,11 @@ const sampleKeys = {
   current_time: "handoffSampleTime",
   dialog_link: "handoffSampleDialogLink",
   dialog_id: "handoffSampleDialogId",
+  status_explanation: "handoffSampleReason",
+  custom_summary: "handoffSampleSummary",
 } as const;
 
-const variableNames = [
-  "status_name",
-  ...Object.keys(sampleKeys),
-  "status_explanation",
-  "custom_summary",
-];
+const variableNames = ["status_name", ...Object.keys(sampleKeys)];
 
 const deliveryChannels = [
   { key: "telegram", label: "handoffTelegram", icon: Send },
