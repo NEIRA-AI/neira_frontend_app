@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
+  ToolActionName,
   ToolIcon,
   toolText,
   type ToolCatalogRead,
@@ -15,6 +16,7 @@ import { Switch } from "@/shared/ui/switch";
 
 import type { AgentToolsRead } from "../api/agent-tools-api";
 import { useUpdateAgentTools } from "../model/use-update-agent-tools";
+import { NotificationDeliveryChannels } from "./notification-delivery-channels";
 
 export function AgentToolDrawer({
   agentId,
@@ -36,12 +38,18 @@ export function AgentToolDrawer({
   const { t, i18n } = useTranslation("tools");
   const savedActions = selection.enabled ? selection.enabled_actions : [];
   const [actions, setActions] = useState(savedActions);
+  const notification = tool.id === "send_notification";
+  const [channels, setChannels] = useState(
+    selection.notification_channels ?? null,
+  );
   const update = useUpdateAgentTools(workspaceId, agentId);
   const conflict =
     isAxiosError(update.error) && update.error.response?.status === 409;
   const dirty =
     JSON.stringify([...actions].sort()) !==
-    JSON.stringify([...savedActions].sort());
+      JSON.stringify([...savedActions].sort()) ||
+    JSON.stringify(channels) !==
+      JSON.stringify(selection.notification_channels ?? null);
 
   async function save(remove = false) {
     try {
@@ -55,6 +63,9 @@ export function AgentToolDrawer({
                     ...item,
                     enabled: actions.length > 0,
                     enabled_actions: actions,
+                    ...(notification
+                      ? { notification_channels: channels }
+                      : {}),
                   }
                 : item,
             ),
@@ -124,9 +135,12 @@ export function AgentToolDrawer({
         {tool.actions.map((action) => (
           <li className="flex items-start gap-4 py-5" key={action.id}>
             <div className="min-w-0 flex-1">
-              <h4 className="text-sm font-medium leading-5">
-                {toolText(action.name, i18n.resolvedLanguage)}
-              </h4>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <h4 className="text-sm font-medium leading-5">
+                  {toolText(action.name, i18n.resolvedLanguage)}
+                </h4>
+                <ToolActionName actionId={action.id} />
+              </div>
               <p className="mt-2 text-sm leading-6 text-muted-strong">
                 {toolText(action.description, i18n.resolvedLanguage)}
               </p>
@@ -148,6 +162,15 @@ export function AgentToolDrawer({
           </li>
         ))}
       </ul>
+      {notification && (
+        <div className="border-t border-line pt-5">
+          <NotificationDeliveryChannels
+            value={channels}
+            onChange={setChannels}
+            disabled={update.isPending || conflict}
+          />
+        </div>
+      )}
     </SideDrawer>
   );
 }

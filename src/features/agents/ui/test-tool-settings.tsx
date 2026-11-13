@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
+  ToolActionName,
   ToolIcon,
   toolText,
   type ToolCatalogRead,
@@ -12,6 +13,8 @@ import {
 import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui/button";
 import { Switch } from "@/shared/ui/switch";
+
+import { NotificationDeliveryChannels } from "./notification-delivery-channels";
 
 export function TestToolSettings({
   tool,
@@ -73,28 +76,33 @@ export function TestToolSettings({
       >
         {tool.actions.map((action) => (
           <div
-            className="flex items-start gap-2 text-xs leading-5"
+            className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-2 gap-y-1 text-xs leading-5"
             key={action.id}
           >
-            <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-2">
-              <input
-                checked={selection.enabled_actions.includes(action.id)}
-                className="mt-1 shrink-0 accent-brand"
-                disabled={disabled || !selection.enabled}
-                onChange={(event) =>
-                  onChange({
-                    enabled_actions: event.target.checked
-                      ? [...selection.enabled_actions, action.id]
-                      : selection.enabled_actions.filter(
-                          (name) => name !== action.id,
-                        ),
-                  })
-                }
-                type="checkbox"
-              />
-              <span className={selection.enabled ? "text-ink" : "text-muted"}>
-                {toolText(action.name, i18n.language)}
-              </span>
+            <input
+              checked={selection.enabled_actions.includes(action.id)}
+              className="mt-1 accent-brand"
+              disabled={disabled || !selection.enabled}
+              id={`${actionsId}-${action.id}`}
+              onChange={(event) =>
+                onChange({
+                  enabled_actions: event.target.checked
+                    ? [...selection.enabled_actions, action.id]
+                    : selection.enabled_actions.filter(
+                        (name) => name !== action.id,
+                      ),
+                })
+              }
+              type="checkbox"
+            />
+            <label
+              className={cn(
+                "cursor-pointer",
+                selection.enabled ? "text-ink" : "text-muted",
+              )}
+              htmlFor={`${actionsId}-${action.id}`}
+            >
+              {toolText(action.name, i18n.language)}
             </label>
             <Tooltip.Root>
               <Tooltip.Trigger asChild>
@@ -117,8 +125,23 @@ export function TestToolSettings({
                 </Tooltip.Content>
               </Tooltip.Portal>
             </Tooltip.Root>
+            <div className="col-span-2 col-start-2 min-w-0">
+              <ToolActionName actionId={action.id} />
+            </div>
           </div>
         ))}
+        {tool.id === "send_notification" && (
+          <div className="mt-3 border-t border-line pt-3">
+            <NotificationDeliveryChannels
+              test
+              value={selection.notification_channels}
+              disabled={disabled || !selection.enabled}
+              onChange={(notification_channels) =>
+                onChange({ notification_channels })
+              }
+            />
+          </div>
+        )}
       </div>
     </div>
   );

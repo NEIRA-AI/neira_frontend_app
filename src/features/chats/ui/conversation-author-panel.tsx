@@ -1,5 +1,12 @@
 import axios from "axios";
-import { ArrowLeft, ArrowUpRight, ExternalLink, RotateCcw } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  ExternalLink,
+  Pause,
+  Play,
+  RotateCcw,
+} from "lucide-react";
 import { type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -9,6 +16,7 @@ import { channelDetailsPath, agentDetailsPath } from "@/shared/config/routes";
 import { Button } from "@/shared/ui/button";
 
 import type { MessageAuthor } from "../api/conversations-api";
+import type { ConversationAgentControl } from "../model/use-conversation-agent";
 import { useMessageAuthor } from "../model/use-message-author";
 
 import { ChatAvatar } from "./chat-avatar";
@@ -25,20 +33,52 @@ function safeExternalUrl(value: string | null) {
 
 function AgentAuthorDetails({
   author,
+  canManageAgent,
+  conversationAgent,
 }: {
   author: Extract<MessageAuthor, { kind: "agent" }>;
+  canManageAgent: boolean;
+  conversationAgent: ConversationAgentControl | null;
 }) {
   const { t } = useTranslation("agentsLive");
+  const { t: tChat } = useTranslation("chats");
+  const control =
+    conversationAgent?.agent.agent_id === author.id ? conversationAgent : null;
+  const paused = control?.agent.paused;
+  const AgentActionIcon = paused ? Play : Pause;
   return (
-    <section className="px-5 py-5">
+    <section className="space-y-4 px-5 py-5">
       <p className="text-sm text-muted-strong">{t("agentAuthorHint")}</p>
-      {author.id && (
-        <Button asChild className="mt-4" size="sm" variant="outline">
-          <Link to={agentDetailsPath(author.id)}>
-            {t("openAgent")}
-            <ArrowUpRight aria-hidden="true" className="size-4" />
-          </Link>
-        </Button>
+      {paused && (
+        <p className="text-sm text-muted-strong" role="status">
+          {tChat("agentPausedInConversation")}
+        </p>
+      )}
+      <div className="flex flex-wrap gap-2">
+        {author.id && (
+          <Button asChild size="sm" variant="outline">
+            <Link to={agentDetailsPath(author.id)}>
+              {t("openAgent")}
+              <ArrowUpRight aria-hidden="true" className="size-4" />
+            </Link>
+          </Button>
+        )}
+        {control && canManageAgent && (
+          <Button
+            disabled={control.isSaving}
+            onClick={() => void control.togglePause()}
+            size="sm"
+            variant="outline"
+          >
+            <AgentActionIcon aria-hidden="true" className="size-4 shrink-0" />
+            {tChat(paused ? "resumeAgent" : "pauseAgent")}
+          </Button>
+        )}
+      </div>
+      {canManageAgent && control?.hasError && (
+        <p className="text-sm text-danger" role="alert">
+          {tChat("agentPauseError")}
+        </p>
       )}
     </section>
   );
@@ -200,6 +240,8 @@ function UserAuthorDetails({
 export function ConversationAuthorPanel({
   avatarUrl,
   backButtonRef,
+  canManageAgent,
+  conversationAgent,
   conversationId,
   messageId,
   mode,
@@ -210,6 +252,8 @@ export function ConversationAuthorPanel({
 }: {
   avatarUrl: string | null;
   backButtonRef: RefObject<HTMLButtonElement | null>;
+  canManageAgent: boolean;
+  conversationAgent: ConversationAgentControl | null;
   conversationId: string;
   messageId: string;
   mode: "drawer" | "inline";
@@ -295,7 +339,11 @@ export function ConversationAuthorPanel({
         ) : author.kind === "channel" ? (
           <ChannelAuthorDetails author={author} />
         ) : author.kind === "agent" ? (
-          <AgentAuthorDetails author={author} />
+          <AgentAuthorDetails
+            author={author}
+            canManageAgent={canManageAgent}
+            conversationAgent={conversationAgent}
+          />
         ) : (
           <UserAuthorDetails author={author} />
         )}

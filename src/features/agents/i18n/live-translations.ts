@@ -156,6 +156,8 @@ const ru = {
     channel_already_assigned:
       "Канал уже связан с другим агентом. Сначала отключите его от прежнего агента.",
     channel_unbound: "Агент отключён от этого канала.",
+    conversation_agent_paused:
+      "Ответ отменён. Агент остановлен в этом диалоге.",
     operator_replied: "Клиенту уже ответил оператор. Ответ агента отменён.",
     delivery_unknown:
       "Канал не подтвердил доставку. Проверьте диалог перед повторной отправкой.",
@@ -328,6 +330,8 @@ const en = {
     channel_already_assigned:
       "This channel is assigned to another agent. Disconnect it from that agent first.",
     channel_unbound: "The agent has been disconnected from this channel.",
+    conversation_agent_paused:
+      "Reply cancelled. The agent is paused in this conversation.",
     operator_replied:
       "An operator has already replied. The agent reply was cancelled.",
     delivery_unknown:

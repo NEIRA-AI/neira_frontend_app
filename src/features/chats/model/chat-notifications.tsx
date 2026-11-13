@@ -18,6 +18,8 @@ import type {
 } from "@/shared/realtime/types";
 
 import {
+  conversationAgentQueryKey,
+  conversationAgentsQueryKey,
   conversationQueryKey,
   conversationsQueryKey,
   getConversation,
@@ -440,7 +442,14 @@ export function ChatNotifications({ children }: PropsWithChildren) {
     ) {
       invalidate(conversationsQueryKey(activeWorkspaceId!), true);
       invalidate(unreadChatCountQueryKey(activeWorkspaceId!), true);
+      if (!conversationId) {
+        invalidate(conversationAgentsQueryKey(activeWorkspaceId!));
+      }
       if (conversationId) {
+        invalidate(
+          conversationAgentQueryKey(activeWorkspaceId!, conversationId),
+          true,
+        );
         invalidate(
           conversationQueryKey(activeWorkspaceId!, conversationId),
           true,

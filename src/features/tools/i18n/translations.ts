@@ -23,6 +23,17 @@ const ru = {
   toggle: "Включить инструмент «{{name}}»",
   toggleAction: "Включить действие «{{name}}»",
   actionsTitle: "Действия",
+  copyActionName: "Скопировать {{name}} для промпта",
+  actionNameCopied: "Скопировано",
+  actionNameCopyError: "Не удалось скопировать имя действия.",
+  deliveryChannels: "Каналы доставки",
+  delivery: {
+    in_app: "В кабинете",
+    email: "Email",
+    telegram: "Telegram",
+    telegramHint: "В подключённый личный чат получателя",
+  },
+  testNotification: "Вызов отображается в деталях запуска как пробный.",
   remove: "Удалить из агента",
   save: "Сохранить изменения",
   saving: "Сохраняем…",
@@ -61,6 +72,17 @@ const en = {
   toggle: "Enable the {{name}} tool",
   toggleAction: "Enable the {{name}} action",
   actionsTitle: "Actions",
+  copyActionName: "Copy {{name}} for the prompt",
+  actionNameCopied: "Copied",
+  actionNameCopyError: "Could not copy the action name.",
+  deliveryChannels: "Delivery channels",
+  delivery: {
+    in_app: "In-app",
+    email: "Email",
+    telegram: "Telegram",
+    telegramHint: "To the recipient’s connected private chat",
+  },
+  testNotification: "Run details show this call as a simulation.",
   remove: "Remove from agent",
   save: "Save changes",
   saving: "Saving…",
@@ -72,6 +94,6 @@ const en = {
     "This tool is not ready to connect. Check its connection on the Tools page.",
   catalog: "Open the tool catalog",
   readOnly: "Only the account owner and administrators can configure tools.",
-} satisfies Record<keyof typeof ru, string>;
+} satisfies Record<keyof typeof ru, string | Record<string, string>>;
 
 export const toolsTranslations = { ru, en } as const;

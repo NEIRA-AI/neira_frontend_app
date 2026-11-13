@@ -8,6 +8,8 @@ export type MessageRevision =
 export type MessageRevisions =
   components["schemas"]["ConversationMessageRevisionPage"];
 export type Conversation = components["schemas"]["ConversationSummary"];
+export type ConversationAgent = components["schemas"]["ConversationAgentRead"];
+type ConversationAgentPatch = components["schemas"]["ConversationAgentPatch"];
 export type ConversationPage = components["schemas"]["ConversationPage"];
 export type ConversationNotificationSettings =
   components["schemas"]["ConversationNotificationSettings"];
@@ -66,6 +68,12 @@ export const notificationSettingsQueryKey = (
 export const conversationQueryKey = (workspaceId: string, id: string) =>
   [...conversationsQueryKey(workspaceId), "detail", id] as const;
 
+export const conversationAgentsQueryKey = (workspaceId: string) =>
+  [...conversationsQueryKey(workspaceId), "agent"] as const;
+
+export const conversationAgentQueryKey = (workspaceId: string, id: string) =>
+  [...conversationAgentsQueryKey(workspaceId), id] as const;
+
 export const messagesQueryKey = (workspaceId: string, id: string) =>
   [...conversationsQueryKey(workspaceId), "messages", id] as const;
 
@@ -105,6 +113,30 @@ export async function getConversation(id: string): Promise<Conversation> {
   const { data } = await api.get<Conversation>(
     `/conversations/${encodeURIComponent(id)}`,
     { workspace: true },
+  );
+  return data;
+}
+
+export async function getConversationAgent(
+  workspaceId: string,
+  conversationId: string,
+): Promise<ConversationAgent | null> {
+  const { data } = await api.get<ConversationAgent | null>(
+    `/conversations/${encodeURIComponent(conversationId)}/agent`,
+    { workspace: true, workspaceScopeId: workspaceId },
+  );
+  return data;
+}
+
+export async function patchConversationAgent(
+  workspaceId: string,
+  conversationId: string,
+  patch: ConversationAgentPatch,
+): Promise<ConversationAgent> {
+  const { data } = await api.patch<ConversationAgent>(
+    `/conversations/${encodeURIComponent(conversationId)}/agent`,
+    patch,
+    { workspace: true, workspaceScopeId: workspaceId },
   );
   return data;
 }

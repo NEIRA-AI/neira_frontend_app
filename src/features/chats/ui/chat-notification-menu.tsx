@@ -1,10 +1,14 @@
 import * as ContextMenu from "@radix-ui/react-context-menu";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import { Bell, BellOff, Volume2, VolumeX } from "lucide-react";
+import { Bell, BellOff, Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useRef, useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useChatNotificationSettings } from "../model/chat-notification-context";
+import type { ConversationAgentControl } from "../model/use-conversation-agent";
+
+const itemClass =
+  "flex min-h-9 cursor-pointer items-center gap-2.5 rounded-lg px-3 outline-none data-disabled:cursor-not-allowed data-disabled:opacity-50 data-highlighted:bg-brand-soft";
 
 function ChatNotificationActions({
   conversationId,
@@ -40,7 +44,7 @@ function ChatNotificationActions({
   return (
     <>
       <Item
-        className="flex min-h-9 cursor-pointer items-center gap-2.5 rounded-lg px-3 outline-none data-disabled:cursor-not-allowed data-disabled:opacity-50 data-highlighted:bg-brand-soft"
+        className={itemClass}
         disabled={saving || !settingsReady || !notificationsEnabled}
         onSelect={(event) => {
           event.preventDefault();
@@ -55,7 +59,7 @@ function ChatNotificationActions({
         {t(effectiveSoundEnabled ? "muteSound" : "enableSound")}
       </Item>
       <Item
-        className="flex min-h-9 cursor-pointer items-center gap-2.5 rounded-lg px-3 outline-none data-disabled:cursor-not-allowed data-disabled:opacity-50 data-highlighted:bg-brand-soft"
+        className={itemClass}
         disabled={saving || !settingsReady}
         onSelect={(event) => {
           event.preventDefault();
@@ -87,16 +91,20 @@ function ChatNotificationActions({
 }
 
 export function ChatNotificationMenu({
+  conversationAgent,
   conversationId,
   onOpenChange,
   open,
   trigger,
 }: {
+  conversationAgent: ConversationAgentControl | null;
   conversationId: string;
   onOpenChange: (open: boolean) => void;
   open: boolean;
   trigger: ReactElement;
 }) {
+  const { t } = useTranslation("chats");
+  const AgentActionIcon = conversationAgent?.agent.paused ? Play : Pause;
   const triggerRef = useRef<HTMLButtonElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const closedByPointerRef = useRef(false);
@@ -211,6 +219,37 @@ export function ChatNotificationMenu({
             Item={DropdownMenu.Item}
             onSaved={() => onOpenChange(false)}
           />
+          {conversationAgent && (
+            <>
+              <DropdownMenu.Separator className="mx-2 my-1 h-px bg-line" />
+              <DropdownMenu.Item
+                className={itemClass}
+                disabled={conversationAgent.isSaving}
+                onSelect={(event) => {
+                  event.preventDefault();
+                  void conversationAgent.togglePause().then((saved) => {
+                    if (saved) onOpenChange(false);
+                  });
+                }}
+              >
+                <AgentActionIcon
+                  aria-hidden="true"
+                  className="size-4 shrink-0"
+                />
+                {t(
+                  conversationAgent.agent.paused ? "resumeAgent" : "pauseAgent",
+                )}
+              </DropdownMenu.Item>
+              {conversationAgent.hasError && (
+                <p
+                  className="max-w-64 px-3 py-2 text-xs text-danger"
+                  role="alert"
+                >
+                  {t("agentPauseError")}
+                </p>
+              )}
+            </>
+          )}
         </DropdownMenu.Content>
       </DropdownMenu.Portal>
     </DropdownMenu.Root>

@@ -31,6 +31,7 @@ import {
 } from "../api/conversations-api";
 import { useThreadScroll } from "../hooks/use-thread-scroll";
 import { useCancelFailedMessages } from "../model/use-cancel-failed-messages";
+import type { ConversationAgentControl } from "../model/use-conversation-agent";
 import {
   useRetryAllFailedMessages,
   type RetryAllProgress,
@@ -52,7 +53,7 @@ import { MessagePhotoMosaic } from "./message-photo-mosaic";
 import { MessagePhotoViewer } from "./message-photo-viewer";
 import { MessageReplyPreview } from "./message-reply-preview";
 import { MessageVoice } from "./message-voice";
-import { InquiryTimelineEvent } from "./inquiry-timeline-event";
+import { ConversationTimelineEvent } from "./conversation-timeline-event";
 
 type MessagePart = ChatMessage["parts"][number];
 type MediaGroup =
@@ -453,7 +454,10 @@ function MessageRow({
         tabIndex={-1}
       >
         {message.system_event ? (
-          <InquiryTimelineEvent message={message} timeFormat={timeFormat} />
+          <ConversationTimelineEvent
+            message={message}
+            timeFormat={timeFormat}
+          />
         ) : (
           <span
             className={`max-w-[80%] rounded-full px-4 py-2 text-center text-xs text-muted motion-safe:transition-colors motion-safe:duration-700 ${isHighlighted ? "bg-message-highlight" : "bg-subtle"}`}
@@ -641,6 +645,7 @@ function MessageRow({
 export function MessageThread({
   canSend,
   conversation,
+  conversationAgent,
   conversationId,
   hasNextPage,
   isError,
@@ -659,6 +664,7 @@ export function MessageThread({
 }: {
   canSend: boolean;
   conversation: Conversation | null;
+  conversationAgent: ConversationAgentControl | null;
   conversationId: string;
   hasNextPage: boolean;
   isError: boolean;
@@ -1107,6 +1113,7 @@ export function MessageThread({
             </button>
           )}
           <ChatNotificationMenu
+            conversationAgent={conversationAgent}
             conversationId={conversationId}
             onOpenChange={(open) =>
               setNotificationMenuOpenFor(open ? conversationId : null)
@@ -1114,7 +1121,7 @@ export function MessageThread({
             open={notificationMenuOpenFor === conversationId}
             trigger={
               <button
-                aria-label={t("notificationSettingsForChat")}
+                aria-label={t("conversationActions")}
                 className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-brand"
                 type="button"
               >

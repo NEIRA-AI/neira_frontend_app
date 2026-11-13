@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "@/features/auth";
 
 import type { ChatMessage, Conversation } from "../api/conversations-api";
+import { useConversationAgent } from "../model/use-conversation-agent";
 
 import { ConversationAuthorPanel } from "./conversation-author-panel";
 import { ConversationContactPanel } from "./conversation-contact-panel";
@@ -98,6 +99,11 @@ export function ActiveConversation({
   const returnFocusRef = useRef<HTMLButtonElement | null>(null);
   const currentConversation =
     conversation?.id === conversationId ? conversation : null;
+  const conversationAgent = useConversationAgent(
+    workspaceId,
+    conversationId,
+    currentConversation?.kind === "external",
+  );
   const currentContact: ContactTarget | null =
     currentConversation?.kind === "external"
       ? {
@@ -148,6 +154,8 @@ export function ActiveConversation({
         <ConversationAuthorPanel
           avatarUrl={panelTarget.avatarUrl}
           backButtonRef={authorBackButtonRef}
+          canManageAgent={canSend}
+          conversationAgent={conversationAgent}
           conversationId={conversationId}
           key={panelTarget.messageId}
           messageId={panelTarget.messageId}
@@ -268,6 +276,7 @@ export function ActiveConversation({
       <MessageThread
         canSend={canSend}
         conversation={currentConversation}
+        conversationAgent={canSend ? conversationAgent : null}
         conversationId={conversationId}
         hasNextPage={hasNextPage}
         isContactPanelOpen={panelOpen && panelTarget?.kind === "contact"}

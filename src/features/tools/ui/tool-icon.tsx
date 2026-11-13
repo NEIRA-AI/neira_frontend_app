@@ -1,4 +1,4 @@
-import { Clock3, Wrench } from "lucide-react";
+import { Bell, Clock3, Wrench } from "lucide-react";
 
 import { cn } from "@/shared/lib/cn";
 
@@ -9,7 +9,7 @@ export function ToolIcon({
   icon: string;
   className?: string;
 }) {
-  const Icon = icon === "clock" ? Clock3 : Wrench;
+  const Icon = icon === "clock" ? Clock3 : icon === "bell" ? Bell : Wrench;
   return (
     <span
       className={cn(

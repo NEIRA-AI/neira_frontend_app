@@ -1661,6 +1661,24 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/conversations/{conversation_id}/agent": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Conversation Agent */
+    get: operations["get_conversation_agent_api_v1_conversations__conversation_id__agent_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Patch Conversation Agent */
+    patch: operations["patch_conversation_agent_api_v1_conversations__conversation_id__agent_patch"];
+    trace?: never;
+  };
   "/api/v1/conversations/{conversation_id}/notification-settings": {
     parameters: {
       query?: never;
@@ -2596,6 +2614,28 @@ export interface components {
       /** Completed At */
       completed_at: string | null;
     };
+    /** AgentTimelineEvent */
+    AgentTimelineEvent: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "agent.added" | "agent.paused" | "agent.removed" | "agent.resumed";
+      /**
+       * Agent Id
+       * Format: uuid
+       */
+      agent_id: string;
+      /** Agent Name */
+      agent_name: string;
+      /**
+       * Actor Kind
+       * @enum {string}
+       */
+      actor_kind: "system" | "operator" | "agent";
+      /** Actor Name */
+      actor_name?: string | null;
+    };
     /** AgentToolsRead */
     AgentToolsRead: {
       /** Revision */
@@ -3057,6 +3097,33 @@ export interface components {
       /** Avatar Url */
       avatar_url?: string | null;
     };
+    /** ConversationAgentPatch */
+    ConversationAgentPatch: {
+      /**
+       * Binding Id
+       * Format: uuid
+       */
+      binding_id: string;
+      /** Paused */
+      paused: boolean;
+    };
+    /** ConversationAgentRead */
+    ConversationAgentRead: {
+      /**
+       * Binding Id
+       * Format: uuid
+       */
+      binding_id: string;
+      /**
+       * Agent Id
+       * Format: uuid
+       */
+      agent_id: string;
+      /** Agent Name */
+      agent_name: string;
+      /** Paused */
+      paused: boolean;
+    };
     /** ConversationCancelResult */
     ConversationCancelResult: {
       /** Cancelled Count */
@@ -3113,7 +3180,13 @@ export interface components {
       sequence: number;
       /** Direction */
       direction: string;
-      system_event?: components["schemas"]["InquiryTimelineEvent"] | null;
+      /** System Event */
+      system_event?:
+        | (
+            | components["schemas"]["InquiryTimelineEvent"]
+            | components["schemas"]["AgentTimelineEvent"]
+          )
+        | null;
       /** Author Name */
       author_name: string | null;
       /** Author User Id */
@@ -3666,12 +3739,12 @@ export interface components {
     /** InquiryTimelineEvent */
     InquiryTimelineEvent: {
       /**
-       * Kind
+       * @description discriminator enum property added by openapi-typescript
        * @enum {string}
        */
       kind:
-        | "inquiry.opened"
         | "inquiry.closed"
+        | "inquiry.opened"
         | "inquiry.reopened"
         | "inquiry.status_changed";
       /**
@@ -4721,6 +4794,11 @@ export interface components {
       enabled: boolean;
       /** Enabled Actions */
       enabled_actions: string[];
+      /**
+       * Notification Channels
+       * @description Delivery channels for send_notification. Omitted means all available channels.
+       */
+      notification_channels?: ("in_app" | "email" | "telegram")[] | null;
     };
     /** TwoFactorChallengeResponse */
     TwoFactorChallengeResponse: {
@@ -8909,6 +8987,77 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ConversationSummary"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_conversation_agent_api_v1_conversations__conversation_id__agent_get: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        conversation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json":
+            components["schemas"]["ConversationAgentRead"] | null;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  patch_conversation_agent_api_v1_conversations__conversation_id__agent_patch: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        conversation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ConversationAgentPatch"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ConversationAgentRead"];
         };
       };
       /** @description Validation Error */

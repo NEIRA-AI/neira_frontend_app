@@ -1,6 +1,10 @@
 import { generatePath } from "react-router";
 
-import { channelDetailsPath, ROUTES } from "@/shared/config/routes";
+import {
+  channelDetailsPath,
+  messageConversationPath,
+  ROUTES,
+} from "@/shared/config/routes";
 
 import type { NotificationRead } from "../api/notifications-api";
 
@@ -8,6 +12,9 @@ const uuid =
   "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}";
 const channelPath = new RegExp(
   `^/channels/(${uuid})(?:\\?workspaceId=(${uuid}))?$`,
+);
+const conversationPath = new RegExp(
+  `^/messages/(${uuid})\\?workspaceId=(${uuid})$`,
 );
 
 export type NotificationTarget = {
@@ -40,6 +47,13 @@ export function notificationTarget(
           path: channelDetailsPath(match[1]),
           workspaceId: match[2] ?? null,
         }
+      : null;
+  }
+
+  if (notification.kind === "agent_notification") {
+    const match = conversationPath.exec(path);
+    return match?.[1] && match[2]
+      ? { path: messageConversationPath(match[1]), workspaceId: match[2] }
       : null;
   }
 

@@ -1,6 +1,6 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { useParams } from "react-router";
+import { useParams, useSearchParams } from "react-router";
 
 import { useAuth } from "@/features/auth";
 
@@ -135,4 +135,45 @@ function ChatsPage() {
   );
 }
 
-export const Component = ChatsPage;
+export function Component() {
+  const { t } = useTranslation("chats");
+  const { conversationId } = useParams<"conversationId">();
+  const { workspaceId, workspaces, selectWorkspace } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedWorkspace = conversationId
+    ? searchParams.get("workspaceId")
+    : null;
+  const canAccess = workspaces.some(({ id }) => id === requestedWorkspace);
+
+  useEffect(() => {
+    if (!requestedWorkspace || !canAccess) return;
+    if (requestedWorkspace !== workspaceId) {
+      selectWorkspace(requestedWorkspace);
+      return;
+    }
+    setSearchParams(
+      (params) => {
+        const next = new URLSearchParams(params);
+        next.delete("workspaceId");
+        return next;
+      },
+      { replace: true },
+    );
+  }, [
+    canAccess,
+    requestedWorkspace,
+    selectWorkspace,
+    setSearchParams,
+    workspaceId,
+  ]);
+
+  if (requestedWorkspace && !canAccess) {
+    return (
+      <p className="p-6 text-sm text-muted" role="status">
+        {t("conversationWorkspaceUnavailable")}
+      </p>
+    );
+  }
+  if (requestedWorkspace && requestedWorkspace !== workspaceId) return null;
+  return <ChatsPage />;
+}
