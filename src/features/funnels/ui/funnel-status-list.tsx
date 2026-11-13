@@ -1,7 +1,13 @@
 import { DragDropProvider, KeyboardSensor } from "@dnd-kit/react";
 import { isSortable, useSortable } from "@dnd-kit/react/sortable";
 import { ChevronDown, CircleDot, GripVertical, Plus } from "lucide-react";
-import { useId, useState, type FormEvent, type ReactNode } from "react";
+import {
+  useId,
+  useState,
+  type CSSProperties,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
@@ -15,6 +21,16 @@ import { Card } from "@/shared/ui/card";
 import { Input } from "@/shared/ui/input";
 
 import type { CreateStatusInput, StatusRead } from "../api/funnels-api";
+
+const statusRowClassName =
+  "flex min-w-0 items-center rounded-xl border border-transparent not-data-selected:hover:bg-subtle data-selected:border-[color:color-mix(in_srgb,var(--status-accent)_40%,transparent)] data-selected:bg-[var(--status-soft)]";
+
+function statusRowColors(color: StatusRead["color"]): CSSProperties {
+  return {
+    "--status-accent": `var(--funnel-${color})`,
+    "--status-soft": `var(--funnel-${color}-soft)`,
+  } as CSSProperties;
+}
 
 function StatusLink({
   status,
@@ -30,18 +46,13 @@ function StatusLink({
   return (
     <Link
       aria-current={selected ? "page" : undefined}
-      className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 text-sm font-medium focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
+      className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 text-sm font-medium focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand aria-[current=page]:font-semibold"
       onClick={onSelect}
       to={to}
     >
       <span
         aria-hidden="true"
-        className={cn(
-          "grid size-6 shrink-0 place-items-center rounded-full text-xs font-semibold tabular-nums",
-          selected
-            ? "bg-brand-fill text-on-brand"
-            : "bg-subtle text-muted-strong",
-        )}
+        className="grid size-6 shrink-0 place-items-center rounded-full bg-[color:color-mix(in_srgb,var(--status-accent)_25%,var(--ui-surface))] text-xs font-semibold text-[color:color-mix(in_srgb,var(--status-accent)_42%,var(--ui-ink))] tabular-nums"
       >
         {status.position + 1}
       </span>
@@ -75,13 +86,12 @@ function SortableStatus({
   return (
     <li
       className={cn(
-        "flex min-w-0 items-center rounded-xl border",
-        selected
-          ? "border-brand-20 bg-brand-soft text-brand-strong"
-          : "border-transparent hover:bg-subtle",
-        isDragging && "bg-surface shadow-md",
+        statusRowClassName,
+        isDragging && "bg-surface shadow-md data-selected:bg-surface",
       )}
+      data-selected={selected || undefined}
       ref={ref}
+      style={statusRowColors(status.color)}
     >
       <button
         aria-label={t("moveStatus", { name: status.name })}
@@ -178,8 +188,13 @@ export function FunnelStatusList({
         type="button"
       >
         <span className="shrink-0">{t("statuses")}</span>
-        <span className="min-w-0 flex-1 truncate text-right font-normal text-ink-70">
-          {activeStatus.name}
+        <span className="ml-auto flex min-w-0 items-center gap-1.5 font-normal text-ink-70">
+          <span
+            aria-hidden="true"
+            className="size-2 shrink-0 rounded-full"
+            style={{ backgroundColor: `var(--funnel-${activeStatus.color})` }}
+          />
+          <span className="min-w-0 truncate">{activeStatus.name}</span>
         </span>
         <ChevronDown
           aria-hidden="true"
@@ -215,12 +230,9 @@ export function FunnelStatusList({
             <ol className="space-y-1">
               {entry && (
                 <li
-                  className={cn(
-                    "flex min-w-0 items-center rounded-xl border",
-                    activeStatus.id === entry.id
-                      ? "border-brand-20 bg-brand-soft text-brand-strong"
-                      : "border-transparent hover:bg-subtle",
-                  )}
+                  className={statusRowClassName}
+                  data-selected={activeStatus.id === entry.id || undefined}
+                  style={statusRowColors(entry.color)}
                 >
                   <span
                     className="grid size-8 shrink-0 place-items-center text-muted"
