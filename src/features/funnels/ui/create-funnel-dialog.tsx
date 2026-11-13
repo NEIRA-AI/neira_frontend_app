@@ -5,10 +5,8 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 
-import type { FunnelRead, StatusRead } from "../api/funnels-api";
-import { deletionErrorKey } from "../model/deletion-error";
+import type { StatusRead } from "../api/funnels-api";
 import { useCreateFunnel } from "../model/use-create-funnel";
-import { useUpdateFunnel } from "../model/use-update-funnel";
 import { FunnelDialog } from "./funnel-dialog";
 import { StatusColorPicker } from "./status-color-picker";
 
@@ -16,7 +14,6 @@ type StatusColor = StatusRead["color"];
 
 type DraftStatus = {
   key: string;
-  id?: string;
   name: string;
   description: string;
   classification_instructions?: string;
@@ -60,41 +57,21 @@ function initialStatuses(): DraftStatus[] {
   }));
 }
 
-function statusesFromFunnel(funnel: FunnelRead): DraftStatus[] {
-  return [...funnel.statuses]
-    .sort((left, right) => left.position - right.position)
-    .map((status) => ({
-      key: status.id,
-      id: status.id,
-      name: status.name,
-      description: status.description ?? "",
-      classification_instructions: status.classification_instructions ?? "",
-      color: status.color,
-    }));
-}
-
-export function FunnelEditorDialog({
+export function CreateFunnelDialog({
   workspaceId,
-  funnel,
   onClose,
   onSaved,
 }: {
   workspaceId: string;
-  funnel?: FunnelRead;
   onClose: () => void;
   onSaved: (id: string) => void;
 }) {
   const { t } = useTranslation("funnels");
   const create = useCreateFunnel(workspaceId);
-  const update = useUpdateFunnel(workspaceId);
-  const [name, setName] = useState(() => funnel?.name ?? "");
-  const [statuses, setStatuses] = useState(() =>
-    funnel ? statusesFromFunnel(funnel) : initialStatuses(),
-  );
+  const [name, setName] = useState("");
+  const [statuses, setStatuses] = useState(initialStatuses);
   const [submitted, setSubmitted] = useState(false);
-  const busy = create.isPending || update.isPending;
-  const failed = funnel ? update.isError : create.isError;
-  const errorKey = deletionErrorKey(funnel ? update.error : create.error);
+  const busy = create.isPending;
 
   const validName = name.trim().length > 0;
   const validStatuses =
@@ -127,7 +104,6 @@ export function FunnelEditorDialog({
       const changes = {
         name: name.trim(),
         statuses: statuses.map((status) => ({
-          ...(status.id ? { id: status.id } : {}),
           name: status.name.trim(),
           description: status.description.trim() || null,
           classification_instructions:
@@ -135,9 +111,7 @@ export function FunnelEditorDialog({
           color: status.color,
         })),
       };
-      const saved = funnel
-        ? await update.mutateAsync({ id: funnel.id, ...changes })
-        : await create.mutateAsync(changes);
+      const saved = await create.mutateAsync(changes);
       onSaved(saved.id);
     } catch {
       // The request error is shown below the form.
@@ -147,11 +121,9 @@ export function FunnelEditorDialog({
   return (
     <FunnelDialog
       busy={busy}
-      description={
-        funnel ? t("configureFunnelDescription") : t("createFunnelDescription")
-      }
+      description={t("createFunnelDescription")}
       onClose={onClose}
-      title={funnel ? t("configureFunnelTitle") : t("createFunnelTitle")}
+      title={t("createFunnelTitle")}
       wide
     >
       <form className="mt-6 space-y-6" noValidate onSubmit={submit}>
@@ -362,13 +334,9 @@ export function FunnelEditorDialog({
             {t("addAnotherStatus")}
           </Button>
         </div>
-        {failed && (
+        {create.isError && (
           <p className="text-sm text-danger" role="alert">
-            {t(
-              errorKey === "openInquiries"
-                ? "statusHasOpenInquiries"
-                : errorKey,
-            )}
+            {t("actionError")}
           </p>
         )}
         <div className="flex justify-end gap-3 border-t border-line pt-4">
@@ -376,7 +344,7 @@ export function FunnelEditorDialog({
             {t("cancel")}
           </Button>
           <Button disabled={busy} type="submit">
-            {t(funnel ? "save" : "create")}
+            {t("create")}
           </Button>
         </div>
       </form>

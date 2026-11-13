@@ -1,4 +1,7 @@
+import { statusAutomationTranslations } from "./status-automation-translations";
+
 const ru = {
+  ...statusAutomationTranslations.ru,
   classificationInstructions: "Когда назначать этот статус (для AI)",
   classificationPlaceholder:
     "Например: клиент подтвердил интерес и спросил о стоимости или условиях покупки",
@@ -87,8 +90,30 @@ const ru = {
     "Настройте этапы до создания. Первый статус будет входящим.",
   configureFunnel: "Настроить воронку",
   configureFunnelTitle: "Настройка воронки",
-  configureFunnelDescription:
-    "Измените название и этапы. Первый статус будет входящим.",
+  backToFunnels: "Вернуться к доске воронки",
+  loadingFunnel: "Загружаем воронку…",
+  funnelUnavailable: "Воронка недоступна в этом пространстве.",
+  statusUnavailable: "Этап или его вкладка недоступны.",
+  renameFunnel: "Переименовать воронку",
+  statusListTitle: "Этапы воронки",
+  statusListDragHelp: "Перетащите за ручку, чтобы изменить порядок.",
+  newStatusName: "Название нового статуса",
+  statusCreateError: "Не удалось добавить статус. Попробуйте ещё раз.",
+  statusPosition: "Этап {{position}} из {{count}}",
+  statusActions: "Действия со статусом",
+  statusSections: "Вкладки статуса",
+  statusGeneralTab: "Основное",
+  statusFollowUpTab: "Follow-up",
+  statusHandoffTab: "Хэнд-оф",
+  statusDescription: "Описание статуса",
+  entryStatusTitle: "Входящий статус",
+  makeEntryHelp: "Новые обращения будут попадать в этот статус.",
+  statusUnsaved: "Есть несохранённые изменения",
+  statusSaving: "Сохраняем…",
+  statusSaved: "Изменения сохранены",
+  discardChangesTitle: "Уйти без сохранения?",
+  discardChangesDescription: "Правки на текущем экране будут потеряны.",
+  discardChanges: "Уйти без сохранения",
   statuses: "Статусы",
   statusCount: "{{count}} статусов",
   addAnotherStatus: "Добавить статус",
@@ -104,9 +129,6 @@ const ru = {
   linkedChannelsWillStop:
     "Подключённые каналы ({{count}}) остановятся, а сохранённые доступы будут удалены. Чтобы возобновить работу, переподключите их.",
   deleteLastFunnel: "Последнюю воронку пространства удалить нельзя.",
-  editStatusTitle: "Изменить статус",
-  editStatusDescription:
-    "Название и описание этапа можно менять в любое время.",
   deleteStatusTitle: "Удалить статус?",
   deleteStatusDescription:
     "Статус исчезнет с доски, но его история сохранится. Чтобы удалить входящий статус, сначала назначьте другой входящим.",
@@ -121,6 +143,7 @@ const ru = {
 } as const;
 
 const en = {
+  ...statusAutomationTranslations.en,
   classificationInstructions: "When to assign this status (for AI)",
   classificationPlaceholder:
     "For example: the client confirmed interest and asked about pricing or purchase terms",
@@ -208,8 +231,30 @@ const en = {
     "Configure stages before creating. The first status is the entry stage.",
   configureFunnel: "Configure funnel",
   configureFunnelTitle: "Configure funnel",
-  configureFunnelDescription:
-    "Edit the name and stages. The first status will be the entry stage.",
+  backToFunnels: "Back to the funnel board",
+  loadingFunnel: "Loading funnel…",
+  funnelUnavailable: "This funnel is unavailable in this workspace.",
+  statusUnavailable: "This stage or tab is unavailable.",
+  renameFunnel: "Rename funnel",
+  statusListTitle: "Funnel stages",
+  statusListDragHelp: "Drag by the handle to change the order.",
+  newStatusName: "New status name",
+  statusCreateError: "Could not add the status. Please try again.",
+  statusPosition: "Stage {{position}} of {{count}}",
+  statusActions: "Status actions",
+  statusSections: "Status sections",
+  statusGeneralTab: "General",
+  statusFollowUpTab: "Follow-up",
+  statusHandoffTab: "Handoff",
+  statusDescription: "Status description",
+  entryStatusTitle: "Entry status",
+  makeEntryHelp: "New inquiries will start in this status.",
+  statusUnsaved: "You have unsaved changes",
+  statusSaving: "Saving…",
+  statusSaved: "Changes saved",
+  discardChangesTitle: "Leave without saving?",
+  discardChangesDescription: "Edits on this screen will be lost.",
+  discardChanges: "Leave without saving",
   statuses: "Statuses",
   statusCount: "{{count}} statuses",
   addAnotherStatus: "Add status",
@@ -225,9 +270,6 @@ const en = {
   linkedChannelsWillStop:
     "Connected channels ({{count}}) will stop and their saved access will be removed. Reconnect them to resume operation.",
   deleteLastFunnel: "The last funnel in a workspace cannot be deleted.",
-  editStatusTitle: "Edit status",
-  editStatusDescription:
-    "You can change this stage’s name and description at any time.",
   deleteStatusTitle: "Delete status?",
   deleteStatusDescription:
     "This status will leave the board, but its history will be kept. Assign another entry status before deleting this one.",

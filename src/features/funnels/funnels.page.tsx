@@ -2,9 +2,11 @@ import axios from "axios";
 import { Plus, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate, useSearchParams } from "react-router";
 
 import { useAuth } from "@/features/auth";
 import { isRevisionConflict } from "@/shared/api/revision-conflict";
+import { funnelSettingsPath, funnelStatusPath } from "@/shared/config/routes";
 import { Button } from "@/shared/ui/button";
 
 import type { StatusRead } from "./api/funnels-api";
@@ -18,15 +20,12 @@ import { useReorderStatuses } from "./model/use-reorder-statuses";
 import { DeleteFunnelDialog } from "./ui/delete-funnel-dialog";
 import { DeleteStatusDialog } from "./ui/delete-status-dialog";
 import { FunnelBoard } from "./ui/funnel-board";
-import { FunnelEditorDialog } from "./ui/funnel-editor-dialog";
+import { CreateFunnelDialog } from "./ui/create-funnel-dialog";
 import { FunnelToolbar } from "./ui/funnel-toolbar";
-import { StatusDialog } from "./ui/status-dialog";
 
 type ActiveDialog =
   | { kind: "createFunnel" }
-  | { kind: "configureFunnel" }
   | { kind: "deleteFunnel" }
-  | { kind: "editStatus"; status: StatusRead }
   | { kind: "deleteStatus"; status: StatusRead }
   | null;
 
@@ -57,6 +56,8 @@ function stateErrorReason(error: unknown): InquiryActionError["reason"] {
 function FunnelsPage() {
   const { t } = useTranslation("funnels");
   const { workspaceId, workspaces } = useAuth();
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const selectedWorkspace = workspaces.find(
     (workspace) => workspace.id === workspaceId,
   );
@@ -65,7 +66,6 @@ function FunnelsPage() {
     canEdit ||
     selectedWorkspace?.role === "admin" ||
     selectedWorkspace?.role === "manager";
-  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [inquiryFilter, setInquiryFilter] = useState<InquiryFilter>("all");
   const [dialog, setDialog] = useState<ActiveDialog>(null);
   const [actionError, setActionError] = useState(false);
@@ -77,7 +77,9 @@ function FunnelsPage() {
   const moveInquiry = useMoveInquiry(workspaceId ?? "");
   const changeInquiryState = useChangeInquiryState(workspaceId ?? "");
   const funnels = funnelsQuery.data ?? [];
-  const funnel = funnels.find((item) => item.id === selectedId) ?? funnels[0];
+  const funnel =
+    funnels.find((item) => item.id === searchParams.get("funnel")) ??
+    funnels[0];
   const inquiriesQuery = useListFunnelInquiries(
     workspaceId ?? "",
     funnel?.id ?? "",
@@ -90,8 +92,16 @@ function FunnelsPage() {
   const boardBusy =
     actionBusy || moveInquiry.isPending || changeInquiryState.isPending;
 
-  function selectFunnel(id: string) {
-    setSelectedId(id);
+  function selectFunnel(id: string | null) {
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (id) next.set("funnel", id);
+        else next.delete("funnel");
+        return next;
+      },
+      { replace: true },
+    );
     setActionError(false);
     setInquiryActionError(null);
     setDialog(null);
@@ -214,7 +224,9 @@ function FunnelsPage() {
             inquiryFilter={inquiryFilter}
             funnel={funnel}
             funnels={funnels}
-            onConfigureFunnel={() => setDialog({ kind: "configureFunnel" })}
+            onConfigureFunnel={() =>
+              void navigate(funnelSettingsPath(funnel.id))
+            }
             onCreateFunnel={() => setDialog({ kind: "createFunnel" })}
             onDeleteFunnel={() => setDialog({ kind: "deleteFunnel" })}
             onInquiryFilterChange={(filter) => {
@@ -299,7 +311,9 @@ function FunnelsPage() {
             loadingMoreInquiries={inquiriesQuery.isFetchingNextPage}
             onLoadMoreInquiries={() => void inquiriesQuery.fetchNextPage()}
             onDelete={(status) => setDialog({ kind: "deleteStatus", status })}
-            onEdit={(status) => setDialog({ kind: "editStatus", status })}
+            onEdit={(status) =>
+              void navigate(funnelStatusPath(funnel.id, status.id))
+            }
             onMakeEntry={(status) => void changeEntry(status)}
             onMoveInquiry={(inquiry, status) =>
               void moveInquiryToStatus(inquiry, status)
@@ -326,20 +340,9 @@ function FunnelsPage() {
       )}
 
       {workspaceId && dialog?.kind === "createFunnel" && (
-        <FunnelEditorDialog
+        <CreateFunnelDialog
           onClose={() => setDialog(null)}
-          onSaved={(id) => {
-            setSelectedId(id);
-            setDialog(null);
-          }}
-          workspaceId={workspaceId}
-        />
-      )}
-      {workspaceId && funnel && dialog?.kind === "configureFunnel" && (
-        <FunnelEditorDialog
-          funnel={funnel}
-          onClose={() => setDialog(null)}
-          onSaved={() => setDialog(null)}
+          onSaved={selectFunnel}
           workspaceId={workspaceId}
         />
       )}
@@ -347,18 +350,7 @@ function FunnelsPage() {
         <DeleteFunnelDialog
           funnel={funnel}
           onClose={() => setDialog(null)}
-          onDeleted={() => {
-            setSelectedId(null);
-            setDialog(null);
-          }}
-          workspaceId={workspaceId}
-        />
-      )}
-      {workspaceId && funnel && dialog?.kind === "editStatus" && (
-        <StatusDialog
-          funnel={funnel}
-          onClose={() => setDialog(null)}
-          status={dialog.status}
+          onDeleted={() => selectFunnel(null)}
           workspaceId={workspaceId}
         />
       )}

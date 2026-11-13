@@ -159,6 +159,13 @@ export const router = createBrowserRouter([
                     lazy: () => import("@/features/funnels/funnels.page"),
                   },
                   {
+                    path: ROUTES.FUNNEL_SETTINGS,
+                    lazy: () =>
+                      import("@/features/funnels/funnel-settings.page"),
+                    // The parent renders the editor using the selected stage and tab.
+                    children: [{ path: ROUTES.FUNNEL_STATUS, element: null }],
+                  },
+                  {
                     path: ROUTES.MESSAGES,
                     lazy: () => import("@/features/chats/chats.page"),
                   },

@@ -12,11 +12,13 @@ export function DeleteStatusDialog({
   status,
   workspaceId,
   onClose,
+  onDeleted,
 }: {
   funnel: FunnelRead;
   status: StatusRead;
   workspaceId: string;
   onClose: () => void;
+  onDeleted?: () => void;
 }) {
   const { t } = useTranslation("funnels");
   const remove = useDeleteStatus(workspaceId);
@@ -28,6 +30,7 @@ export function DeleteStatusDialog({
     try {
       await remove.mutateAsync({ funnelId: funnel.id, statusId: status.id });
       onClose();
+      onDeleted?.();
     } catch {
       // The request error is shown in the dialog.
     }

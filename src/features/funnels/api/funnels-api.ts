@@ -7,6 +7,8 @@ export type FunnelDeletionImpact =
   components["schemas"]["FunnelDeletionImpact"];
 export type CreateFunnelInput = components["schemas"]["FunnelCreate"];
 export type UpdateFunnelInput = components["schemas"]["FunnelUpdate"];
+export type CreateStatusInput = components["schemas"]["StatusCreate"];
+export type UpdateStatusInput = components["schemas"]["StatusUpdate"];
 
 export const funnelsQueryKey = (workspaceId: string) =>
   ["private", "funnels", workspaceId] as const;
@@ -61,20 +63,29 @@ export async function getFunnelDeletionImpact(
   return data;
 }
 
-export async function updateStatus(
-  input: {
-    funnelId: string;
-    statusId: string;
-  } & components["schemas"]["StatusUpdate"],
-): Promise<FunnelRead> {
+export async function createStatus({
+  funnelId,
+  ...status
+}: { funnelId: string } & CreateStatusInput): Promise<FunnelRead> {
+  const { data } = await api.post<FunnelRead>(
+    `/funnels/${encodeURIComponent(funnelId)}/statuses`,
+    status,
+    { workspace: true },
+  );
+  return data;
+}
+
+export async function updateStatus({
+  funnelId,
+  statusId,
+  ...changes
+}: {
+  funnelId: string;
+  statusId: string;
+} & UpdateStatusInput): Promise<FunnelRead> {
   const { data } = await api.patch<FunnelRead>(
-    `/funnels/${encodeURIComponent(input.funnelId)}/statuses/${encodeURIComponent(input.statusId)}`,
-    {
-      name: input.name,
-      description: input.description ?? null,
-      classification_instructions: input.classification_instructions,
-      color: input.color,
-    },
+    `/funnels/${encodeURIComponent(funnelId)}/statuses/${encodeURIComponent(statusId)}`,
+    changes,
     { workspace: true },
   );
   return data;

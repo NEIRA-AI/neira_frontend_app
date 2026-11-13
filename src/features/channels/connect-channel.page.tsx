@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 
 import { useAuth } from "@/features/auth";
-import { FunnelEditorDialog, useListFunnels } from "@/features/funnels";
+import { CreateFunnelDialog, useListFunnels } from "@/features/funnels";
 import { ROUTES } from "@/shared/config/routes";
 import { Button } from "@/shared/ui/button";
 
@@ -127,7 +127,7 @@ function ConnectChannelPage() {
         />
       )}
       {workspaceId && createFunnelOpen && (
-        <FunnelEditorDialog
+        <CreateFunnelDialog
           onClose={() => setCreateFunnelOpen(false)}
           onSaved={(id) => {
             flow.setFunnelId(id);

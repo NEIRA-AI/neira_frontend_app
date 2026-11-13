@@ -24,6 +24,9 @@ export const ROUTES = {
   CHANNELS_CONNECT: "/channels/connect",
   CHANNEL_DETAILS: "/channels/:channelId",
   FUNNELS: "/funnels",
+  FUNNEL_SETTINGS: "/funnels/:funnelId/settings",
+  FUNNEL_STATUS:
+    "/funnels/:funnelId/settings/statuses/:statusId/:statusSection?",
   MESSAGES: "/messages",
   MESSAGE_CONVERSATION: "/messages/:conversationId",
   NOTIFICATIONS: "/notifications",
@@ -38,6 +41,19 @@ export const AGENT_SECTIONS = [
   "statistics",
 ] as const;
 export type AgentSection = (typeof AGENT_SECTIONS)[number];
+
+export const FUNNEL_STATUS_SECTIONS = [
+  "general",
+  "follow-up",
+  "handoff",
+] as const;
+export type FunnelStatusSection = (typeof FUNNEL_STATUS_SECTIONS)[number];
+
+export function isFunnelStatusSection(
+  value: string,
+): value is FunnelStatusSection {
+  return FUNNEL_STATUS_SECTIONS.some((section) => section === value);
+}
 
 export function isAgentSection(
   value: string | undefined,
@@ -61,6 +77,14 @@ export type PathParams = {
   };
   [ROUTES.CONTACT_DETAILS]: {
     contactId: string;
+  };
+  [ROUTES.FUNNEL_SETTINGS]: {
+    funnelId: string;
+  };
+  [ROUTES.FUNNEL_STATUS]: {
+    funnelId: string;
+    statusId: string;
+    statusSection?: FunnelStatusSection;
   };
   [ROUTES.INVITATION]: {
     token: string;
@@ -94,6 +118,26 @@ export function channelDetailsPath(channelId: string) {
 
 export function contactDetailsPath(contactId: string) {
   return generatePath(ROUTES.CONTACT_DETAILS, { contactId });
+}
+
+export function funnelBoardPath(funnelId: string) {
+  return `${ROUTES.FUNNELS}?${new URLSearchParams({ funnel: funnelId })}`;
+}
+
+export function funnelSettingsPath(funnelId: string) {
+  return generatePath(ROUTES.FUNNEL_SETTINGS, { funnelId });
+}
+
+export function funnelStatusPath(
+  funnelId: string,
+  statusId: string,
+  section: FunnelStatusSection = "general",
+) {
+  return generatePath(ROUTES.FUNNEL_STATUS, {
+    funnelId,
+    statusId,
+    statusSection: section === "general" ? null : section,
+  });
 }
 
 export function messageConversationPath(conversationId: string) {
