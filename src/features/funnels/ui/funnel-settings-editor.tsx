@@ -29,6 +29,7 @@ import type {
   StatusRead,
   UpdateStatusInput,
 } from "../api/funnels-api";
+import type { FollowUpConfigurationDraft } from "../model/follow-up-draft";
 import { useCreateStatus } from "../model/use-create-status";
 import { useMakeEntryStatus } from "../model/use-make-entry-status";
 import { useReorderStatuses } from "../model/use-reorder-statuses";
@@ -60,11 +61,13 @@ export function FunnelSettingsEditor({
   status,
   section,
   workspaceId,
+  workspaceTimezone,
 }: {
   funnel: FunnelRead;
   status: StatusRead;
   section: FunnelStatusSection;
   workspaceId: string;
+  workspaceTimezone: string;
 }) {
   const { t } = useTranslation("funnels");
   const navigate = useNavigate();
@@ -73,6 +76,10 @@ export function FunnelSettingsEditor({
   const [statusDraft, setStatusDraft] = useState<{
     id: string;
     fields: UpdateStatusInput;
+  }>();
+  const [followUpDraft, setFollowUpDraft] = useState<{
+    statusId: string;
+    configurations: FollowUpConfigurationDraft[];
   }>();
   const [deleteStatusId, setDeleteStatusId] = useState<string | null>(null);
   const removedStatusId = useRef<string | null>(null);
@@ -98,6 +105,9 @@ export function FunnelSettingsEditor({
     (field) =>
       draft[field] !== undefined && draft[field] !== (status[field] ?? ""),
   );
+  const followUpConfigurations =
+    followUpDraft?.statusId === status.id ? followUpDraft.configurations : [];
+  const followUpDirty = followUpConfigurations.length > 0;
   const settingsPath = funnelSettingsPath(funnel.id);
   const canDelete = !status.is_entry && funnel.statuses.length > 1;
 
@@ -110,13 +120,14 @@ export function FunnelSettingsEditor({
       sameFunnel && (next?.statusId ?? funnel.statuses[0]?.id) === status.id;
     return (
       (nameDirty && !sameFunnel) ||
-      ((statusDirty || handoff.dirty) &&
+      ((statusDirty || handoff.dirty || followUpDirty) &&
         !sameStatus &&
         removedStatusId.current !== status.id)
     );
   });
   useBeforeUnload((event) => {
-    if (nameDirty || statusDirty || handoff.dirty) event.preventDefault();
+    if (nameDirty || statusDirty || handoff.dirty || followUpDirty)
+      event.preventDefault();
   });
 
   async function saveFunnelName(event: FormEvent<HTMLFormElement>) {
@@ -354,11 +365,6 @@ export function FunnelSettingsEditor({
                 </Link>
               ))}
             </nav>
-            {section === "follow-up" && (
-              <p className="px-4 pt-4 text-sm leading-5 text-ink-70 sm:px-6">
-                {t("statusPreviewOnly")}
-              </p>
-            )}
             <div hidden={section !== "general"}>
               <StatusGeneralForm
                 busy={busy}
@@ -397,7 +403,13 @@ export function FunnelSettingsEditor({
               />
             </div>
             <div hidden={section !== "follow-up"}>
-              <StatusFollowUpPreview />
+              <StatusFollowUpPreview
+                configurations={followUpConfigurations}
+                onChange={(configurations) =>
+                  setFollowUpDraft({ statusId: status.id, configurations })
+                }
+                timezone={workspaceTimezone}
+              />
             </div>
             <div hidden={section !== "handoff"}>
               <StatusHandoffForm handoff={handoff} stageName={status.name} />
@@ -421,6 +433,7 @@ export function FunnelSettingsEditor({
             ) {
               removedStatusId.current = status.id;
               setStatusDraft(undefined);
+              setFollowUpDraft(undefined);
               handoff.reset();
               void navigate(settingsPath, { replace: true });
             }
@@ -443,6 +456,7 @@ export function FunnelSettingsEditor({
             <Button
               onClick={() => {
                 setStatusDraft(undefined);
+                setFollowUpDraft(undefined);
                 handoff.reset();
                 blocker.proceed();
               }}

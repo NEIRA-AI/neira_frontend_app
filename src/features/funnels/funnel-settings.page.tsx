@@ -44,6 +44,7 @@ function FunnelSettingsPage() {
         section={statusSection}
         status={status}
         workspaceId={workspace.id}
+        workspaceTimezone={workspace.timezone}
       />
     );
   }

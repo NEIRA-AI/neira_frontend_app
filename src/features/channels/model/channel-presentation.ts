@@ -1,5 +1,6 @@
-import telegramIcon from "../assets/telegram.png";
-import vkIcon from "../assets/vk.svg";
+import telegramIcon from "@/shared/assets/channel-logos/telegram.png";
+import vkIcon from "@/shared/assets/channel-logos/vk.svg";
+
 import type { ChannelProvider, ChannelRead } from "../api/channels-api";
 
 export const channelProviders = [

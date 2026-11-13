@@ -2,13 +2,12 @@ import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
+import telegramIcon from "@/shared/assets/channel-logos/telegram.png";
+import vkIcon from "@/shared/assets/channel-logos/vk.svg";
 import channelsIcon from "@/shared/assets/channels.svg";
 import { ROUTES } from "@/shared/config/routes";
 import { Button } from "@/shared/ui/button";
 import { MaskIcon } from "@/shared/ui/mask-icon";
-
-import telegramIcon from "../assets/telegram.png";
-import vkIcon from "../assets/vk.svg";
 
 const socialIcons = [telegramIcon, vkIcon];
 
