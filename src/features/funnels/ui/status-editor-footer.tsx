@@ -7,30 +7,24 @@ export function StatusEditorFooter({
   dirty,
   disabled,
   busy = false,
-  preview = false,
+  sticky = false,
   saved = false,
   onCancel,
 }: {
   dirty: boolean;
   disabled?: boolean;
   busy?: boolean;
-  preview?: boolean;
+  sticky?: boolean;
   saved?: boolean;
   onCancel: () => void;
 }) {
   const { t } = useTranslation("funnels");
-  const status = preview
-    ? t("statusPreviewOnly")
-    : saved
-      ? t("statusSaved")
-      : dirty
-        ? t("statusUnsaved")
-        : "";
+  const status = saved ? t("statusSaved") : dirty ? t("statusUnsaved") : "";
   return (
     <footer
       className={cn(
         "flex flex-wrap items-center justify-end gap-x-4 gap-y-3 border-t border-line px-4 py-4 sm:px-6",
-        preview &&
+        sticky &&
           "rounded-b-2xl bg-surface @min-[570px]/stage:sticky @min-[570px]/stage:bottom-0 @min-[570px]/stage:z-10",
       )}
     >
@@ -41,10 +35,7 @@ export function StatusEditorFooter({
         <Button disabled={!dirty || busy} onClick={onCancel} variant="outline">
           {t("cancel")}
         </Button>
-        <Button
-          disabled={preview || disabled || !dirty || busy}
-          type={preview ? "button" : "submit"}
-        >
+        <Button disabled={disabled || !dirty || busy} type="submit">
           {busy ? t("statusSaving") : t("save")}
         </Button>
       </div>

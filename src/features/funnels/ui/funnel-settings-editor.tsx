@@ -29,17 +29,17 @@ import type {
   StatusRead,
   UpdateStatusInput,
 } from "../api/funnels-api";
-import type { FollowUpConfigurationDraft } from "../model/follow-up-draft";
 import { useCreateStatus } from "../model/use-create-status";
 import { useMakeEntryStatus } from "../model/use-make-entry-status";
 import { useReorderStatuses } from "../model/use-reorder-statuses";
 import { useStatusHandoff } from "../model/use-status-handoff";
+import { useStatusFollowUp } from "../model/use-status-follow-up";
 import { useUpdateFunnel } from "../model/use-update-funnel";
 import { useUpdateStatus } from "../model/use-update-status";
 import { DeleteStatusDialog } from "./delete-status-dialog";
 import { FunnelDialog } from "./funnel-dialog";
 import { FunnelStatusList } from "./funnel-status-list";
-import { StatusFollowUpPreview } from "./status-follow-up-preview";
+import { StatusFollowUpForm } from "./status-follow-up-form";
 import { StatusGeneralForm } from "./status-general-form";
 import { StatusHandoffForm } from "./status-handoff-form";
 
@@ -77,10 +77,6 @@ export function FunnelSettingsEditor({
     id: string;
     fields: UpdateStatusInput;
   }>();
-  const [followUpDraft, setFollowUpDraft] = useState<{
-    statusId: string;
-    configurations: FollowUpConfigurationDraft[];
-  }>();
   const [deleteStatusId, setDeleteStatusId] = useState<string | null>(null);
   const removedStatusId = useRef<string | null>(null);
   const rename = useUpdateFunnel(workspaceId);
@@ -90,6 +86,12 @@ export function FunnelSettingsEditor({
   const makeEntry = useMakeEntryStatus(workspaceId);
   const handoff = useStatusHandoff({
     active: section === "handoff",
+    funnelId: funnel.id,
+    statusId: status.id,
+    workspaceId,
+  });
+  const followUp = useStatusFollowUp({
+    active: section === "follow-up",
     funnelId: funnel.id,
     statusId: status.id,
     workspaceId,
@@ -105,9 +107,6 @@ export function FunnelSettingsEditor({
     (field) =>
       draft[field] !== undefined && draft[field] !== (status[field] ?? ""),
   );
-  const followUpConfigurations =
-    followUpDraft?.statusId === status.id ? followUpDraft.configurations : [];
-  const followUpDirty = followUpConfigurations.length > 0;
   const settingsPath = funnelSettingsPath(funnel.id);
   const canDelete = !status.is_entry && funnel.statuses.length > 1;
 
@@ -120,13 +119,13 @@ export function FunnelSettingsEditor({
       sameFunnel && (next?.statusId ?? funnel.statuses[0]?.id) === status.id;
     return (
       (nameDirty && !sameFunnel) ||
-      ((statusDirty || handoff.dirty || followUpDirty) &&
+      ((statusDirty || handoff.dirty || followUp.dirty) &&
         !sameStatus &&
         removedStatusId.current !== status.id)
     );
   });
   useBeforeUnload((event) => {
-    if (nameDirty || statusDirty || handoff.dirty || followUpDirty)
+    if (nameDirty || statusDirty || handoff.dirty || followUp.dirty)
       event.preventDefault();
   });
 
@@ -403,11 +402,8 @@ export function FunnelSettingsEditor({
               />
             </div>
             <div hidden={section !== "follow-up"}>
-              <StatusFollowUpPreview
-                configurations={followUpConfigurations}
-                onChange={(configurations) =>
-                  setFollowUpDraft({ statusId: status.id, configurations })
-                }
+              <StatusFollowUpForm
+                followUp={followUp}
                 timezone={workspaceTimezone}
               />
             </div>
@@ -433,7 +429,7 @@ export function FunnelSettingsEditor({
             ) {
               removedStatusId.current = status.id;
               setStatusDraft(undefined);
-              setFollowUpDraft(undefined);
+              followUp.reset();
               handoff.reset();
               void navigate(settingsPath, { replace: true });
             }
@@ -456,7 +452,7 @@ export function FunnelSettingsEditor({
             <Button
               onClick={() => {
                 setStatusDraft(undefined);
-                setFollowUpDraft(undefined);
+                followUp.reset();
                 handoff.reset();
                 blocker.proceed();
               }}

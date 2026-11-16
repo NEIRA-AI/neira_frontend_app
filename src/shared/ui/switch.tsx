@@ -1,12 +1,14 @@
 import { cn } from "@/shared/lib/cn";
 
 export function Switch({
+  "aria-describedby": describedBy,
   checked,
   className,
   disabled,
   label,
   onCheckedChange,
 }: {
+  "aria-describedby"?: string;
   checked: boolean;
   className?: string;
   disabled?: boolean;
@@ -16,6 +18,7 @@ export function Switch({
   return (
     <button
       aria-checked={checked}
+      aria-describedby={describedBy}
       aria-label={label}
       className={cn(
         "inline-flex h-6 w-10 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50",

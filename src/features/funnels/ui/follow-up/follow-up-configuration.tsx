@@ -1,10 +1,8 @@
 import { Check, LockKeyhole, Plus, Trash2 } from "lucide-react";
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { TimezoneSelect } from "@/features/workspaces";
-import instagramIcon from "@/shared/assets/channel-logos/instagram.png";
-import maxIcon from "@/shared/assets/channel-logos/max.png";
 import telegramIcon from "@/shared/assets/channel-logos/telegram.png";
 import vkIcon from "@/shared/assets/channel-logos/vk.svg";
 import { cn } from "@/shared/lib/cn";
@@ -13,11 +11,13 @@ import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Switch } from "@/shared/ui/switch";
 
+import type { FollowUpChannelPolicy } from "../../api/funnels-api";
 import {
   createFollowUpStep,
-  followUpChannels,
+  followUpChannelLabels,
   followUpDelayUnits,
-  getFollowUpDelaySeconds,
+  getFollowUpTotalDelay,
+  hasEmptyFollowUpStep,
   type FollowUpChannel,
   type FollowUpChannelOwner,
   type FollowUpConfigurationDraft,
@@ -26,23 +26,59 @@ import { FollowUpStep } from "./follow-up-step";
 
 const channelIcons: Record<FollowUpChannel, string> = {
   telegram_bot: telegramIcon,
-  telegram_premium: telegramIcon,
-  telegram_personal: telegramIcon,
-  max_bot: maxIcon,
   vk_community: vkIcon,
-  meta_instagram: instagramIcon,
 };
 
-const instagramWindowSeconds = 24 * 60 * 60;
+function FollowUpSetting({
+  checked,
+  children,
+  description,
+  label,
+  onCheckedChange,
+}: {
+  checked: boolean;
+  children?: ReactNode;
+  description: string;
+  label: string;
+  onCheckedChange: (checked: boolean) => void;
+}) {
+  const descriptionId = useId();
+
+  return (
+    <div className="p-3 sm:p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-sm leading-6 font-semibold">{label}</p>
+          <p className="mt-1 text-xs leading-5 text-ink-70" id={descriptionId}>
+            {description}
+          </p>
+        </div>
+        <Switch
+          aria-describedby={descriptionId}
+          checked={checked}
+          label={label}
+          onCheckedChange={onCheckedChange}
+        />
+      </div>
+      {children}
+    </div>
+  );
+}
 
 export function FollowUpConfiguration({
+  channelPolicies,
   configuration,
+  maxDelay,
+  newConfiguration,
   position,
   owners,
   onChange,
   onRemove,
 }: {
+  channelPolicies: FollowUpChannelPolicy[];
   configuration: FollowUpConfigurationDraft;
+  maxDelay: number;
+  newConfiguration: boolean;
   position: number;
   owners: ReadonlyMap<FollowUpChannel, FollowUpChannelOwner>;
   onChange: (configuration: FollowUpConfigurationDraft) => void;
@@ -54,16 +90,19 @@ export function FollowUpConfiguration({
     enabled,
     channels,
     steps,
+    oncePerStatus,
+    continueAfterOperatorReply,
     useSendingWindow,
     timezone,
     windowStart,
     windowEnd,
   } = configuration;
   const title = t("followUpConfiguration", { position });
-  const delays = steps.map(getFollowUpDelaySeconds);
-  const totalDelay = delays.every((delay) => delay !== null)
-    ? delays.reduce((total, delay) => total + delay, 0)
-    : null;
+  const totalDelay = getFollowUpTotalDelay(steps);
+  const limitedChannels = channelPolicies.filter(
+    ({ provider, reply_window_seconds }) =>
+      channels.includes(provider) && reply_window_seconds !== null,
+  );
   const conflicts = channels.some((channel) => {
     const owner = owners.get(channel);
     return owner && owner.id !== configuration.id;
@@ -96,7 +135,9 @@ export function FollowUpConfiguration({
           <h3 className="text-base font-semibold" id={`${id}-title`}>
             {title}
           </h3>
-          <Badge tone="brandSoft">{t("followUpNewConfiguration")}</Badge>
+          {newConfiguration && (
+            <Badge tone="brandSoft">{t("followUpNewConfiguration")}</Badge>
+          )}
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <span className="text-xs text-ink-70 sm:text-sm">
@@ -126,7 +167,7 @@ export function FollowUpConfiguration({
             {t("followUpChannels")}
           </legend>
           <div className="flex flex-wrap gap-2">
-            {followUpChannels.map(({ id: channel, label }) => {
+            {channelPolicies.map(({ provider: channel }) => {
               const owner = owners.get(channel);
               const otherPosition =
                 owner?.id === configuration.id ? undefined : owner?.position;
@@ -166,7 +207,7 @@ export function FollowUpConfiguration({
                     src={channelIcons[channel]}
                     width={16}
                   />
-                  <span>{t(label)}</span>
+                  <span>{t(followUpChannelLabels[channel])}</span>
                   {occupied ? (
                     <span className="inline-flex shrink-0 items-center gap-1 text-xs font-normal text-ink-70">
                       <LockKeyhole aria-hidden="true" className="size-3" />
@@ -185,11 +226,19 @@ export function FollowUpConfiguration({
               {t("followUpActivationConflict")}
             </p>
           )}
-          {!channels.length && (
+          {enabled && !channels.length && (
             <p className="text-xs leading-5 text-ink-70">
               {t("followUpChannelRequired")}
             </p>
           )}
+          {limitedChannels.map(({ provider, reply_window_seconds }) => (
+            <p className="text-xs leading-5 text-warning-ink" key={provider}>
+              {t("followUpChannelWindow", {
+                channel: t(followUpChannelLabels[provider]),
+                duration: formatDuration(reply_window_seconds ?? 0),
+              })}
+            </p>
+          ))}
         </fieldset>
 
         <section className="space-y-3" aria-labelledby={`${id}-sequence`}>
@@ -240,73 +289,94 @@ export function FollowUpConfiguration({
             <Plus aria-hidden="true" className="size-4 shrink-0" />
             {t("followUpAddStep")}
           </Button>
-          {channels.includes("meta_instagram") &&
-            totalDelay !== null &&
-            totalDelay >= instagramWindowSeconds && (
-              <p
-                className="rounded-xl bg-warning-soft px-3 py-2.5 text-sm leading-5 text-warning-ink"
-                role="status"
-              >
-                {t("followUpInstagramWindow")}
+          {enabled && hasEmptyFollowUpStep(steps) && (
+            <p className="text-xs text-ink-70">
+              {t("followUpMessageRequired")}
+            </p>
+          )}
+          {totalDelay !== null && totalDelay > maxDelay && (
+            <p className="text-xs text-danger" role="status">
+              {t("followUpMaxDelay", { duration: formatDuration(maxDelay) })}
+            </p>
+          )}
+          {totalDelay !== null &&
+            limitedChannels.some(
+              ({ reply_window_seconds }) =>
+                totalDelay >= (reply_window_seconds ?? Infinity),
+            ) && (
+              <p className="text-xs text-danger" role="status">
+                {t("followUpDelayExceedsWindow")}
               </p>
             )}
         </section>
 
-        <section
-          className="rounded-xl border border-line bg-surface p-3 sm:p-4"
-          aria-labelledby={`${id}-window`}
+        <fieldset
+          aria-label={t("followUpBehavior")}
+          className="min-w-0 divide-y divide-line rounded-xl border border-line bg-surface"
         >
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <h4 className="text-sm font-semibold" id={`${id}-window`}>
-                {t("followUpWorkingHours")}
-              </h4>
-              <p className="mt-1 text-xs leading-5 text-ink-70">
-                {t("followUpWorkingHoursHelp")}
-              </p>
-            </div>
-            <Switch
-              checked={useSendingWindow}
-              label={t("followUpWorkingHours")}
-              onCheckedChange={(useSendingWindow) =>
-                patch({ useSendingWindow })
-              }
-            />
-          </div>
-          {useSendingWindow && (
-            <div className="mt-3 flex flex-wrap items-end gap-3">
-              <label className="grid min-w-0 gap-1.5 text-sm">
-                <span>{t("followUpWindowStart")}</span>
-                <Input
-                  className="min-h-10 w-auto px-2.5 tabular-nums"
-                  onChange={(event) =>
-                    patch({ windowStart: event.target.value })
-                  }
-                  type="time"
-                  value={windowStart}
-                />
-              </label>
-              <label className="grid min-w-0 gap-1.5 text-sm">
-                <span>{t("followUpWindowEnd")}</span>
-                <Input
-                  className="min-h-10 w-auto px-2.5 tabular-nums"
-                  onChange={(event) => patch({ windowEnd: event.target.value })}
-                  type="time"
-                  value={windowEnd}
-                />
-              </label>
-              <div className="grid min-w-0 basis-full gap-1.5 text-sm @min-[500px]/stage:flex-1">
-                <span>{t("followUpTimezone")}</span>
-                <TimezoneSelect
-                  ariaLabel={t("followUpTimezone")}
-                  className="min-h-10"
-                  onValueChange={(timezone) => patch({ timezone })}
-                  timezone={timezone}
-                />
+          <FollowUpSetting
+            checked={useSendingWindow}
+            description={t("followUpWorkingHoursHelp")}
+            label={t("followUpWorkingHours")}
+            onCheckedChange={(useSendingWindow) => patch({ useSendingWindow })}
+          >
+            {useSendingWindow && (
+              <div className="mt-3 flex flex-wrap items-end gap-3">
+                <label className="grid min-w-0 gap-1.5 text-sm">
+                  <span>{t("followUpWindowStart")}</span>
+                  <Input
+                    className="min-h-10 w-auto px-2.5 tabular-nums"
+                    onChange={(event) =>
+                      patch({ windowStart: event.target.value })
+                    }
+                    type="time"
+                    value={windowStart}
+                  />
+                </label>
+                <label className="grid min-w-0 gap-1.5 text-sm">
+                  <span>{t("followUpWindowEnd")}</span>
+                  <Input
+                    className="min-h-10 w-auto px-2.5 tabular-nums"
+                    onChange={(event) =>
+                      patch({ windowEnd: event.target.value })
+                    }
+                    type="time"
+                    value={windowEnd}
+                  />
+                </label>
+                <div className="grid min-w-0 basis-full gap-1.5 text-sm @min-[500px]/stage:flex-1">
+                  <span>{t("followUpTimezone")}</span>
+                  <TimezoneSelect
+                    ariaLabel={t("followUpTimezone")}
+                    className="min-h-10"
+                    onValueChange={(timezone) => patch({ timezone })}
+                    timezone={timezone}
+                  />
+                </div>
               </div>
-            </div>
-          )}
-        </section>
+            )}
+            {useSendingWindow &&
+              (!windowStart || !windowEnd || windowStart === windowEnd) && (
+                <p className="mt-2 text-xs text-danger" role="status">
+                  {t("followUpInvalidWindow")}
+                </p>
+              )}
+          </FollowUpSetting>
+          <FollowUpSetting
+            checked={oncePerStatus}
+            description={t("followUpOncePerStatusHelp")}
+            label={t("followUpOncePerStatus")}
+            onCheckedChange={(oncePerStatus) => patch({ oncePerStatus })}
+          />
+          <FollowUpSetting
+            checked={continueAfterOperatorReply}
+            description={t("followUpContinueAfterOperatorReplyHelp")}
+            label={t("followUpContinueAfterOperatorReply")}
+            onCheckedChange={(continueAfterOperatorReply) =>
+              patch({ continueAfterOperatorReply })
+            }
+          />
+        </fieldset>
       </div>
     </article>
   );

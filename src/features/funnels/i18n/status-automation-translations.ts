@@ -1,7 +1,14 @@
 const ru = {
-  statusPreviewOnly: "Предпросмотр. Правки доступны до выхода с этапа.",
   followUpIntro:
-    "Follow-up напоминает о диалоге, если клиент перестал отвечать. Цепочка прерывается, когда клиент или оператор отвечает либо меняется статус обращения.",
+    "Отсчёт начинается после ответа агента в этом статусе. Ответ клиента и смена статуса всегда останавливают цепочку.",
+  followUpLoading: "Загружаем настройки Follow-up…",
+  followUpLoadError: "Не удалось загрузить настройки Follow-up.",
+  followUpRetry: "Попробовать снова",
+  followUpSaveError:
+    "Не удалось сохранить настройки Follow-up. Попробуйте ещё раз.",
+  followUpConflict:
+    "Настройки изменились. Загрузите сохранённую версию, чтобы продолжить.",
+  followUpReload: "Загрузить настройки",
   followUpEmpty: "Follow-up не настроен",
   followUpEmptyHelp:
     "Соберите цепочку сообщений для клиентов, которые перестали отвечать на этом этапе.",
@@ -21,16 +28,15 @@ const ru = {
   followUpActivationConflict:
     "Освободите занятые каналы или снимите их выбор, чтобы включить конфигурацию.",
   followUpTelegramBot: "Telegram-бот",
-  followUpTelegramPremium: "Telegram Premium",
-  followUpTelegramPersonal: "Личный Telegram",
-  followUpMaxBot: "MAX-бот",
   followUpVkCommunity: "VK-сообщество",
-  followUpInstagram: "Instagram",
-  followUpInstagramWindow:
-    "В Instagram окно автоответов длится 24 часа с последнего сообщения клиента. Эта цепочка может выйти за его пределы.",
+  followUpChannelWindow:
+    "{{channel}} · отправка доступна в течение {{duration}} с последнего сообщения клиента.",
+  followUpDelayExceedsWindow:
+    "Сократите задержки, чтобы цепочка укладывалась в окно канала.",
   followUpSequence: "Цепочка сообщений",
   followUpStep: "Сообщение {{position}}",
   followUpEmptyStep: "Сообщение не заполнено",
+  followUpMessageRequired: "Заполните все сообщения активной цепочки.",
   followUpRemoveStep: "Удалить сообщение {{position}}",
   followUpRemoveMessage: "Удалить сообщение",
   followUpAddStep: "Добавить сообщение",
@@ -42,6 +48,7 @@ const ru = {
   followUpDays: "дн",
   followUpImmediately: "Сразу",
   followUpInvalidDelay: "Укажите целое неотрицательное число.",
+  followUpMaxDelay: "Общая задержка должна быть не больше {{duration}}.",
   followUpTotalDelay: "Последнее через {{duration}}",
   followUpAfterAgent: "после последнего ответа агента",
   followUpAfterPrevious: "после предыдущего сообщения цепочки",
@@ -65,6 +72,15 @@ const ru = {
   followUpWindowStart: "С",
   followUpWindowEnd: "До",
   followUpTimezone: "Часовой пояс",
+  followUpInvalidWindow: "Укажите разные время начала и время окончания.",
+  followUpBehavior: "Запуск и остановка цепочки",
+  followUpOncePerStatus: "Запускать один раз за статус",
+  followUpOncePerStatusHelp:
+    "Отсчёт до первой досылки считается запуском. Повтор возможен при возврате в этот статус.",
+  followUpContinueAfterOperatorReply:
+    "Не останавливать цепочку, если написал оператор",
+  followUpContinueAfterOperatorReplyHelp:
+    "Запланированные досылки идут по расписанию. Ответ клиента или смена статуса остановит цепочку.",
   handoffEnable: "Включить уведомления",
   handoffTrigger: "Когда агент переводит обращение в статус «{{name}}».",
   handoffTriggerManual:
@@ -135,9 +151,15 @@ const ru = {
 } as const;
 
 const en = {
-  statusPreviewOnly: "Preview. Edits last until you leave this stage.",
   followUpIntro:
-    "Follow-up reminds clients when they stop replying. The sequence ends when a client or operator replies or when the inquiry changes status.",
+    "The sequence starts after the agent replies in this stage. A client reply or a stage change always stops it.",
+  followUpLoading: "Loading follow-up settings…",
+  followUpLoadError: "Couldn't load follow-up settings.",
+  followUpRetry: "Try again",
+  followUpSaveError: "Couldn't save follow-up settings. Try again.",
+  followUpConflict:
+    "The settings have changed. Load the saved version to continue.",
+  followUpReload: "Load settings",
   followUpEmpty: "No follow-up configured",
   followUpEmptyHelp:
     "Build a sequence for clients who have stopped replying at this stage.",
@@ -157,16 +179,15 @@ const en = {
   followUpActivationConflict:
     "Free up the assigned channels or deselect them to enable this configuration.",
   followUpTelegramBot: "Telegram Bot",
-  followUpTelegramPremium: "Telegram Premium",
-  followUpTelegramPersonal: "Personal Telegram",
-  followUpMaxBot: "MAX Bot",
   followUpVkCommunity: "VK Community",
-  followUpInstagram: "Instagram",
-  followUpInstagramWindow:
-    "Instagram allows automated replies within 24 hours of the client’s last message. This sequence may exceed that window.",
+  followUpChannelWindow:
+    "{{channel}} · sending is available for {{duration}} after the client's last message.",
+  followUpDelayExceedsWindow:
+    "Shorten the delays to fit the channel's messaging window.",
   followUpSequence: "Message sequence",
   followUpStep: "Message {{position}}",
   followUpEmptyStep: "Message is empty",
+  followUpMessageRequired: "Fill in every message in the active sequence.",
   followUpRemoveStep: "Remove message {{position}}",
   followUpRemoveMessage: "Remove message",
   followUpAddStep: "Add message",
@@ -178,6 +199,7 @@ const en = {
   followUpDays: "d",
   followUpImmediately: "Immediately",
   followUpInvalidDelay: "Enter a whole number of zero or more.",
+  followUpMaxDelay: "The total delay must be {{duration}} or less.",
   followUpTotalDelay: "Last message after {{duration}}",
   followUpAfterAgent: "from the agent’s last reply",
   followUpAfterPrevious: "from the previous message in the sequence",
@@ -200,6 +222,15 @@ const en = {
   followUpWindowStart: "From",
   followUpWindowEnd: "To",
   followUpTimezone: "Time zone",
+  followUpInvalidWindow: "Choose different start and end times.",
+  followUpBehavior: "Sequence start and stop settings",
+  followUpOncePerStatus: "Start once per stage visit",
+  followUpOncePerStatusHelp:
+    "The countdown to the first follow-up counts as a start. The sequence can restart when the inquiry returns to this stage.",
+  followUpContinueAfterOperatorReply:
+    "Keep the sequence running after an operator replies",
+  followUpContinueAfterOperatorReplyHelp:
+    "Scheduled follow-ups go out as planned. A customer reply or stage change stops the sequence.",
   handoffEnable: "Enable notifications",
   handoffTrigger: "When the agent moves the inquiry to “{{name}}”.",
   handoffTriggerManual:

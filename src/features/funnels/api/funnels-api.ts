@@ -9,6 +9,13 @@ export type CreateFunnelInput = components["schemas"]["FunnelCreate"];
 export type UpdateFunnelInput = components["schemas"]["FunnelUpdate"];
 export type CreateStatusInput = components["schemas"]["StatusCreate"];
 export type UpdateStatusInput = components["schemas"]["StatusUpdate"];
+export type FollowUpConfiguration =
+  components["schemas"]["FollowUpConfiguration"];
+export type FollowUpChannelPolicy =
+  components["schemas"]["FollowUpChannelPolicy"];
+export type StatusFollowUpRead = components["schemas"]["StatusFollowUpRead"];
+export type StatusFollowUpUpdate =
+  components["schemas"]["StatusFollowUpUpdate"];
 export type StatusHandoffConfiguration =
   components["schemas"]["StatusHandoffConfiguration"];
 export type StatusHandoffRead = components["schemas"]["StatusHandoffRead"];
@@ -18,6 +25,47 @@ type StatusReference = { funnelId: string; statusId: string };
 
 export const funnelsQueryKey = (workspaceId: string) =>
   ["private", "funnels", workspaceId] as const;
+
+export const statusFollowUpQueryKey = (
+  workspaceId: string,
+  { funnelId, statusId }: StatusReference,
+) =>
+  [...funnelsQueryKey(workspaceId), "follow-up", funnelId, statusId] as const;
+
+function statusFollowUpPath({ funnelId, statusId }: StatusReference) {
+  return `/funnels/${encodeURIComponent(funnelId)}/statuses/${encodeURIComponent(statusId)}/follow-up`;
+}
+
+export async function getStatusFollowUp(
+  workspaceId: string,
+  status: StatusReference,
+  signal: AbortSignal,
+): Promise<StatusFollowUpRead> {
+  const { data } = await api.get<StatusFollowUpRead>(
+    statusFollowUpPath(status),
+    {
+      signal,
+      workspace: true,
+      workspaceScopeId: workspaceId,
+    },
+  );
+  return data;
+}
+
+export async function saveStatusFollowUp({
+  workspaceId,
+  funnelId,
+  statusId,
+  ...changes
+}: StatusReference &
+  StatusFollowUpUpdate & { workspaceId: string }): Promise<StatusFollowUpRead> {
+  const { data } = await api.put<StatusFollowUpRead>(
+    statusFollowUpPath({ funnelId, statusId }),
+    changes,
+    { workspace: true, workspaceScopeId: workspaceId },
+  );
+  return data;
+}
 
 export const statusHandoffQueryKey = (
   workspaceId: string,

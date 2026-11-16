@@ -5,26 +5,25 @@ import { Button } from "@/shared/ui/button";
 
 import {
   createFollowUpConfiguration,
-  followUpChannels,
+  followUpChannelLabels,
   getFollowUpChannelOwners,
-  type FollowUpConfigurationDraft,
 } from "../model/follow-up-draft";
+import type { useStatusFollowUp } from "../model/use-status-follow-up";
 import { FollowUpConfiguration } from "./follow-up/follow-up-configuration";
 import { StatusEditorFooter } from "./status-editor-footer";
 
-export function StatusFollowUpPreview({
-  configurations,
-  onChange,
+export function StatusFollowUpForm({
+  followUp,
   timezone,
 }: {
-  configurations: FollowUpConfigurationDraft[];
-  onChange: (configurations: FollowUpConfigurationDraft[]) => void;
+  followUp: ReturnType<typeof useStatusFollowUp>;
   timezone: string;
 }) {
   const { t } = useTranslation("funnels");
+  const { configurations, channels, edit: onChange } = followUp;
   const owners = getFollowUpChannelOwners(configurations);
-  const availableChannels = followUpChannels.filter(
-    ({ id }) => !owners.has(id),
+  const availableChannels = channels.filter(
+    ({ provider }) => !owners.has(provider),
   );
 
   function addConfiguration() {
@@ -32,16 +31,43 @@ export function StatusFollowUpPreview({
       onChange([
         ...configurations,
         createFollowUpConfiguration(
-          availableChannels.map(({ id }) => id),
+          availableChannels.map(({ provider }) => provider),
           timezone,
         ),
       ]);
     }
   }
 
+  if (!followUp.loaded) {
+    return (
+      <div className="space-y-3 px-4 py-5 sm:px-6" role="status">
+        <p className="text-sm text-ink-70">
+          {t(followUp.loadError ? "followUpLoadError" : "followUpLoading")}
+        </p>
+        {followUp.loadError && (
+          <Button
+            disabled={followUp.reloading}
+            onClick={() => void followUp.reload()}
+            variant="outline"
+          >
+            {t("followUpRetry")}
+          </Button>
+        )}
+      </div>
+    );
+  }
+
   return (
-    <>
-      <div className="space-y-4 px-4 py-5 sm:px-6">
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        void followUp.submit();
+      }}
+    >
+      <fieldset
+        className="min-w-0 space-y-4 px-4 py-5 sm:px-6"
+        disabled={followUp.saving}
+      >
         <p className="flex items-start gap-2 text-sm leading-5 text-ink-70">
           <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           {t("followUpIntro")}
@@ -65,8 +91,11 @@ export function StatusFollowUpPreview({
           <>
             {configurations.map((configuration, index) => (
               <FollowUpConfiguration
+                channelPolicies={channels}
                 configuration={configuration}
                 key={configuration.id}
+                maxDelay={followUp.maxDelay}
+                newConfiguration={!followUp.savedIds.has(configuration.id)}
                 onChange={(next) =>
                   onChange(
                     configurations.map((item) =>
@@ -90,7 +119,9 @@ export function StatusFollowUpPreview({
                 {availableChannels.length > 0
                   ? t("followUpAvailableChannels", {
                       channels: availableChannels
-                        .map(({ label }) => t(label))
+                        .map(({ provider }) =>
+                          t(followUpChannelLabels[provider]),
+                        )
                         .join(", "),
                     })
                   : t("followUpAllChannelsInUse")}
@@ -107,12 +138,35 @@ export function StatusFollowUpPreview({
             </div>
           </>
         )}
-      </div>
+        {followUp.conflict ? (
+          <div
+            className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-warning-soft px-3 py-2.5 text-sm text-warning-ink"
+            role="alert"
+          >
+            <p>{t("followUpConflict")}</p>
+            <Button
+              disabled={followUp.reloading}
+              onClick={() => void followUp.reload()}
+              size="sm"
+              variant="outline"
+            >
+              {t("followUpReload")}
+            </Button>
+          </div>
+        ) : followUp.saveError ? (
+          <p className="text-sm text-danger" role="alert">
+            {t("followUpSaveError")}
+          </p>
+        ) : null}
+      </fieldset>
       <StatusEditorFooter
-        dirty={configurations.length > 0}
-        onCancel={() => onChange([])}
-        preview
+        busy={followUp.saving}
+        dirty={followUp.dirty}
+        disabled={!followUp.valid || followUp.conflict}
+        onCancel={followUp.reset}
+        saved={followUp.saved}
+        sticky
       />
-    </>
+    </form>
   );
 }

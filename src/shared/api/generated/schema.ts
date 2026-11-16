@@ -1422,6 +1422,24 @@ export interface paths {
     patch: operations["update_funnel_api_v1_funnels__funnel_id__patch"];
     trace?: never;
   };
+  "/api/v1/funnels/{funnel_id}/statuses/{status_id}/follow-up": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Status Follow Up */
+    get: operations["get_status_follow_up_api_v1_funnels__funnel_id__statuses__status_id__follow_up_get"];
+    /** Save Status Follow Up */
+    put: operations["save_status_follow_up_api_v1_funnels__funnel_id__statuses__status_id__follow_up_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/funnels/{funnel_id}/deletion-impact": {
     parameters: {
       query?: never;
@@ -3531,6 +3549,73 @@ export interface components {
       /** Platform Conversations */
       platform_conversations: components["schemas"]["ContactConversationRead"][];
     };
+    /** FollowUpChannelPolicy */
+    FollowUpChannelPolicy: {
+      /**
+       * Provider
+       * @enum {string}
+       */
+      provider: "telegram_bot" | "vk_community";
+      /** Reply Window Seconds */
+      reply_window_seconds: number | null;
+    };
+    /** FollowUpConfiguration */
+    FollowUpConfiguration: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Enabled */
+      enabled: boolean;
+      /** Channels */
+      channels: ("telegram_bot" | "vk_community")[];
+      /** Steps */
+      steps: components["schemas"]["FollowUpStep"][];
+      sending_window: components["schemas"]["FollowUpSendingWindow"];
+      /**
+       * Once Per Status
+       * @default false
+       */
+      once_per_status: boolean;
+      /**
+       * Continue After Operator Reply
+       * @default false
+       */
+      continue_after_operator_reply: boolean;
+    };
+    /** FollowUpSendingWindow */
+    FollowUpSendingWindow: {
+      /** Enabled */
+      enabled: boolean;
+      /** Timezone */
+      timezone: string;
+      /** Start */
+      start: string;
+      /** End */
+      end: string;
+    };
+    /** FollowUpStep */
+    FollowUpStep: {
+      /** Delay */
+      delay: number;
+      /**
+       * Unit
+       * @enum {string}
+       */
+      unit: "seconds" | "minutes" | "hours" | "days";
+      /**
+       * Mode
+       * @enum {string}
+       */
+      mode: "prompt" | "text";
+      /** Prompt */
+      prompt: string;
+      /** Text */
+      text: string;
+      /** Fallback */
+      fallback: string;
+    };
     /** FunnelCreate */
     FunnelCreate: {
       /** Name */
@@ -4420,6 +4505,24 @@ export interface components {
         | "coral"
         | "pink"
         | "slate";
+    };
+    /** StatusFollowUpRead */
+    StatusFollowUpRead: {
+      /** Revision */
+      revision: number;
+      /** Configurations */
+      configurations: components["schemas"]["FollowUpConfiguration"][];
+      /** Channels */
+      channels: components["schemas"]["FollowUpChannelPolicy"][];
+      /** Max Delay Seconds */
+      max_delay_seconds: number;
+    };
+    /** StatusFollowUpUpdate */
+    StatusFollowUpUpdate: {
+      /** Expected Revision */
+      expected_revision: number;
+      /** Configurations */
+      configurations: components["schemas"]["FollowUpConfiguration"][];
     };
     /** StatusHandoffConfiguration */
     StatusHandoffConfiguration: {
@@ -8533,6 +8636,78 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["FunnelRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_status_follow_up_api_v1_funnels__funnel_id__statuses__status_id__follow_up_get: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        funnel_id: string;
+        status_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StatusFollowUpRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  save_status_follow_up_api_v1_funnels__funnel_id__statuses__status_id__follow_up_put: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        funnel_id: string;
+        status_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["StatusFollowUpUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StatusFollowUpRead"];
         };
       };
       /** @description Validation Error */
