@@ -48,6 +48,7 @@ export function TimezoneSelect({
   className,
   description,
   ariaLabel,
+  valueLabel,
 }: {
   timezone: string;
   onValueChange: (timezone: string) => void | Promise<void>;
@@ -55,6 +56,7 @@ export function TimezoneSelect({
   className?: string;
   description?: string;
   ariaLabel?: string;
+  valueLabel?: string;
 }) {
   const { t, i18n } = useTranslation("workspaces");
   const locale = i18n.resolvedLanguage ?? "ru";
@@ -69,9 +71,9 @@ export function TimezoneSelect({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const timezones = useTimezones(open);
   const current = timezoneLabel(timezone, locale);
-  const label = [
-    ...new Set([current.offset, current.name].filter(Boolean)),
-  ].join(" · ");
+  const label =
+    valueLabel ??
+    [...new Set([current.offset, current.name].filter(Boolean))].join(" · ");
   const options = useMemo(
     () =>
       timezones.data?.timezones

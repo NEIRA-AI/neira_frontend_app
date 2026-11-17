@@ -26,6 +26,7 @@ export type TestSandboxConfiguration = {
 };
 type SettingsProps = {
   workspaceId: string;
+  agentCalendar?: ToolSelection;
   revision: number | null;
   value: TestSandboxConfiguration;
   prompt: {
@@ -50,6 +51,7 @@ type SettingsProps = {
 
 function SettingsForm({
   value,
+  agentCalendar,
   prompt,
   model,
   modelLabel,
@@ -92,6 +94,8 @@ function SettingsForm({
   const available = (catalog.data ?? []).filter(
     (tool) =>
       tool.ready &&
+      (!tool.requires_connection ||
+        (tool.id === "google_calendar" && agentCalendar?.google_calendar)) &&
       !draft.tools.some((selection) => selection.tool_id === tool.id),
   );
   const changed =
@@ -267,20 +271,23 @@ function SettingsForm({
                   disabled={pending}
                   onValueChange={(toolId) => {
                     const tool = available.find((item) => item.id === toolId);
-                    if (tool)
-                      setDraft((current) => ({
-                        ...current,
-                        tools: [
-                          ...current.tools,
-                          {
-                            tool_id: tool.id,
-                            enabled: true,
-                            enabled_actions: tool.actions.map(
-                              (action) => action.id,
-                            ),
-                          },
-                        ],
-                      }));
+                    if (!tool) return;
+                    const calendar =
+                      tool.id === "google_calendar" ? agentCalendar : undefined;
+                    setDraft((current) => ({
+                      ...current,
+                      tools: [
+                        ...current.tools,
+                        {
+                          ...calendar,
+                          tool_id: tool.id,
+                          enabled: true,
+                          enabled_actions: calendar?.enabled_actions.length
+                            ? calendar.enabled_actions
+                            : tool.actions.map((action) => action.id),
+                        },
+                      ],
+                    }));
                   }}
                   options={[
                     {

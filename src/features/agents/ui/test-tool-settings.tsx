@@ -15,6 +15,7 @@ import { Button } from "@/shared/ui/button";
 import { Switch } from "@/shared/ui/switch";
 
 import { NotificationDeliveryChannels } from "./notification-delivery-channels";
+import { changeToolAction } from "./tool-configuration";
 
 export function TestToolSettings({
   tool,
@@ -28,9 +29,11 @@ export function TestToolSettings({
   onChange: (change: Partial<ToolSelection>) => void;
 }) {
   const { t, i18n } = useTranslation("agents");
+  const { t: toolT } = useTranslation("tools");
   const [expanded, setExpanded] = useState(false);
   const actionsId = useId();
   const title = toolText(tool.name, i18n.language);
+  const calendarTool = tool.id === "google_calendar";
   return (
     <div className="mt-3 border-b border-line pb-3 last:border-b-0 last:pb-0">
       <div className="flex items-center gap-2">
@@ -38,12 +41,26 @@ export function TestToolSettings({
           className="size-7 shrink-0 rounded-lg [&>svg]:size-4"
           icon={tool.icon}
         />
-        <span className="min-w-0 flex-1 text-sm font-medium">{title}</span>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-medium">{title}</p>
+          {calendarTool && (
+            <p className="mt-1 text-xs text-muted-strong">
+              {toolT("googleCalendar.testBooking")}
+            </p>
+          )}
+        </div>
         <Switch
           checked={selection.enabled}
-          disabled={disabled}
+          disabled={disabled || (calendarTool && !selection.google_calendar)}
           label={title}
-          onCheckedChange={(enabled) => onChange({ enabled })}
+          onCheckedChange={(enabled) =>
+            onChange({
+              enabled,
+              ...(calendarTool && enabled && !selection.enabled_actions.length
+                ? { enabled_actions: tool.actions.map(({ id }) => id) }
+                : {}),
+            })
+          }
         />
         <Button
           aria-controls={actionsId}
@@ -84,15 +101,20 @@ export function TestToolSettings({
               className="mt-1 accent-brand"
               disabled={disabled || !selection.enabled}
               id={`${actionsId}-${action.id}`}
-              onChange={(event) =>
+              onChange={(event) => {
+                const enabledActions = changeToolAction(
+                  tool.actions,
+                  selection.enabled_actions,
+                  action.id,
+                  event.target.checked,
+                );
                 onChange({
-                  enabled_actions: event.target.checked
-                    ? [...selection.enabled_actions, action.id]
-                    : selection.enabled_actions.filter(
-                        (name) => name !== action.id,
-                      ),
-                })
-              }
+                  enabled_actions: enabledActions,
+                  ...(calendarTool && !enabledActions.length
+                    ? { enabled: false }
+                    : {}),
+                });
+              }}
               type="checkbox"
             />
             <label

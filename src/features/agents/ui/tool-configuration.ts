@@ -1,4 +1,28 @@
-import type { ToolSelection } from "@/features/tools";
+import type { ToolActionRead, ToolSelection } from "@/features/tools";
+
+export function changeToolAction(
+  actions: ToolActionRead[],
+  enabled: string[],
+  id: string,
+  checked: boolean,
+) {
+  if (!checked) {
+    return actions
+      .filter(
+        (action) =>
+          enabled.includes(action.id) &&
+          action.id !== id &&
+          !action.requires?.includes(id),
+      )
+      .map((action) => action.id);
+  }
+  const prerequisites =
+    actions.find((action) => action.id === id)?.requires ?? [];
+  const next = new Set([...enabled, id, ...prerequisites]);
+  return actions
+    .filter((action) => next.has(action.id))
+    .map((action) => action.id);
+}
 
 export function toolConfigurationKey(configuration: ToolSelection[]) {
   return JSON.stringify(

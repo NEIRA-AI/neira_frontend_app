@@ -18,6 +18,7 @@ export function AgentToolPicker({
   catalog,
   onClose,
   onRefresh,
+  onConfigureCalendar,
 }: {
   agentId: string;
   workspaceId: string;
@@ -25,12 +26,18 @@ export function AgentToolPicker({
   catalog: ToolCatalogRead[];
   onClose: () => void;
   onRefresh: () => void;
+  onConfigureCalendar: (tool: ToolCatalogRead) => void;
 }) {
   const { t, i18n } = useTranslation("tools");
   const update = useUpdateAgentTools(workspaceId, agentId);
+  const tools = catalog.filter((tool) => tool.actions.length > 0);
   const conflict =
     isAxiosError(update.error) && update.error.response?.status === 409;
   async function add(tool: ToolCatalogRead) {
+    if (tool.id === "google_calendar") {
+      onConfigureCalendar(tool);
+      return;
+    }
     try {
       await update.mutateAsync({
         expected_revision: configuration.revision,
@@ -66,11 +73,11 @@ export function AgentToolPicker({
           )}
         </div>
       )}
-      {catalog.length === 0 ? (
+      {tools.length === 0 ? (
         <p className="text-sm text-muted-strong">{t("empty")}</p>
       ) : (
         <ul className="space-y-4">
-          {catalog.map((tool) => {
+          {tools.map((tool) => {
             const added = configuration.tools.some(
               (item) => item.tool_id === tool.id,
             );

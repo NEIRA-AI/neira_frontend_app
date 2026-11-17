@@ -553,6 +553,9 @@ export function AgentChatPanel({
                   />
                 </div>
                 <TestSessionConfigurationPopover
+                  agentCalendar={toolsQuery.data?.tools.find(
+                    (tool) => tool.tool_id === "google_calendar",
+                  )}
                   revision={activeSession?.revision ?? null}
                   onReload={reloadSandbox}
                   workspaceId={testWorkspaceId}

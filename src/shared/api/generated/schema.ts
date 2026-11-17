@@ -1014,6 +1014,41 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/tools/google-calendar": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Connection */
+    get: operations["read_connection_api_v1_tools_google_calendar_get"];
+    put?: never;
+    post?: never;
+    /** Disconnect */
+    delete: operations["disconnect_api_v1_tools_google_calendar_delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/tools/google-calendar/oauth/start": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Start Oauth */
+    post: operations["start_oauth_api_v1_tools_google_calendar_oauth_start_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/agents": {
     parameters: {
       query?: never;
@@ -3677,6 +3712,96 @@ export interface components {
       /** Statuses */
       statuses?: components["schemas"]["FunnelStatusDraft"][] | null;
     };
+    /** GoogleCalendarAuthorizationRead */
+    GoogleCalendarAuthorizationRead: {
+      /** Authorization Url */
+      authorization_url: string;
+    };
+    /** GoogleCalendarAuthorizationStart */
+    GoogleCalendarAuthorizationStart: {
+      /** Agent Id */
+      agent_id?: string | null;
+    };
+    /** GoogleCalendarBinding */
+    GoogleCalendarBinding: {
+      /** Account Key */
+      account_key: string;
+      /** Calendars */
+      calendars: components["schemas"]["GoogleCalendarTarget"][];
+      /** Timezone */
+      timezone?: string | null;
+      /**
+       * Instruction
+       * @default
+       */
+      instruction: string;
+    };
+    /** GoogleCalendarConnectionRead */
+    GoogleCalendarConnectionRead: {
+      /**
+       * Status
+       * @enum {string}
+       */
+      status:
+        | "not_configured"
+        | "disconnected"
+        | "connected"
+        | "reconnect_required"
+        | "unavailable";
+      /**
+       * Linked
+       * @default false
+       */
+      linked: boolean;
+      /** Account Key */
+      account_key?: string | null;
+      /** Connected At */
+      connected_at?: string | null;
+      /** Avatar Url */
+      avatar_url?: string | null;
+      /** Problem */
+      problem?:
+        | (
+            | "network"
+            | "timeout"
+            | "rate_limited"
+            | "configuration"
+            | "provider"
+          )
+        | null;
+      /** Calendars */
+      calendars?: components["schemas"]["GoogleCalendarRead"][];
+    };
+    /** GoogleCalendarRead */
+    GoogleCalendarRead: {
+      /** Id */
+      id: string;
+      /** Name */
+      name: string;
+      /** Timezone */
+      timezone: string | null;
+      /**
+       * Access Role
+       * @enum {string}
+       */
+      access_role:
+        | "freeBusyReader"
+        | "reader"
+        | "writer"
+        | "writerWithoutPrivateAccess"
+        | "owner";
+      /** Primary */
+      primary: boolean;
+    };
+    /** GoogleCalendarTarget */
+    GoogleCalendarTarget: {
+      /** Id */
+      id: string;
+      /** Name */
+      name: string;
+      /** Timezone */
+      timezone?: string | null;
+    };
     /** HTTPValidationError */
     HTTPValidationError: {
       /** Detail */
@@ -4934,6 +5059,8 @@ export interface components {
       id: string;
       name: components["schemas"]["LocalizedToolText"];
       description: components["schemas"]["LocalizedToolText"];
+      /** Requires */
+      requires?: string[];
     };
     /** ToolCatalogRead */
     ToolCatalogRead: {
@@ -4963,6 +5090,7 @@ export interface components {
        * @description Delivery channels for send_notification. Omitted means all available channels.
        */
       notification_channels?: ("in_app" | "email" | "telegram")[] | null;
+      google_calendar?: components["schemas"]["GoogleCalendarBinding"] | null;
     };
     /** TwoFactorChallengeResponse */
     TwoFactorChallengeResponse: {
@@ -7260,6 +7388,102 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ToolCatalogRead"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  read_connection_api_v1_tools_google_calendar_get: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GoogleCalendarConnectionRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  disconnect_api_v1_tools_google_calendar_delete: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  start_oauth_api_v1_tools_google_calendar_oauth_start_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        "application/json":
+          components["schemas"]["GoogleCalendarAuthorizationStart"] | null;
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GoogleCalendarAuthorizationRead"];
         };
       };
       /** @description Validation Error */

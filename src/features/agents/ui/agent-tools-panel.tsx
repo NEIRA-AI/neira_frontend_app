@@ -2,10 +2,13 @@ import { isAxiosError } from "axios";
 import { Pencil, Plus, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router";
 
 import {
+  googleCalendarOAuthOutcome,
   ToolIcon,
   toolText,
+  useGoogleCalendarConnection,
   useToolCatalog,
   type ToolCatalogRead,
   type ToolSelection,
@@ -16,6 +19,7 @@ import { Switch } from "@/shared/ui/switch";
 import type { AgentToolsRead } from "../api/agent-tools-api";
 import { useAgentTools } from "../model/use-agent-tools";
 import { useUpdateAgentTools } from "../model/use-update-agent-tools";
+import { AgentGoogleCalendarDrawer } from "./agent-google-calendar-drawer";
 import { AgentToolDrawer } from "./agent-tool-drawer";
 import { AgentToolPicker } from "./agent-tool-picker";
 
@@ -32,12 +36,35 @@ export function AgentToolsPanel({
   const catalog = useToolCatalog(workspaceId);
   const bindings = useAgentTools(workspaceId, agentId);
   const update = useUpdateAgentTools(workspaceId, agentId);
+  const [searchParams, setSearchParams] = useSearchParams();
   const [editing, setEditing] = useState<{
     tool: ToolCatalogRead;
-    selection: ToolSelection;
+    selection: ToolSelection | null;
     configuration: AgentToolsRead;
   } | null>(null);
   const [adding, setAdding] = useState<AgentToolsRead | null>(null);
+  const calendarTool = catalog.data?.find(
+    (tool) => tool.id === "google_calendar",
+  );
+  const calendarSelection = bindings.data?.tools.find(
+    (item) => item.tool_id === "google_calendar",
+  );
+  const calendarConnection = useGoogleCalendarConnection(
+    workspaceId,
+    canManage && Boolean(calendarSelection),
+  );
+  const oauthOutcome = canManage
+    ? googleCalendarOAuthOutcome(searchParams, workspaceId)
+    : undefined;
+  const drawer =
+    editing ??
+    (oauthOutcome && calendarTool && bindings.data
+      ? {
+          tool: calendarTool,
+          selection: calendarSelection ?? null,
+          configuration: bindings.data,
+        }
+      : null);
   const loading = catalog.isPending || bindings.isPending;
   const failed = catalog.isError || bindings.isError;
   const active =
@@ -46,6 +73,16 @@ export function AgentToolsPanel({
     ).length ?? 0;
   const conflict =
     isAxiosError(update.error) && update.error.response?.status === 409;
+
+  function closeDrawer() {
+    setEditing(null);
+    if (oauthOutcome) {
+      const params = new URLSearchParams(searchParams);
+      params.delete("google_calendar");
+      params.delete("workspace_id");
+      setSearchParams(params, { replace: true });
+    }
+  }
 
   async function refresh() {
     const [result] = await Promise.all([bindings.refetch(), catalog.refetch()]);
@@ -57,8 +94,12 @@ export function AgentToolsPanel({
         (item) => item.tool_id === editing.tool.id,
       );
       setEditing(
-        selection
-          ? { ...editing, selection, configuration: result.data }
+        selection || !editing.selection
+          ? {
+              ...editing,
+              selection: selection ?? null,
+              configuration: result.data,
+            }
           : null,
       );
     }
@@ -70,6 +111,17 @@ export function AgentToolsPanel({
     tool: ToolCatalogRead,
   ) {
     if (!bindings.data) return;
+    if (
+      enabled &&
+      tool.id === "google_calendar" &&
+      (!selection.google_calendar ||
+        selection.enabled_actions.length === 0 ||
+        selection.google_calendar.account_key !==
+          calendarConnection.data?.account_key)
+    ) {
+      setEditing({ tool, selection, configuration: bindings.data });
+      return;
+    }
     try {
       await update.mutateAsync({
         expected_revision: bindings.data.revision,
@@ -155,6 +207,12 @@ export function AgentToolsPanel({
             );
             if (!tool) return null;
             const name = toolText(tool.name, i18n.resolvedLanguage);
+            const lostCalendarAccess =
+              tool.id === "google_calendar" &&
+              canManage &&
+              calendarConnection.isSuccess &&
+              calendarConnection.data.account_key !==
+                selection.google_calendar?.account_key;
             return (
               <li
                 className="group flex min-w-0 items-center gap-3 rounded-xl border border-line p-3"
@@ -164,12 +222,14 @@ export function AgentToolsPanel({
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium">{name}</p>
                   <p className="mt-1 text-xs text-muted-strong">
-                    {selection.enabled
-                      ? t("activeActions", {
-                          enabled: selection.enabled_actions.length,
-                          total: tool.actions.length,
-                        })
-                      : t("disabledGroup")}
+                    {lostCalendarAccess
+                      ? t("googleCalendar.reconnect_required")
+                      : selection.enabled
+                        ? t("activeActions", {
+                            enabled: selection.enabled_actions.length,
+                            total: tool.actions.length,
+                          })
+                        : t("disabledGroup")}
                   </p>
                 </div>
                 {canManage && (
@@ -225,18 +285,30 @@ export function AgentToolsPanel({
       {!canManage && !loading && (
         <p className="mt-3 text-xs text-muted-strong">{t("readOnly")}</p>
       )}
-      {editing && (
-        <AgentToolDrawer
+      {drawer?.tool.id === "google_calendar" ? (
+        <AgentGoogleCalendarDrawer
           agentId={agentId}
-          configuration={editing.configuration}
-          key={`${editing.tool.id}:${editing.configuration.revision}`}
-          onClose={() => setEditing(null)}
+          configuration={drawer.configuration}
+          key={`google_calendar:${drawer.configuration.revision}`}
+          oauthOutcome={oauthOutcome}
+          onClose={closeDrawer}
           onRefresh={() => void refresh()}
-          selection={editing.selection}
-          tool={editing.tool}
+          selection={drawer.selection}
+          tool={drawer.tool}
           workspaceId={workspaceId}
         />
-      )}
+      ) : drawer?.selection ? (
+        <AgentToolDrawer
+          agentId={agentId}
+          configuration={drawer.configuration}
+          key={`${drawer.tool.id}:${drawer.configuration.revision}`}
+          onClose={closeDrawer}
+          onRefresh={() => void refresh()}
+          selection={drawer.selection}
+          tool={drawer.tool}
+          workspaceId={workspaceId}
+        />
+      ) : null}
       {adding && catalog.data && (
         <AgentToolPicker
           agentId={agentId}
@@ -244,6 +316,10 @@ export function AgentToolsPanel({
           configuration={adding}
           key={adding.revision}
           onClose={() => setAdding(null)}
+          onConfigureCalendar={(tool) => {
+            setEditing({ tool, selection: null, configuration: adding });
+            setAdding(null);
+          }}
           onRefresh={() => void refresh()}
           workspaceId={workspaceId}
         />

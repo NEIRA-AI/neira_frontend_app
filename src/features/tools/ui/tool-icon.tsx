@@ -1,6 +1,12 @@
-import { Bell, Clock3, Wrench } from "lucide-react";
+import { Bell, Clock3, Wrench, type LucideIcon } from "lucide-react";
 
 import { cn } from "@/shared/lib/cn";
+import googleCalendarLogo from "../assets/google-calendar.svg";
+
+const icons: Readonly<Partial<Record<string, LucideIcon>>> = {
+  clock: Clock3,
+  bell: Bell,
+};
 
 export function ToolIcon({
   icon,
@@ -9,7 +15,19 @@ export function ToolIcon({
   icon: string;
   className?: string;
 }) {
-  const Icon = icon === "clock" ? Clock3 : icon === "bell" ? Bell : Wrench;
+  if (icon === "google_calendar") {
+    return (
+      <span
+        className={cn(
+          "grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-surface",
+          className,
+        )}
+      >
+        <img alt="" className="size-[60%]" src={googleCalendarLogo} />
+      </span>
+    );
+  }
+  const Icon = Object.hasOwn(icons, icon) ? (icons[icon] ?? Wrench) : Wrench;
   return (
     <span
       className={cn(

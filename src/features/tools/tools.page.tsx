@@ -1,21 +1,45 @@
 import { RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router";
 
 import { useAuth } from "@/features/auth";
 import { Button } from "@/shared/ui/button";
 
-import { toolText } from "./ui/tool-text";
+import { googleCalendarOAuthOutcome } from "./api/tools-api";
 import { useToolCatalog } from "./model/use-tool-catalog";
-import { ToolIcon } from "./ui/tool-icon";
+import { GoogleCalendarConnectionPanel } from "./ui/google-calendar-connection-panel";
 import { ToolDetailsDrawer } from "./ui/tool-details-drawer";
+import { ToolIcon } from "./ui/tool-icon";
+import { toolText } from "./ui/tool-text";
+
+const googleCalendarId = "google_calendar";
 
 export function Component() {
   const { t, i18n } = useTranslation("tools");
-  const { workspaceId } = useAuth();
+  const { user, workspaceId, workspaces } = useAuth();
   const catalog = useToolCatalog(workspaceId ?? "");
   const [selectedToolId, setSelectedToolId] = useState<string | null>(null);
-  const selectedTool = catalog.data?.find((tool) => tool.id === selectedToolId);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const oauthOutcome = googleCalendarOAuthOutcome(searchParams, workspaceId);
+  const activeToolId =
+    selectedToolId ?? (oauthOutcome ? googleCalendarId : null);
+  const selectedTool = catalog.data?.find((tool) => tool.id === activeToolId);
+  const role = workspaces.find(
+    (workspace) => workspace.id === workspaceId,
+  )?.role;
+  const canManage =
+    !user?.impersonation && (role === "owner" || role === "admin");
+
+  function closeTool() {
+    setSelectedToolId(null);
+    if (searchParams.has("google_calendar")) {
+      const params = new URLSearchParams(searchParams);
+      params.delete("google_calendar");
+      params.delete("workspace_id");
+      setSearchParams(params, { replace: true });
+    }
+  }
 
   return (
     <div className="min-h-full bg-page text-ink">
@@ -49,7 +73,7 @@ export function Component() {
             {catalog.data.map((tool) => (
               <li key={tool.id}>
                 <button
-                  aria-expanded={selectedToolId === tool.id}
+                  aria-expanded={activeToolId === tool.id}
                   aria-haspopup="dialog"
                   aria-label={t("viewDetails", {
                     name: toolText(tool.name, i18n.resolvedLanguage),
@@ -67,9 +91,11 @@ export function Component() {
                   <span className="mt-4 text-sm leading-6 text-muted-strong">
                     {toolText(tool.description, i18n.resolvedLanguage)}
                   </span>
-                  <span className="mt-auto pt-5 text-xs text-muted-strong">
-                    {t("actionsCount", { count: tool.actions.length })}
-                  </span>
+                  {tool.actions.length > 0 && (
+                    <span className="mt-auto pt-5 text-xs text-muted-strong">
+                      {t("actionsCount", { count: tool.actions.length })}
+                    </span>
+                  )}
                 </button>
               </li>
             ))}
@@ -77,10 +103,24 @@ export function Component() {
         )}
       </div>
       {selectedTool && (
-        <ToolDetailsDrawer
-          onClose={() => setSelectedToolId(null)}
-          tool={selectedTool}
-        />
+        <ToolDetailsDrawer onClose={closeTool} tool={selectedTool}>
+          {selectedTool.id === googleCalendarId &&
+            (canManage && workspaceId ? (
+              <GoogleCalendarConnectionPanel
+                key={workspaceId}
+                oauthOutcome={oauthOutcome}
+                workspaceId={workspaceId}
+              />
+            ) : (
+              <p className="text-sm leading-6 text-muted-strong">
+                {t(
+                  user?.impersonation
+                    ? "googleCalendar.impersonation"
+                    : "readOnly",
+                )}
+              </p>
+            ))}
+        </ToolDetailsDrawer>
       )}
     </div>
   );
