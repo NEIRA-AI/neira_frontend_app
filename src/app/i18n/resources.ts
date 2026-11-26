@@ -3,6 +3,7 @@ import { themeTranslations } from "@/features/change-theme";
 import { authTranslations } from "@/features/auth";
 import { agentsTranslations, agentsLiveTranslations } from "@/features/agents";
 import { agentsPreviewTranslations } from "@/features/agents-preview";
+import { billingPreviewTranslations } from "@/features/billing-preview";
 import { channelsTranslations } from "@/features/channels";
 import { chatsTranslations } from "@/features/chats";
 import { contactsTranslations } from "@/features/contacts";
@@ -31,6 +32,7 @@ const ru = {
   agentsLive: agentsLiveTranslations.ru,
   tools: toolsTranslations.ru,
   agentsPreview: agentsPreviewTranslations.ru,
+  billingPreview: billingPreviewTranslations.ru,
   dashboard: dashboardTranslations.ru,
   dashboardPage: dashboardPageTranslations.ru,
   channels: channelsTranslations.ru,
@@ -57,6 +59,7 @@ const en = {
   agentsLive: agentsLiveTranslations.en,
   tools: toolsTranslations.en,
   agentsPreview: agentsPreviewTranslations.en,
+  billingPreview: billingPreviewTranslations.en,
   dashboard: dashboardTranslations.en,
   dashboardPage: dashboardPageTranslations.en,
   channels: channelsTranslations.en,

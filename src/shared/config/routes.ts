@@ -16,6 +16,7 @@ export const ROUTES = {
   AGENT_DETAILS: "/agents/:agentId",
   AGENT_SECTION: "/agents/:agentId/:agentSection?",
   AGENTS_PREVIEW: "/agents-preview",
+  BILLING_PREVIEW: "/billing-preview",
   AGENTS_PREVIEW_NEW: "/agents-preview/new",
   AGENT_PREVIEW_DETAILS: "/agents-preview/:agentId",
   CHANNELS: "/channels",
