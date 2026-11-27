@@ -252,7 +252,7 @@ export function Sidebar({
     {
       label: t("system"),
       items: [
-        { label: t("billing"), icon: paymentIcon, dimmed: true },
+        { label: t("billing"), icon: paymentIcon, to: ROUTES.BILLING },
         { label: t("billingPreview"), to: ROUTES.BILLING_PREVIEW, icon: Eye },
         { label: t("documentation"), icon: knowledgeIcon, dimmed: true },
         {

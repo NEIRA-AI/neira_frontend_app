@@ -124,6 +124,10 @@ export const router = createBrowserRouter([
                       import("@/features/agents-preview/agents-preview.page"),
                   },
                   {
+                    path: ROUTES.BILLING,
+                    lazy: () => import("@/features/billing/billing.page"),
+                  },
+                  {
                     path: ROUTES.BILLING_PREVIEW,
                     lazy: () =>
                       import("@/features/billing-preview/billing-preview.page"),
