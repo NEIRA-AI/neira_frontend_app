@@ -1,18 +1,34 @@
+import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-
-import { useAuth } from "@/features/auth";
+import { useSearchParams } from "react-router";
+import { z } from "zod";
 
 import {
-  calculatePackage,
-  currentDay,
-  type Package,
-  type Period,
-} from "./model/tariff";
+  useAuth,
+  type SessionUser,
+  type WorkspaceMembership,
+} from "@/features/auth";
+import { Button } from "@/shared/ui/button";
+
+import {
+  getPackageQuote,
+  type BillingQuote,
+  type PackageSelection,
+} from "./api/billing-api";
+import { calculatePackage, currentDay, type Period } from "./model/tariff";
+import {
+  useBillingBalance,
+  useGrantBillingTrial,
+} from "./model/use-billing-balance";
+import { useBillingTime } from "./model/use-billing-time";
+import { useBillingPayments } from "./model/use-billing-payments";
 import { BalanceCard } from "./ui/balance-card";
+import { BillingDialog } from "./ui/billing-dialog";
 import { HelpBanner } from "./ui/help-banner";
 import { PaymentDialog } from "./ui/payment-dialog";
 import { PaymentHistory } from "./ui/payment-history";
+import { PaymentStatusDialog } from "./ui/payment-status-dialog";
 import { PricingDialog } from "./ui/pricing-dialog";
 import { RequestDialog } from "./ui/request-dialog";
 import { TariffBuilder } from "./ui/tariff-builder";
@@ -20,14 +36,87 @@ import { TariffBuilder } from "./ui/tariff-builder";
 type BillingDialogState =
   | { kind: "pricing" }
   | { kind: "help" }
-  | { kind: "payment"; package: Package };
+  | { kind: "payment"; quote: BillingQuote }
+  | { kind: "status"; paymentId: string };
 
-function BillingScreen({ timezone }: { timezone: string }) {
+function BillingScreen({
+  user,
+  workspace,
+  returnPaymentId,
+  onDismissReturn,
+}: {
+  user: SessionUser;
+  workspace: WorkspaceMembership;
+  returnPaymentId: string | null;
+  onDismissReturn: () => void;
+}) {
   const { t } = useTranslation("billing");
+  const { id: workspaceId, timezone, role } = workspace;
+  const scope = { userId: user.id, workspaceId };
+  const canManage =
+    !user.impersonation && (role === "owner" || role === "admin");
   const [contacts, setContacts] = useState("300");
   const [period, setPeriod] = useState<Period>(30);
   const [dialog, setDialog] = useState<BillingDialogState | null>(null);
-  const calculation = calculatePackage(contacts, period, currentDay(timezone));
+  const balance = useBillingBalance(workspaceId);
+  const history = useBillingPayments(scope);
+  const trial = useGrantBillingTrial(scope);
+  const quote = useMutation({
+    mutationFn: ({
+      selection,
+    }: {
+      selection: PackageSelection;
+      balanceDeadline: string | null;
+    }) => getPackageQuote(workspaceId, selection),
+  });
+  const contactsExpiresAt = balance.data?.contacts_expires_at ?? null;
+  const activeDeadline = contactsExpiresAt ? Date.parse(contactsExpiresAt) : 0;
+  const now = useBillingTime(activeDeadline);
+  const calculation = calculatePackage(
+    contacts,
+    period,
+    currentDay(timezone, new Date(Math.max(now, activeDeadline))),
+  );
+  const quoted = quote.data;
+  const validQuote =
+    calculation &&
+    quoted?.contacts === calculation.contacts &&
+    quoted.duration_days === period &&
+    quote.variables?.balanceDeadline === contactsExpiresAt
+      ? quoted
+      : null;
+  const visibleCalculation = validQuote
+    ? {
+        contacts: validQuote.contacts,
+        period: validQuote.duration_days,
+        unitPrice: validQuote.unit_price_kopecks / 100,
+        contactsCost: validQuote.contacts_cost_kopecks / 100,
+        extensionFee: validQuote.extension_fee_kopecks / 100,
+        amount: validQuote.amount_kopecks / 100,
+        expires: currentDay(timezone, new Date(validQuote.contacts_expires_at)),
+      }
+    : calculation;
+  const canCheckout = canManage && !!balance.data?.yookassa_available;
+  const statusPaymentId =
+    dialog?.kind === "status"
+      ? dialog.paymentId
+      : !dialog
+        ? returnPaymentId
+        : null;
+
+  function getQuote() {
+    if (!canManage || !calculation || quote.isPending) return;
+    quote.mutate(
+      {
+        selection: { contacts: calculation.contacts, duration_days: period },
+        balanceDeadline: contactsExpiresAt,
+      },
+      {
+        onSuccess: (value) =>
+          setDialog((current) => current ?? { kind: "payment", quote: value }),
+      },
+    );
+  }
 
   return (
     <div className="min-h-full bg-page text-ink">
@@ -39,23 +128,50 @@ function BillingScreen({ timezone }: { timezone: string }) {
       <div className="mx-auto w-full max-w-[868px] space-y-12 px-4 pt-6 pb-10 sm:px-6 sm:pt-8">
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,450px)_minmax(0,350px)]">
           <TariffBuilder
-            calculation={calculation}
+            calculation={visibleCalculation}
+            canBuy={canManage}
             contacts={contacts}
-            onBuy={() =>
-              calculation &&
-              setDialog({ kind: "payment", package: calculation })
-            }
-            onContacts={setContacts}
-            onPeriod={setPeriod}
+            onBuy={getQuote}
+            onContacts={(value) => {
+              quote.reset();
+              setContacts(value);
+            }}
+            onPeriod={(value) => {
+              quote.reset();
+              setPeriod(value);
+            }}
             onPricing={() => setDialog({ kind: "pricing" })}
             period={period}
+            quoteFailed={quote.isError}
+            quoting={quote.isPending}
           />
           <div className="flex min-w-0 flex-col gap-3">
-            <BalanceCard />
+            <BalanceCard
+              balance={balance.data}
+              canGrantTrial={canManage}
+              failed={balance.isError}
+              grantingTrial={trial.isPending}
+              loading={balance.isPending}
+              now={now}
+              onGrantTrial={() => trial.mutate()}
+              onRetry={() => void balance.refetch()}
+              timezone={timezone}
+              trialFailed={trial.isError}
+            />
             <HelpBanner onOpen={() => setDialog({ kind: "help" })} />
           </div>
         </div>
-        <PaymentHistory />
+        <PaymentHistory
+          failed={history.isError}
+          hasMore={history.hasNextPage}
+          loading={history.isPending}
+          loadingMore={history.isFetchingNextPage}
+          onMore={() => void history.fetchNextPage()}
+          onPayment={(paymentId) => setDialog({ kind: "status", paymentId })}
+          onRetry={() => void history.refetch()}
+          payments={history.data?.pages.flat() ?? []}
+          timezone={timezone}
+        />
       </div>
       {dialog?.kind === "pricing" && (
         <PricingDialog
@@ -67,18 +183,96 @@ function BillingScreen({ timezone }: { timezone: string }) {
         <RequestDialog kind="help" onClose={() => setDialog(null)} />
       )}
       {dialog?.kind === "payment" && (
-        <PaymentDialog onClose={() => setDialog(null)} value={dialog.package} />
+        <PaymentDialog
+          canCheckout={canCheckout}
+          onClose={() => setDialog(null)}
+          onPayment={(paymentId) => setDialog({ kind: "status", paymentId })}
+          scope={scope}
+          value={dialog.quote}
+        />
+      )}
+      {statusPaymentId && (
+        <PaymentStatusDialog
+          balanceCheckedAt={balance.dataUpdatedAt}
+          canCheckout={canCheckout}
+          contactsExpiresAt={contactsExpiresAt}
+          key={statusPaymentId}
+          onClose={() => {
+            setDialog(null);
+            if (returnPaymentId) onDismissReturn();
+          }}
+          paymentId={statusPaymentId}
+          scope={scope}
+          timezone={timezone}
+        />
       )}
     </div>
   );
 }
 
 export function Component() {
-  const { user, workspaceId, workspaces } = useAuth();
-  const timezone =
-    workspaces.find((workspace) => workspace.id === workspaceId)?.timezone ??
-    "Europe/Samara";
+  const { t } = useTranslation("billing");
+  const { user, workspaceId, workspaces, selectWorkspace } = useAuth();
+  const [params, setParams] = useSearchParams();
+  const workspace = workspaces.find((item) => item.id === workspaceId);
+  const hasPaymentReturn = params.has("payment");
+  const returnPayment = z.uuid().safeParse(params.get("payment")).data;
+  const returnWorkspace = z.uuid().safeParse(params.get("workspace")).data;
+  const matchesActiveWorkspace =
+    !!returnWorkspace && returnWorkspace === workspaceId;
+  const targetWorkspace = returnPayment
+    ? workspaces.find((item) => item.id === returnWorkspace)
+    : undefined;
+
+  function dismissReturn() {
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        next.delete("payment");
+        next.delete("workspace");
+        return next;
+      },
+      { replace: true },
+    );
+  }
+
+  if (!workspace || !user) return null;
+
   return (
-    <BillingScreen key={`${user?.id}:${workspaceId}`} timezone={timezone} />
+    <>
+      <BillingScreen
+        key={`${user.id}:${workspace.id}`}
+        onDismissReturn={dismissReturn}
+        returnPaymentId={
+          matchesActiveWorkspace ? (returnPayment ?? null) : null
+        }
+        user={user}
+        workspace={workspace}
+      />
+      {hasPaymentReturn && (!returnPayment || !matchesActiveWorkspace) && (
+        <BillingDialog
+          description={
+            targetWorkspace
+              ? t("returnWorkspace.different", {
+                  workspace: targetWorkspace.name,
+                })
+              : t("returnWorkspace.unavailable")
+          }
+          onClose={dismissReturn}
+          title={t("returnWorkspace.title")}
+        >
+          <div className="mt-5 flex flex-wrap justify-end gap-2">
+            <Button onClick={dismissReturn} variant="outline">
+              {t("actions.close")}
+            </Button>
+            {targetWorkspace && (
+              <Button onClick={() => selectWorkspace(targetWorkspace.id)}>
+                {t("returnWorkspace.switch")}
+              </Button>
+            )}
+          </div>
+        </BillingDialog>
+      )}
+    </>
   );
 }

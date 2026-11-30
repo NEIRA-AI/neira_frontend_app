@@ -9,6 +9,7 @@ import { Input } from "@/shared/ui/input";
 import {
   formatDate,
   periods,
+  maximumPackageContacts,
   rubles,
   type Package,
   type Period,
@@ -18,6 +19,9 @@ export function TariffBuilder({
   contacts,
   period,
   calculation,
+  canBuy,
+  quoting,
+  quoteFailed,
   onContacts,
   onPeriod,
   onPricing,
@@ -26,6 +30,9 @@ export function TariffBuilder({
   contacts: string;
   period: Period;
   calculation: Package | null;
+  canBuy: boolean;
+  quoting: boolean;
+  quoteFailed: boolean;
   onContacts: (value: string) => void;
   onPeriod: (value: Period) => void;
   onPricing: () => void;
@@ -111,6 +118,7 @@ export function TariffBuilder({
               aria-describedby={invalid ? `${id}-contacts-error` : undefined}
               aria-invalid={invalid}
               className="min-h-10 rounded-[10px] border-transparent bg-subtle px-3 tabular-nums"
+              disabled={quoting}
               id={`${id}-contacts`}
               inputMode="numeric"
               maxLength={12}
@@ -123,7 +131,11 @@ export function TariffBuilder({
                 id={`${id}-contacts-error`}
                 role="alert"
               >
-                {t("builder.contacts.minimum", { count: 300 })}
+                {Number(contacts) > maximumPackageContacts
+                  ? t("builder.contacts.maximum", {
+                      limit: maximumPackageContacts.toLocaleString(locale),
+                    })
+                  : t("builder.contacts.minimum", { count: 300 })}
               </p>
             )}
           </div>
@@ -152,6 +164,7 @@ export function TariffBuilder({
                     ? "flex-[1.4] bg-surface font-medium text-ink shadow-sm"
                     : "text-muted-strong hover:text-ink",
                 )}
+                disabled={quoting}
                 key={option}
                 onClick={() => onPeriod(option)}
                 type="button"
@@ -172,7 +185,7 @@ export function TariffBuilder({
           </div>
         ))}
       </dl>
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+      <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-3">
         <p className="flex items-baseline gap-3">
           <span className="text-lg font-semibold">{t("builder.total")}</span>
           <strong className="text-xl tabular-nums">
@@ -181,12 +194,17 @@ export function TariffBuilder({
         </p>
         <Button
           className="min-h-12 min-w-[180px] flex-1 px-5 text-base whitespace-nowrap"
-          disabled={!calculation}
+          disabled={!calculation || !canBuy || quoting}
           onClick={onBuy}
         >
-          {t("builder.buyContacts")}
+          {t(quoting ? "builder.quoting" : "builder.buyContacts")}
         </Button>
       </div>
+      {quoteFailed && (
+        <p className="text-xs text-danger" role="alert">
+          {t("builder.quoteError")}
+        </p>
+      )}
     </section>
   );
 }

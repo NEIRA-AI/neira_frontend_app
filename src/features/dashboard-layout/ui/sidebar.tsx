@@ -308,6 +308,7 @@ export function Sidebar({
         <AccountCard
           collapsed={collapsed}
           expanded={accountExpanded}
+          onNavigate={onNavigate}
           onToggle={onToggleAccount}
         />
       </div>

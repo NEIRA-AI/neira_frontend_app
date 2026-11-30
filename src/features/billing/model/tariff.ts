@@ -1,3 +1,5 @@
+export const maximumPackageContacts = 2_147_483_647;
+
 export const periods = [30, 60, 90] as const;
 export type Period = (typeof periods)[number];
 export const priceTiers = [
@@ -28,13 +30,13 @@ function addDays(day: string, days: number) {
   return date.toISOString().slice(0, 10);
 }
 
-export function currentDay(timezone: string) {
+export function currentDay(timezone: string, date = new Date()) {
   const parts = new Intl.DateTimeFormat("en", {
     timeZone: timezone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).formatToParts(new Date());
+  }).formatToParts(date);
   const part = (name: Intl.DateTimeFormatPartTypes) =>
     parts.find((item) => item.type === name)?.value;
   return `${part("year")}-${part("month")}-${part("day")}`;
@@ -51,7 +53,8 @@ export function rubles(value: number, locale: string) {
   return new Intl.NumberFormat(locale, {
     style: "currency",
     currency: "RUB",
-    maximumFractionDigits: 0,
+    minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
+    maximumFractionDigits: 2,
   }).format(value);
 }
 
@@ -61,7 +64,12 @@ export function calculatePackage(
   baseDay: string,
 ): Package | null {
   const contacts = Number(value);
-  if (!/^\d+$/.test(value) || !Number.isSafeInteger(contacts) || contacts < 300)
+  if (
+    !/^\d+$/.test(value) ||
+    !Number.isSafeInteger(contacts) ||
+    contacts < 300 ||
+    contacts > maximumPackageContacts
+  )
     return null;
   const tier = priceTiers.find(
     (item) => item.maximum === null || contacts <= item.maximum,

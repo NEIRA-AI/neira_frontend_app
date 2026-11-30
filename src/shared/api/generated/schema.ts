@@ -1228,6 +1228,109 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/billing/balance": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Balance */
+    get: operations["read_balance_api_v1_billing_balance_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/billing/trial": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Activate Trial */
+    post: operations["activate_trial_api_v1_billing_trial_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/billing/quote": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Quote */
+    get: operations["read_quote_api_v1_billing_quote_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/billing/payments": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Payments */
+    get: operations["list_payments_api_v1_billing_payments_get"];
+    put?: never;
+    /** Create Payment */
+    post: operations["create_payment_api_v1_billing_payments_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/billing/payments/{payment_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Payment */
+    get: operations["read_payment_api_v1_billing_payments__payment_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/billing/webhooks/yookassa": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Receive Yookassa */
+    post: operations["receive_yookassa_api_v1_billing_webhooks_yookassa_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/channels/validate": {
     parameters: {
       query?: never;
@@ -2801,6 +2904,109 @@ export interface components {
     BackupCodesResponse: {
       /** Backup Codes */
       backup_codes: string[];
+    };
+    /** BillingBalanceRead */
+    BillingBalanceRead: {
+      /**
+       * Workspace Id
+       * Format: uuid
+       */
+      workspace_id: string;
+      /** Contacts Balance */
+      contacts_balance: number;
+      /** Period Contacts Granted */
+      period_contacts_granted: number;
+      /** Contacts Expires At */
+      contacts_expires_at: string | null;
+      /** Trial Granted At */
+      trial_granted_at: string | null;
+      /** Trial Available */
+      trial_available: boolean;
+      /** Trial Contacts */
+      trial_contacts: number;
+      /** Trial Days */
+      trial_days: number;
+      /** Yookassa Available */
+      yookassa_available: boolean;
+    };
+    /** BillingPaymentCreate */
+    BillingPaymentCreate: {
+      /**
+       * Request Id
+       * Format: uuid
+       */
+      request_id: string;
+      /** Contacts */
+      contacts: number;
+      /**
+       * Duration Days
+       * @enum {integer}
+       */
+      duration_days: 30 | 60 | 90;
+    };
+    /** BillingPaymentRead */
+    BillingPaymentRead: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Contacts */
+      contacts: number;
+      /**
+       * Duration Days
+       * @enum {integer}
+       */
+      duration_days: 30 | 60 | 90;
+      /** Amount Kopecks */
+      amount_kopecks: number;
+      /**
+       * Currency
+       * @constant
+       */
+      currency: "RUB";
+      /**
+       * Status
+       * @enum {string}
+       */
+      status:
+        | "pending"
+        | "waiting_for_capture"
+        | "succeeded"
+        | "canceled"
+        | "creation_unconfirmed";
+      /** Checkout Url */
+      checkout_url: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Confirmed At */
+      confirmed_at: string | null;
+    };
+    /** BillingQuoteRead */
+    BillingQuoteRead: {
+      /** Contacts */
+      contacts: number;
+      /**
+       * Duration Days
+       * @enum {integer}
+       */
+      duration_days: 30 | 60 | 90;
+      /** Unit Price Kopecks */
+      unit_price_kopecks: number;
+      /** Contacts Cost Kopecks */
+      contacts_cost_kopecks: number;
+      /** Extension Fee Kopecks */
+      extension_fee_kopecks: number;
+      /** Amount Kopecks */
+      amount_kopecks: number;
+      /**
+       * Contacts Expires At
+       * Format: date-time
+       */
+      contacts_expires_at: string;
     };
     /** Body_send_file_api_v1_conversations__conversation_id__messages_file_post */
     Body_send_file_api_v1_conversations__conversation_id__messages_file_post: {
@@ -8157,6 +8363,222 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
         };
+      };
+    };
+  };
+  read_balance_api_v1_billing_balance_get: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BillingBalanceRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  activate_trial_api_v1_billing_trial_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BillingBalanceRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  read_quote_api_v1_billing_quote_get: {
+    parameters: {
+      query: {
+        contacts: number;
+        duration_days: number;
+      };
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BillingQuoteRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_payments_api_v1_billing_payments_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+        offset?: number;
+      };
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BillingPaymentRead"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_payment_api_v1_billing_payments_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BillingPaymentCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BillingPaymentRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  read_payment_api_v1_billing_payments__payment_id__get: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        payment_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BillingPaymentRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  receive_yookassa_api_v1_billing_webhooks_yookassa_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };

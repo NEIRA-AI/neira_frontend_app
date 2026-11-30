@@ -6,6 +6,7 @@ const ru = {
     back: "Назад",
     close: "Закрыть",
     submitRequest: "Отправить заявку",
+    retry: "Повторить",
   },
   units: {
     contacts_one: "контакт",
@@ -21,6 +22,15 @@ const ru = {
     current: "Текущий остаток",
     activeUntil: "Активны до",
     packageName: "Пакет контактов",
+    outOf: "из {{total}}",
+    expiredAt: "Срок действия истёк",
+    loadError: "Не удалось загрузить баланс",
+  },
+  trial: {
+    description: "{{contacts}} на {{duration}} бесплатно",
+    activate: "Активировать пробный период",
+    activating: "Активация…",
+    error: "Не удалось активировать пробный период. Попробуйте ещё раз.",
   },
   builder: {
     title: "Соберите свой тариф",
@@ -32,6 +42,7 @@ const ru = {
       definition:
         " — любой диалог, на который ответила Neira, если с ним не было взаимодействия в последние 5 календарных дней. Контакт списывается в момент первого ответа и остаётся активным 5 дней — даже если переписка продолжается. На 6-й день при продолжении общения будет списан новый контакт.",
       pricePerContact: "Цена за 1 контакт:",
+      maximum: "Введите не более {{limit}} контактов",
       minimum_one: "Введите от {{count}} контакта",
       minimum_few: "Введите от {{count}} контактов",
       minimum_many: "Введите от {{count}} контактов",
@@ -51,6 +62,8 @@ const ru = {
     },
     total: "Итого:",
     buyContacts: "Купить контакты",
+    quoting: "Рассчитываем…",
+    quoteError: "Не удалось рассчитать стоимость. Попробуйте ещё раз.",
   },
   helpBanner: {
     title: "Нужна помощь?",
@@ -82,9 +95,11 @@ const ru = {
   },
   paymentMethod: {
     title: "Выберите способ оплаты",
+    loading: "Создание платежа",
+    error: "Не удалось получить ссылку на оплату.",
     providers: {
-      yoomoney: {
-        name: "Юмани",
+      yookassa: {
+        name: "ЮKassa",
         description: "🇷🇺 Оплата для РФ",
       },
       robokassa: {
@@ -101,8 +116,66 @@ const ru = {
         "После отправки заявки наш менеджер свяжется с вами и уточнит все данные, необходимые для подготовки инвойса",
     },
   },
+  paymentStatus: {
+    loading: {
+      title: "Проверяем платёж",
+      description: "Запрашиваем актуальный статус платежа.",
+    },
+    loadError: {
+      title: "Не удалось проверить платёж",
+      description: "Попробуйте обновить статус.",
+    },
+    pending: {
+      title: "Платёж в ожидании",
+      description: "Ожидаем подтверждение оплаты от ЮKassa.",
+    },
+    waiting_for_capture: {
+      title: "Платёж ожидает списания",
+      description:
+        "ЮKassa подтвердила авторизацию платежа. Контакты появятся после завершения оплаты.",
+    },
+    succeeded: {
+      title: "Платёж прошёл успешно",
+      description: "Контакты добавлены на баланс.",
+    },
+    canceled: {
+      title: "Платёж отменён",
+      description: "Контакты по этому платежу не начислены.",
+    },
+    creation_unconfirmed: {
+      title: "Платёж требует проверки",
+      description:
+        "Не удалось подтвердить создание платежа. Проверьте статус позже.",
+    },
+    details: {
+      title: "Детали платежа",
+      amount: "Сумма",
+      contacts: "Контакты",
+      validUntil: "Активны до",
+    },
+    continue: "Перейти к оплате",
+    refresh: "Обновить статус",
+  },
+  returnWorkspace: {
+    title: "Статус платежа",
+    different: "Платёж относится к рабочему пространству «{{workspace}}».",
+    unavailable:
+      "Не удалось открыть этот платёж в текущем рабочем пространстве.",
+    switch: "Перейти в пространство",
+  },
   history: {
     title: "История платежей",
+    loading: "Загрузка истории платежей",
+    error: "Не удалось загрузить историю платежей",
+    more: "Показать ещё",
+    details: "Показать детали платежа",
+    statuses: {
+      pending: "в ожидании",
+      waiting_for_capture: "ожидает списания",
+      succeeded: "оплачено",
+      canceled: "отменён",
+      creation_unconfirmed: "требует проверки",
+    },
     empty: {
       title: "Здесь пока пусто",
       descriptionFirst: "Когда вы впервые пополните контакты,",
@@ -146,6 +219,7 @@ const en = {
     back: "Back",
     close: "Close",
     submitRequest: "Submit request",
+    retry: "Try again",
   },
   units: {
     contacts_one: "contact",
@@ -161,6 +235,15 @@ const en = {
     current: "Current balance",
     activeUntil: "Active until",
     packageName: "Contact package",
+    outOf: "of {{total}}",
+    expiredAt: "Expired",
+    loadError: "Could not load the balance",
+  },
+  trial: {
+    description: "{{contacts}} free for {{duration}}",
+    activate: "Activate free trial",
+    activating: "Activating…",
+    error: "Could not activate the free trial. Try again.",
   },
   builder: {
     title: "Build your plan",
@@ -172,6 +255,7 @@ const en = {
       definition:
         " — any conversation that Neira replied to if there was no interaction with it during the previous 5 calendar days. A contact is charged on the first reply and remains active for 5 days, even if the conversation continues. If the conversation continues on day 6, a new contact is charged.",
       pricePerContact: "Price per contact:",
+      maximum: "Enter at most {{limit}} contacts",
       minimum_one: "Enter at least {{count}} contact",
       minimum_few: "Enter at least {{count}} contacts",
       minimum_many: "Enter at least {{count}} contacts",
@@ -191,6 +275,8 @@ const en = {
     },
     total: "Total:",
     buyContacts: "Buy contacts",
+    quoting: "Calculating…",
+    quoteError: "Could not calculate the price. Try again.",
   },
   helpBanner: {
     title: "Need help?",
@@ -222,9 +308,11 @@ const en = {
   },
   paymentMethod: {
     title: "Choose a payment method",
+    loading: "Creating payment",
+    error: "Could not get the payment link.",
     providers: {
-      yoomoney: {
-        name: "YooMoney",
+      yookassa: {
+        name: "YooKassa",
         description: "🇷🇺 Payments in Russia",
       },
       robokassa: {
@@ -241,8 +329,65 @@ const en = {
         "After you submit the request, our manager will contact you to collect the details needed to prepare the invoice",
     },
   },
+  paymentStatus: {
+    loading: {
+      title: "Checking payment",
+      description: "Getting the latest payment status.",
+    },
+    loadError: {
+      title: "Could not check payment",
+      description: "Try refreshing the payment status.",
+    },
+    pending: {
+      title: "Payment pending",
+      description: "Waiting for YooKassa to confirm the payment.",
+    },
+    waiting_for_capture: {
+      title: "Payment awaiting capture",
+      description:
+        "YooKassa has authorized the payment. Contacts will appear once it is complete.",
+    },
+    succeeded: {
+      title: "Payment succeeded",
+      description: "Contacts have been added to your balance.",
+    },
+    canceled: {
+      title: "Payment canceled",
+      description: "No contacts were credited for this payment.",
+    },
+    creation_unconfirmed: {
+      title: "Payment under review",
+      description:
+        "We could not confirm that the payment was created. Check the status again later.",
+    },
+    details: {
+      title: "Payment details",
+      amount: "Amount",
+      contacts: "Contacts",
+      validUntil: "Active until",
+    },
+    continue: "Continue to payment",
+    refresh: "Refresh status",
+  },
+  returnWorkspace: {
+    title: "Payment status",
+    different: "This payment belongs to the workspace “{{workspace}}”.",
+    unavailable: "This payment could not be opened in the current workspace.",
+    switch: "Switch workspace",
+  },
   history: {
     title: "Payment history",
+    loading: "Loading payment history",
+    error: "Could not load payment history",
+    more: "Show more",
+    details: "Show payment details",
+    statuses: {
+      pending: "pending",
+      waiting_for_capture: "awaiting capture",
+      succeeded: "paid",
+      canceled: "canceled",
+      creation_unconfirmed: "under review",
+    },
     empty: {
       title: "Nothing here yet",
       descriptionFirst: "Once you top up your contacts for the first time,",
