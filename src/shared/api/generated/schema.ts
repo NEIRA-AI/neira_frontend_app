@@ -1331,6 +1331,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/billing/webhooks/robokassa": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Receive Robokassa */
+    post: operations["receive_robokassa_api_v1_billing_webhooks_robokassa_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/channels/validate": {
     parameters: {
       query?: never;
@@ -2928,6 +2945,8 @@ export interface components {
       trial_days: number;
       /** Yookassa Available */
       yookassa_available: boolean;
+      /** Robokassa Available */
+      robokassa_available: boolean;
     };
     /** BillingPaymentCreate */
     BillingPaymentCreate: {
@@ -2943,7 +2962,14 @@ export interface components {
        * @enum {integer}
        */
       duration_days: 30 | 60 | 90;
+      /** @default yookassa */
+      provider: components["schemas"]["BillingPaymentProvider"];
     };
+    /**
+     * BillingPaymentProvider
+     * @enum {string}
+     */
+    BillingPaymentProvider: "yookassa" | "robokassa";
     /** BillingPaymentRead */
     BillingPaymentRead: {
       /**
@@ -2951,6 +2977,7 @@ export interface components {
        * Format: uuid
        */
       id: string;
+      provider: components["schemas"]["BillingPaymentProvider"];
       /** Contacts */
       contacts: number;
       /**
@@ -8579,6 +8606,26 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+    };
+  };
+  receive_robokassa_api_v1_billing_webhooks_robokassa_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/plain": string;
+        };
       };
     };
   };

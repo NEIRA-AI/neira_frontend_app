@@ -6,8 +6,13 @@ type BillingSchemas = components["schemas"];
 export type BillingBalance = BillingSchemas["BillingBalanceRead"];
 export type BillingQuote = BillingSchemas["BillingQuoteRead"];
 export type BillingPayment = BillingSchemas["BillingPaymentRead"];
+export type BillingProvider = BillingPayment["provider"];
+export type BillingProviderAvailability = Record<BillingProvider, boolean>;
 export type BillingPaymentInput = BillingSchemas["BillingPaymentCreate"];
-export type PackageSelection = Omit<BillingPaymentInput, "request_id">;
+export type PackageSelection = Pick<
+  BillingPaymentInput,
+  "contacts" | "duration_days"
+>;
 export const billingPageSize = 50;
 
 function workspaceConfig(workspaceId: string, signal?: AbortSignal) {
@@ -48,7 +53,7 @@ export async function getPackageQuote(
 
 export async function startBillingPayment(
   workspaceId: string,
-  input: BillingPaymentInput,
+  input: BillingPaymentInput & { provider: BillingProvider },
 ) {
   const { data } = await api.post<BillingPayment>(
     "/billing/payments",

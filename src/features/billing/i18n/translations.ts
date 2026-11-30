@@ -127,12 +127,12 @@ const ru = {
     },
     pending: {
       title: "Платёж в ожидании",
-      description: "Ожидаем подтверждение оплаты от ЮKassa.",
+      description: "Ожидаем подтверждение оплаты от {{provider}}.",
     },
     waiting_for_capture: {
       title: "Платёж ожидает списания",
       description:
-        "ЮKassa подтвердила авторизацию платежа. Контакты появятся после завершения оплаты.",
+        "Платёж авторизован. Контакты появятся после завершения оплаты.",
     },
     succeeded: {
       title: "Платёж прошёл успешно",
@@ -147,8 +147,11 @@ const ru = {
       description:
         "Не удалось подтвердить создание платежа. Проверьте статус позже.",
     },
+    robokassaIncomplete:
+      "Вы вернулись из Робокассы до подтверждения оплаты. Статус платежа можно проверить позже.",
     details: {
       title: "Детали платежа",
+      provider: "Способ оплаты",
       amount: "Сумма",
       contacts: "Контакты",
       validUntil: "Активны до",
@@ -340,12 +343,12 @@ const en = {
     },
     pending: {
       title: "Payment pending",
-      description: "Waiting for YooKassa to confirm the payment.",
+      description: "Waiting for {{provider}} to confirm the payment.",
     },
     waiting_for_capture: {
       title: "Payment awaiting capture",
       description:
-        "YooKassa has authorized the payment. Contacts will appear once it is complete.",
+        "The payment has been authorized. Contacts will appear once payment is complete.",
     },
     succeeded: {
       title: "Payment succeeded",
@@ -360,8 +363,11 @@ const en = {
       description:
         "We could not confirm that the payment was created. Check the status again later.",
     },
+    robokassaIncomplete:
+      "You returned from Robokassa before payment was confirmed. You can check the status again later.",
     details: {
       title: "Payment details",
+      provider: "Payment method",
       amount: "Amount",
       contacts: "Contacts",
       validUntil: "Active until",

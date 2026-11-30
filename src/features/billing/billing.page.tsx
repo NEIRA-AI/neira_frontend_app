@@ -43,11 +43,13 @@ function BillingScreen({
   user,
   workspace,
   returnPaymentId,
+  robokassaReturnedFailed,
   onDismissReturn,
 }: {
   user: SessionUser;
   workspace: WorkspaceMembership;
   returnPaymentId: string | null;
+  robokassaReturnedFailed: boolean;
   onDismissReturn: () => void;
 }) {
   const { t } = useTranslation("billing");
@@ -96,7 +98,10 @@ function BillingScreen({
         expires: currentDay(timezone, new Date(validQuote.contacts_expires_at)),
       }
     : calculation;
-  const canCheckout = canManage && !!balance.data?.yookassa_available;
+  const availableProviders = {
+    yookassa: canManage && !!balance.data?.yookassa_available,
+    robokassa: canManage && !!balance.data?.robokassa_available,
+  };
   const statusPaymentId =
     dialog?.kind === "status"
       ? dialog.paymentId
@@ -184,7 +189,7 @@ function BillingScreen({
       )}
       {dialog?.kind === "payment" && (
         <PaymentDialog
-          canCheckout={canCheckout}
+          availableProviders={availableProviders}
           onClose={() => setDialog(null)}
           onPayment={(paymentId) => setDialog({ kind: "status", paymentId })}
           scope={scope}
@@ -194,7 +199,7 @@ function BillingScreen({
       {statusPaymentId && (
         <PaymentStatusDialog
           balanceCheckedAt={balance.dataUpdatedAt}
-          canCheckout={canCheckout}
+          availableProviders={availableProviders}
           contactsExpiresAt={contactsExpiresAt}
           key={statusPaymentId}
           onClose={() => {
@@ -202,6 +207,9 @@ function BillingScreen({
             if (returnPaymentId) onDismissReturn();
           }}
           paymentId={statusPaymentId}
+          robokassaReturnedFailed={
+            statusPaymentId === returnPaymentId && robokassaReturnedFailed
+          }
           scope={scope}
           timezone={timezone}
         />
@@ -216,6 +224,7 @@ export function Component() {
   const [params, setParams] = useSearchParams();
   const workspace = workspaces.find((item) => item.id === workspaceId);
   const hasPaymentReturn = params.has("payment");
+  const robokassaReturnedFailed = params.get("robokassa_return") === "failed";
   const returnPayment = z.uuid().safeParse(params.get("payment")).data;
   const returnWorkspace = z.uuid().safeParse(params.get("workspace")).data;
   const matchesActiveWorkspace =
@@ -230,6 +239,7 @@ export function Component() {
         const next = new URLSearchParams(current);
         next.delete("payment");
         next.delete("workspace");
+        next.delete("robokassa_return");
         return next;
       },
       { replace: true },
@@ -246,6 +256,7 @@ export function Component() {
         returnPaymentId={
           matchesActiveWorkspace ? (returnPayment ?? null) : null
         }
+        robokassaReturnedFailed={robokassaReturnedFailed}
         user={user}
         workspace={workspace}
       />

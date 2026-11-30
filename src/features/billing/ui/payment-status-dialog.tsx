@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { Button } from "@/shared/ui/button";
 
+import type { BillingProviderAvailability } from "../api/billing-api";
 import paymentError from "../assets/payment-error.png";
 import paymentSuccess from "../assets/payment-success.png";
 import { checkoutUrl, clearCompletedCheckout } from "../model/checkout-attempt";
@@ -23,7 +24,8 @@ export function PaymentStatusDialog({
   contactsExpiresAt,
   balanceCheckedAt,
   timezone,
-  canCheckout,
+  availableProviders,
+  robokassaReturnedFailed,
   onClose,
 }: {
   scope: BillingScope;
@@ -31,7 +33,8 @@ export function PaymentStatusDialog({
   contactsExpiresAt: string | null;
   balanceCheckedAt: number;
   timezone: string;
-  canCheckout: boolean;
+  availableProviders: BillingProviderAvailability;
+  robokassaReturnedFailed: boolean;
   onClose: () => void;
 }) {
   const { t, i18n } = useTranslation("billing");
@@ -42,10 +45,20 @@ export function PaymentStatusDialog({
   const { userId, workspaceId } = scope;
   const status = value?.status;
   const url =
-    canCheckout && value?.status === "pending"
-      ? checkoutUrl(value.checkout_url)
+    value?.status === "pending" && availableProviders[value.provider]
+      ? checkoutUrl(value.provider, value.checkout_url)
       : null;
   const state = status ?? (payment.isError ? "loadError" : "loading");
+  const providerName = value
+    ? t(`paymentMethod.providers.${value.provider}.name`)
+    : "";
+  const incompleteRobokassa =
+    robokassaReturnedFailed &&
+    value?.provider === "robokassa" &&
+    status === "pending";
+  const description = incompleteRobokassa
+    ? t("paymentStatus.robokassaIncomplete")
+    : t(`paymentStatus.${state}.description`, { provider: providerName });
   const isFinal = status === "succeeded" || status === "canceled";
 
   useEffect(() => {
@@ -64,7 +77,7 @@ export function PaymentStatusDialog({
 
   return (
     <BillingDialog
-      description={t(`paymentStatus.${state}.description`)}
+      description={description}
       onClose={onClose}
       title={t(`paymentStatus.${state}.title`)}
       visual={
@@ -91,6 +104,7 @@ export function PaymentStatusDialog({
           </h3>
           <dl className="divide-y divide-line rounded-xl bg-subtle px-5 py-2">
             {[
+              [t("paymentStatus.details.provider"), providerName],
               [
                 t("paymentStatus.details.amount"),
                 rubles(value.amount_kopecks / 100, locale),

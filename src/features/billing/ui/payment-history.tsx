@@ -79,6 +79,9 @@ export function PaymentHistory({
                   <tr key={payment.id}>
                     <td className="px-2 py-4 text-muted">
                       <p>{date}</p>
+                      <p className="mt-1 text-xs">
+                        {t(`paymentMethod.providers.${payment.provider}.name`)}
+                      </p>
                       <p className="mt-1 text-xs sm:hidden">
                         {contacts}{" "}
                         {t("units.contacts", { count: payment.contacts })}

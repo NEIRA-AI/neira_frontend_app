@@ -1,4 +1,8 @@
-import type { BillingPayment, PackageSelection } from "../api/billing-api";
+import type {
+  BillingPayment,
+  BillingProvider,
+  PackageSelection,
+} from "../api/billing-api";
 import type { BillingScope } from "./use-billing-balance";
 
 type CheckoutAttempt = { requestId: string; paymentId?: string };
@@ -8,8 +12,11 @@ const memory = new Map<string, CheckoutAttempt>();
 function attemptKey(
   { userId, workspaceId }: BillingScope,
   selection: PackageSelection,
+  provider: BillingProvider,
 ) {
-  return `neira.billing.checkout.${userId}.${workspaceId}.${selection.contacts}.${selection.duration_days}`;
+  // Reuse the original YooKassa key when resuming older attempts.
+  const providerSuffix = provider === "yookassa" ? "" : `.${provider}`;
+  return `neira.billing.checkout.${userId}.${workspaceId}.${selection.contacts}.${selection.duration_days}${providerSuffix}`;
 }
 
 function getAttempt(key: string): CheckoutAttempt | undefined {
@@ -45,8 +52,9 @@ function saveAttempt(key: string, value: CheckoutAttempt) {
 export function getCheckoutRequestId(
   scope: BillingScope,
   selection: PackageSelection,
+  provider: BillingProvider,
 ) {
-  const key = attemptKey(scope, selection);
+  const key = attemptKey(scope, selection, provider);
   const existing = getAttempt(key);
   if (existing) return existing.requestId;
 
@@ -60,7 +68,10 @@ export function rememberCheckoutPayment(
   payment: BillingPayment,
   requestId: string,
 ) {
-  saveAttempt(attemptKey(scope, payment), { requestId, paymentId: payment.id });
+  saveAttempt(attemptKey(scope, payment, payment.provider), {
+    requestId,
+    paymentId: payment.id,
+  });
 }
 
 export function clearCompletedCheckout(
@@ -68,7 +79,7 @@ export function clearCompletedCheckout(
   payment: BillingPayment,
 ) {
   if (payment.status !== "succeeded" && payment.status !== "canceled") return;
-  const key = attemptKey(scope, payment);
+  const key = attemptKey(scope, payment, payment.provider);
   if (getAttempt(key)?.paymentId !== payment.id) return;
   memory.delete(key);
   try {
@@ -78,11 +89,26 @@ export function clearCompletedCheckout(
   }
 }
 
-export function checkoutUrl(value: string | null): string | null {
+export function checkoutUrl(
+  provider: BillingProvider,
+  value: string | null,
+): string | null {
   if (!value) return null;
   try {
     const url = new URL(value);
-    return url.protocol === "https:" && !url.username && !url.password
+    if (url.protocol !== "https:" || url.port || url.username || url.password)
+      return null;
+    const host = url.hostname;
+    if (provider === "robokassa") {
+      return host === "auth.robokassa.ru" &&
+        url.pathname === "/Merchant/Index.aspx"
+        ? url.href
+        : null;
+    }
+    if (provider !== "yookassa") return null;
+    return ["yoomoney.ru", "yookassa.ru"].some(
+      (domain) => host === domain || host.endsWith(`.${domain}`),
+    )
       ? url.href
       : null;
   } catch {
