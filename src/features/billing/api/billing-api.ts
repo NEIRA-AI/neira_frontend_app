@@ -86,3 +86,18 @@ export async function listBillingPayments(
   });
   return data;
 }
+
+export type InvoiceRequestInput = BillingSchemas["BillingInvoiceRequestCreate"];
+type InvoiceRequestReceipt = BillingSchemas["BillingInvoiceRequestRead"];
+
+export async function createBillingInvoiceRequest(
+  workspaceId: string,
+  input: InvoiceRequestInput,
+) {
+  const { data } = await api.post<InvoiceRequestReceipt>(
+    "/billing/invoice-requests",
+    input,
+    workspaceConfig(workspaceId),
+  );
+  return data;
+}

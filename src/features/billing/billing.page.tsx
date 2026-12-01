@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { z } from "zod";
@@ -23,9 +23,14 @@ import {
 } from "./model/use-billing-balance";
 import { useBillingTime } from "./model/use-billing-time";
 import { useBillingPayments } from "./model/use-billing-payments";
+import {
+  isInvoiceRequestConflict,
+  useInvoiceRequest,
+} from "./model/use-invoice-request";
 import { BalanceCard } from "./ui/balance-card";
 import { BillingDialog } from "./ui/billing-dialog";
 import { HelpBanner } from "./ui/help-banner";
+import { InvoiceRequestNotice } from "./ui/invoice-request-notice";
 import { PaymentDialog } from "./ui/payment-dialog";
 import { PaymentHistory } from "./ui/payment-history";
 import { PaymentStatusDialog } from "./ui/payment-status-dialog";
@@ -60,6 +65,9 @@ function BillingScreen({
   const [contacts, setContacts] = useState("300");
   const [period, setPeriod] = useState<Period>(30);
   const [dialog, setDialog] = useState<BillingDialogState | null>(null);
+  const [invoiceNotice, setInvoiceNotice] = useState<string | null>(null);
+  const dismissInvoiceNotice = useCallback(() => setInvoiceNotice(null), []);
+  const invoiceRequest = useInvoiceRequest(workspaceId);
   const balance = useBillingBalance(workspaceId);
   const history = useBillingPayments(scope);
   const trial = useGrantBillingTrial(scope);
@@ -125,6 +133,12 @@ function BillingScreen({
 
   return (
     <div className="min-h-full bg-page text-ink">
+      {invoiceNotice && (
+        <InvoiceRequestNotice
+          key={invoiceNotice}
+          onDismiss={dismissInvoiceNotice}
+        />
+      )}
       <header className="border-b border-line px-4 py-5 sm:px-6">
         <div className="mx-auto max-w-[820px]">
           <h1 className="text-2xl font-bold">{t("page.title")}</h1>
@@ -190,6 +204,36 @@ function BillingScreen({
       {dialog?.kind === "payment" && (
         <PaymentDialog
           availableProviders={availableProviders}
+          invoiceForm={{
+            canSubmit: canManage,
+            submitting: invoiceRequest.isPending,
+            error: invoiceRequest.isError
+              ? isInvoiceRequestConflict(invoiceRequest.error)
+                ? "conflict"
+                : "failed"
+              : null,
+            onClearError: () => {
+              if (invoiceRequest.isError) invoiceRequest.reset();
+            },
+            onSubmit: ({ email, phone, telegram }) => {
+              if (!canManage || invoiceRequest.isPending) return;
+              invoiceRequest.mutate(
+                {
+                  contacts: dialog.quote.contacts,
+                  duration_days: dialog.quote.duration_days,
+                  email,
+                  phone,
+                  telegram: telegram || null,
+                },
+                {
+                  onSuccess: ({ id }) => {
+                    setDialog(null);
+                    setInvoiceNotice(id);
+                  },
+                },
+              );
+            },
+          }}
           onClose={() => setDialog(null)}
           onPayment={(paymentId) => setDialog({ kind: "status", paymentId })}
           scope={scope}

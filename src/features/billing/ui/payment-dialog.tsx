@@ -24,7 +24,7 @@ import { rubles } from "../model/tariff";
 import type { BillingScope } from "../model/use-billing-balance";
 import { paymentKey, paymentsKey } from "../model/use-billing-payments";
 import { BillingDialog } from "./billing-dialog";
-import { RequestDialog } from "./request-dialog";
+import { RequestDialog, type InvoiceForm } from "./request-dialog";
 
 const paymentProviders = [
   "yookassa",
@@ -35,12 +35,14 @@ export function PaymentDialog({
   scope,
   value,
   availableProviders,
+  invoiceForm,
   onPayment,
   onClose,
 }: {
   scope: BillingScope;
   value: BillingQuote;
   availableProviders: BillingProviderAvailability;
+  invoiceForm: InvoiceForm;
   onPayment: (id: string) => void;
   onClose: () => void;
 }) {
@@ -91,9 +93,16 @@ export function PaymentDialog({
   if (invoice) {
     return (
       <RequestDialog
+        form={invoiceForm}
         kind="invoice"
-        onBack={() => setInvoice(false)}
-        onClose={onClose}
+        onBack={() => {
+          invoiceForm.onClearError();
+          setInvoice(false);
+        }}
+        onClose={() => {
+          invoiceForm.onClearError();
+          onClose();
+        }}
       />
     );
   }

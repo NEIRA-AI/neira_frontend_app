@@ -86,6 +86,19 @@ const ru = {
       },
     },
     invoice: {
+      submitting: "Отправляем заявку…",
+      failed: "Не удалось подтвердить отправку заявки. Попробуйте ещё раз.",
+      conflict: "Не удалось повторить заявку. Отправьте форму ещё раз.",
+      success: "Заявка на счёт отправлена",
+      dismissNotice: "Закрыть уведомление",
+      validation: {
+        emailRequired: "Укажите email",
+        emailInvalid: "Введите корректный email",
+        telegramInvalid:
+          "Введите имя пользователя Telegram от 5 до 32 символов",
+        phoneRequired: "Укажите номер телефона",
+        phoneInvalid: "Введите номер телефона из 10–15 цифр",
+      },
       placeholders: {
         email: "Email для счёта",
         telegram: "Telegram для связи (необязательно)",
@@ -302,6 +315,18 @@ const en = {
       },
     },
     invoice: {
+      submitting: "Submitting request…",
+      failed: "Could not confirm submission. Please try again.",
+      conflict: "Could not retry this request. Please submit the form again.",
+      success: "Invoice request submitted",
+      dismissNotice: "Dismiss notification",
+      validation: {
+        emailRequired: "Enter an email address",
+        emailInvalid: "Enter a valid email address",
+        telegramInvalid: "Enter a Telegram username of 5 to 32 characters",
+        phoneRequired: "Enter a phone number",
+        phoneInvalid: "Enter a phone number with 10 to 15 digits",
+      },
       placeholders: {
         email: "Billing email",
         telegram: "Telegram contact (optional)",
