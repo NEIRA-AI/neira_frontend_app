@@ -50,10 +50,10 @@ function AccountBalance({
       <div className="flex flex-col gap-3">
         <div
           aria-hidden="true"
-          className="h-0.5 overflow-hidden rounded-full bg-ink-10"
+          className="h-0.5 overflow-hidden rounded-full bg-ink-5"
         >
           <div
-            className="h-full rounded-full bg-ink-70"
+            className={`h-full rounded-full ${Math.round(progress) > 20 ? "bg-success" : "bg-warning"}`}
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -137,7 +137,7 @@ export function AccountCard({
         aria-controls={contentId}
         aria-expanded={expanded}
         aria-label={t(expanded ? "collapseAccount" : "expandAccount")}
-        className="flex w-full items-center gap-2 bg-brand-soft px-3 py-3 text-left transition-colors hover:bg-brand-20 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand motion-reduce:transition-none"
+        className="flex w-full cursor-pointer items-center gap-2 bg-brand-soft px-3 py-3 text-left transition-colors hover:bg-brand-fill/15 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand motion-reduce:transition-none dark:hover:bg-brand-20"
         onClick={onToggle}
         type="button"
       >
