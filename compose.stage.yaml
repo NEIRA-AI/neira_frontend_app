@@ -11,8 +11,24 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
+    networks:
+      - edge
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: neira-dev-stage-edge
+      traefik.http.routers.neira-dev-stage-frontend.rule: "Host(`stage.neira.sale`)"
+      traefik.http.routers.neira-dev-stage-frontend.entrypoints: websecure
+      traefik.http.routers.neira-dev-stage-frontend.priority: "10"
+      traefik.http.routers.neira-dev-stage-frontend.middlewares: stage-noindex@file,stage-session@file
+      traefik.http.routers.neira-dev-stage-frontend.service: neira-dev-stage-frontend
+      traefik.http.services.neira-dev-stage-frontend.loadbalancer.server.port: "8080"
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/"]
       interval: 10s
       timeout: 3s
       retries: 5
+
+networks:
+  edge:
+    name: neira-dev-stage-edge
+    external: true
