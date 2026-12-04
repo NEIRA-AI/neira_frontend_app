@@ -32,6 +32,8 @@ Push в `dev` запускает [GitHub Actions](.github/workflows/deploy-dev.y
 
 Адрес, порт и строку ключа хоста можно хранить как Environment variables или Environment secrets. На VDS нужен действующий frontend в слоте `frontend`, чистый клон на ветке `dev` в `/usr/src/app/neira_app_front_dev`, доступ `deploy` к Docker и GitHub, действующий Traefik и возможность записи динамического маршрута в `/usr/src/app/neira_app_back_dev/deploy/traefik/dynamic/`.
 
+Для Telegram добавь в Environment secrets фронтенда `TG_BOT_TOKEN_DEPLOY` и `TG_CHAT_ID_DEPLOY`. Чтобы получать уведомления обоих репозиториев в одном чате, используй те же значения, что и на бэкенде. Сообщение с пометкой `FRONTEND` содержит результат выкладки или отката, ссылку на запуск Actions и адрес стенда.
+
 На VDS workflow загружает готовый образ и поднимает свободный слот `frontend` или `frontend-green`. Перед переключением проверяет контейнер и статику, после переключения проверяет маршрут через HTTPS, доступность файлов двух версий и защиту стенда. При сбое HTTPS-проверок маршрут возвращается к прежнему слоту. После успешного переключения оба контейнера остаются запущенными. Очистка удаляет более старые SHA-теги образов фронтенда. Ошибка очистки видна в Actions, а проверенный выпуск продолжает обслуживать трафик.
 
 Активный слот указан в первой строке `/usr/src/app/neira_app_back_dev/deploy/traefik/dynamic/frontend-release.yaml`. Для диагностики используй:

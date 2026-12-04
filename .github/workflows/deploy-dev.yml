@@ -35,6 +35,7 @@ jobs:
             --tag "neira-dev-stage-frontend:$GITHUB_SHA" .
 
       - name: Deploy over SSH
+        id: release
         shell: bash
         env:
           DEV_STAGE_SSH_PRIVATE_KEY: ${{ secrets.DEV_STAGE_SSH_PRIVATE_KEY }}
@@ -66,6 +67,7 @@ jobs:
           image="neira-dev-stage-frontend:$GITHUB_SHA"
           docker image save "$image" | gzip -1 | "${connection[@]}" 'docker image load'
 
+          set +e
           "${connection[@]}" "bash -se -- $GITHUB_SHA" <<'STAGE_DEPLOY' | tee "$ssh_dir/release.log"
           set -euo pipefail
           export GIT_TERMINAL_PROMPT=0
@@ -75,8 +77,10 @@ jobs:
 
           sha=$1
           git fetch --no-tags origin dev </dev/null
-          if [[ $(git rev-parse origin/dev) != "$sha" ]]; then
+          branch_sha=$(git rev-parse origin/dev)
+          if [[ $branch_sha != "$sha" ]]; then
             echo "origin/dev has moved. This frontend commit was not deployed." >&2
+            echo "NEIRA_FRONTEND_RELEASE=stale"
             exit 1
           fi
           branch=$(git branch --show-current)
@@ -193,11 +197,20 @@ jobs:
             if (( status != 0 && switched )); then
               echo "Restoring the frontend route to $active." >&2
               if [[ -f $route_work/previous ]]; then
-                mv -f -- "$route_work/previous" "$route" || exit 1
-              else
-                rm -f -- "$route" || exit 1
+                if ! mv -f -- "$route_work/previous" "$route"; then
+                  echo "Restore the frontend route from $route_work/previous." >&2
+                  echo "NEIRA_FRONTEND_RELEASE=rollback_failed"
+                  exit "$status"
+                fi
+              elif ! rm -f -- "$route"; then
+                echo "NEIRA_FRONTEND_RELEASE=rollback_failed"
+                exit "$status"
               fi
-              check_route "$active_header" "$old_asset" || exit 1
+              if check_route "$active_header" "$old_asset"; then
+                echo "NEIRA_FRONTEND_RELEASE=rollback_ok"
+              else
+                echo "NEIRA_FRONTEND_RELEASE=rollback_failed"
+              fi
             fi
             rm -rf -- "$route_work"
             exit "$status"
@@ -252,7 +265,57 @@ jobs:
           echo "NEIRA_FRONTEND_RELEASE=$sha:$candidate"
           STAGE_DEPLOY
 
-          if ! grep -Ex "NEIRA_FRONTEND_RELEASE=$GITHUB_SHA:(frontend|frontend-green)" "$ssh_dir/release.log"; then
-            echo "::error::SSH exited without confirming deployment of frontend commit $GITHUB_SHA."
+          pipeline_status=("${PIPESTATUS[@]}")
+          set -e
+          if (( pipeline_status[1] != 0 )); then
+            echo "::error::Could not capture frontend deployment output."
             exit 1
           fi
+          result=$(sed -n 's/^NEIRA_FRONTEND_RELEASE=//p' "$ssh_dir/release.log" | tail -n 1)
+          if (( pipeline_status[0] != 0 )); then
+            case "$result" in
+              stale|rollback_ok|rollback_failed) printf 'result=%s\n' "$result" >> "$GITHUB_OUTPUT" ;;
+            esac
+            exit "${pipeline_status[0]}"
+          fi
+          case "$result" in
+            "$GITHUB_SHA:frontend"|"$GITHUB_SHA:frontend-green")
+              printf 'result=deployed\n' >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "::error::SSH exited without confirming deployment of frontend commit $GITHUB_SHA."
+              exit 1
+              ;;
+          esac
+
+      - name: Notify Telegram
+        if: ${{ !cancelled() && steps.release.outputs.result != 'stale' }}
+        shell: bash
+        env:
+          TG_BOT_TOKEN_DEPLOY: ${{ secrets.TG_BOT_TOKEN_DEPLOY }}
+          TG_CHAT_ID_DEPLOY: ${{ secrets.TG_CHAT_ID_DEPLOY }}
+          RELEASE_OUTCOME: ${{ steps.release.outcome }}
+          RELEASE_RESULT: ${{ steps.release.outputs.result }}
+        run: |
+          : "${TG_BOT_TOKEN_DEPLOY:?Set TG_BOT_TOKEN_DEPLOY}"
+          : "${TG_CHAT_ID_DEPLOY:?Set TG_CHAT_ID_DEPLOY}"
+          title='❌ NEIRA V2 · STAGE · FRONTEND — ОШИБКА ДЕПЛОЯ'
+          case "$RELEASE_OUTCOME:$RELEASE_RESULT" in
+            success:deployed) title='✅ NEIRA V2 · STAGE · FRONTEND — ДЕПЛОЙ УСПЕШЕН' ;;
+            *:rollback_ok) title+=$'\n↩️ Откат: предыдущий выпуск восстановлен' ;;
+            *:rollback_failed) title+=$'\n⚠️ Откат: восстановление требует проверки' ;;
+          esac
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          message=$(printf '%s\n\nРепозиторий: %s\nВетка: %s\nКоммит: %.7s\n\nЛоги Actions: %s\nКабинет: https://stage.neira.sale' \
+            "$title" "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" "$GITHUB_SHA" "$run_url")
+          response=$(curl --silent --show-error --fail --max-time 15 \
+            --data-urlencode "chat_id=$TG_CHAT_ID_DEPLOY" \
+            --data-urlencode "text=$message" \
+            "https://api.telegram.org/bot$TG_BOT_TOKEN_DEPLOY/sendMessage")
+          if ! message_id=$(jq -er --arg text "$message" \
+            'select(.ok == true and .result.text == $text) | .result.message_id | select(type == "number" and . > 0)' \
+            <<< "$response"); then
+            echo "::error::Telegram did not confirm the expected frontend notification."
+            exit 1
+          fi
+          printf 'Telegram confirmed message %s: %s\n' "$message_id" "${title%%$'\n'*}"
