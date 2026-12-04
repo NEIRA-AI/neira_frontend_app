@@ -1,0 +1,258 @@
+name: Deploy frontend to dev stage
+
+on:
+  push:
+    branches: [dev]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-dev-stage
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-24.04
+    environment: dev-stage
+    timeout-minutes: 30
+    steps:
+      - name: Checkout frontend
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Typecheck and lint
+        shell: bash
+        run: docker build --platform linux/amd64 --target checks --progress plain .
+
+      - name: Build stage image
+        shell: bash
+        run: |
+          docker build --platform linux/amd64 \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --tag "neira-dev-stage-frontend:$GITHUB_SHA" .
+
+      - name: Deploy over SSH
+        shell: bash
+        env:
+          DEV_STAGE_SSH_PRIVATE_KEY: ${{ secrets.DEV_STAGE_SSH_PRIVATE_KEY }}
+          DEV_STAGE_SSH_HOST: ${{ secrets.DEV_STAGE_SSH_HOST || vars.DEV_STAGE_SSH_HOST }}
+          DEV_STAGE_SSH_PORT: ${{ secrets.DEV_STAGE_SSH_PORT || vars.DEV_STAGE_SSH_PORT }}
+          DEV_STAGE_SSH_KNOWN_HOSTS: ${{ secrets.DEV_STAGE_SSH_KNOWN_HOSTS || vars.DEV_STAGE_SSH_KNOWN_HOSTS }}
+        run: |
+          missing=0
+          for setting in DEV_STAGE_SSH_PRIVATE_KEY DEV_STAGE_SSH_HOST DEV_STAGE_SSH_PORT DEV_STAGE_SSH_KNOWN_HOSTS; do
+            if [[ -z ${!setting} ]]; then
+              echo "::error::Set $setting in the frontend dev-stage environment."
+              missing=1
+            fi
+          done
+          (( missing == 0 ))
+          [[ $GITHUB_SHA =~ ^[0-9a-f]{40}$ ]]
+
+          umask 077
+          ssh_dir=$(mktemp -d "$RUNNER_TEMP/neira-frontend-ssh.XXXXXX")
+          trap 'rm -rf -- "$ssh_dir"' EXIT
+          printf '%s\n' "$DEV_STAGE_SSH_PRIVATE_KEY" > "$ssh_dir/key"
+          printf '%s\n' "$DEV_STAGE_SSH_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          connection=(ssh -T -F /dev/null -l deploy -p "$DEV_STAGE_SSH_PORT" -i "$ssh_dir/key"
+            -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+            -o "UserKnownHostsFile=$ssh_dir/known_hosts" -o GlobalKnownHostsFile=/dev/null
+            -o ConnectTimeout=15 -o ServerAliveInterval=30 -o ServerAliveCountMax=3
+            -- "$DEV_STAGE_SSH_HOST")
+
+          image="neira-dev-stage-frontend:$GITHUB_SHA"
+          docker image save "$image" | gzip -1 | "${connection[@]}" 'docker image load'
+
+          "${connection[@]}" "bash -se -- $GITHUB_SHA" <<'STAGE_DEPLOY' | tee "$ssh_dir/release.log"
+          set -euo pipefail
+          export GIT_TERMINAL_PROMPT=0
+          cd /usr/src/app/neira_app_front_dev
+          exec 9>.git/neira-stage-frontend.lock
+          flock -w 60 9
+
+          sha=$1
+          git fetch --no-tags origin dev </dev/null
+          if [[ $(git rev-parse origin/dev) != "$sha" ]]; then
+            echo "origin/dev has moved. This frontend commit was not deployed." >&2
+            exit 1
+          fi
+          branch=$(git branch --show-current)
+          changes=$(git status --porcelain)
+          if [[ $branch != dev || -n $changes ]]; then
+            echo "The frontend checkout on stage must be clean and on dev." >&2
+            exit 1
+          fi
+          git merge --ff-only "$sha" </dev/null
+
+          export STAGE_FRONTEND_IMAGE="neira-dev-stage-frontend:$sha"
+          image=$(docker image inspect --format '{{.Id}} {{index .Config.Labels "org.opencontainers.image.revision"}}' "$STAGE_FRONTEND_IMAGE")
+          read -r image_id revision <<< "$image"
+          if [[ $revision != "$sha" ]]; then
+            echo "The loaded frontend image does not identify commit $sha." >&2
+            exit 1
+          fi
+          compose() {
+            docker compose -f compose.stage.yaml --profile blue-green "$@" </dev/null
+          }
+          compose config --quiet
+
+          backend=/usr/src/app/neira_app_back_dev
+          traefik="$backend/deploy/traefik"
+          route_path=deploy/traefik/dynamic/frontend-release.yaml
+          route="$backend/$route_path"
+          # Register only the generated frontend route in the backend checkout's local excludes.
+          if git -C "$backend" check-ignore -q "$route_path"; then
+            :
+          elif [[ $? == 1 ]]; then
+            printf '\n/%s\n' "$route_path" >> "$backend/.git/info/exclude"
+          else
+            echo "Cannot check the generated frontend route in the backend checkout." >&2
+            exit 1
+          fi
+
+          active=frontend
+          active_header=
+          if [[ -f $route ]]; then
+            active=$(sed -n '1s/^# Active frontend: //p' "$route")
+            active_header=$active
+          fi
+          case "$active" in
+            frontend) candidate=frontend-green ;;
+            frontend-green) candidate=frontend ;;
+            *) echo "Invalid active frontend slot: $active" >&2; exit 1 ;;
+          esac
+
+          active_id=$(compose ps -q "$active")
+          [[ -n $active_id ]]
+          previous_image=$(docker inspect --format '{{.Config.Image}}' "$active_id")
+          stage_cookie=$(docker compose --env-file "$traefik/.env" -f "$traefik/compose.stage.yaml" exec -T stage-auth \
+            python -c 'import os, runpy, time
+          gate = runpy.run_path("/stage_gate.py")
+          key = os.environ["STAGE_ACCESS_SECRET"].encode()
+          print(gate["COOKIE_NAME"], gate["issue_session"](key, int(time.time())), sep="=")' </dev/null)
+          [[ -n $stage_cookie ]]
+
+          probe() {
+            local headers
+            headers=$(curl --silent --show-error --max-time 4 --resolve stage.neira.sale:443:127.0.0.1 \
+              --header @- --output /dev/null --dump-header - "https://stage.neira.sale$1" <<< "Cookie: $2") || return 1
+            awk '/^HTTP\// { code=$2; slot=""; sub(/\r$/, "", code) }
+              tolower($1)=="x-neira-stage-frontend:" { slot=$2; sub(/\r$/, "", slot) }
+              END { print code ":" slot }' <<< "$headers"
+          }
+          check_route() {
+            local slot=$1 asset=$2 attempt
+            for attempt in {1..15}; do
+              if [[ $(probe /dashboard "$stage_cookie") == "200:$slot" &&
+                    $(probe "$asset" "$stage_cookie") == "200:$slot" &&
+                    $(probe /dashboard "") == "302:" &&
+                    $(probe /api/v1/auth/me "") == "403:" ]]; then
+                return 0
+              fi
+              sleep 2
+            done
+            echo "HTTPS check failed for frontend slot ${slot:-frontend}." >&2
+            return 1
+          }
+          sample_asset() {
+            docker exec "$1" sh -ec '
+              for file in /usr/share/nginx/html/assets/*.js; do
+                test -f "$file"
+                printf "/assets/%s\n" "${file##*/}"
+                break
+              done
+            ' </dev/null
+          }
+
+          old_asset=$(sample_asset "$active_id")
+          check_route "$active_header" "$old_asset"
+          retained=".stage/previous/$candidate"
+          rm -rf -- "$retained"
+          mkdir -p "$retained/assets"
+          docker cp "$active_id:/usr/share/nginx/html/assets/." "$retained/assets" </dev/null
+          chmod 755 "$retained" "$retained/assets"
+
+          compose up -d --no-deps --no-build --force-recreate --wait --wait-timeout 90 "$candidate"
+          candidate_id=$(compose ps -q "$candidate")
+          if [[ -z $candidate_id || $(docker inspect --format '{{.State.Health.Status}} {{.Image}}' "$candidate_id") != "healthy $image_id" ]]; then
+            echo "Frontend candidate is not healthy on the runner image." >&2
+            exit 1
+          fi
+          new_asset=$(sample_asset "$candidate_id")
+          docker exec "$candidate_id" wget -q --spider "http://127.0.0.1:8080$old_asset" </dev/null
+          docker exec "$candidate_id" wget -q --spider "http://127.0.0.1:8080$new_asset" </dev/null
+
+          route_work=$(mktemp -d "$backend/.git/frontend-route.XXXXXX")
+          switched=0
+          finish() {
+            local status=$?
+            trap - EXIT
+            if (( status != 0 && switched )); then
+              echo "Restoring the frontend route to $active." >&2
+              if [[ -f $route_work/previous ]]; then
+                mv -f -- "$route_work/previous" "$route" || exit 1
+              else
+                rm -f -- "$route" || exit 1
+              fi
+              check_route "$active_header" "$old_asset" || exit 1
+            fi
+            rm -rf -- "$route_work"
+            exit "$status"
+          }
+          trap finish EXIT
+          trap 'exit 130' INT
+          trap 'exit 143' TERM
+          trap 'exit 129' HUP
+          if [[ -f $route ]]; then
+            cp -- "$route" "$route_work/previous"
+          fi
+
+          cat > "$route_work/next" <<ROUTE
+          # Active frontend: $candidate
+          http:
+            routers:
+              stage-release-frontend:
+                rule: Host(\`stage.neira.sale\`)
+                entryPoints: [websecure]
+                priority: 15
+                service: stage-release-frontend
+                middlewares: [stage-noindex, stage-session, stage-release-frontend-slot]
+            middlewares:
+              stage-release-frontend-slot:
+                headers:
+                  customResponseHeaders:
+                    X-Neira-Stage-Frontend: "$candidate"
+            services:
+              stage-release-frontend:
+                loadBalancer:
+                  servers:
+                    - url: http://$candidate:8080
+          ROUTE
+          chmod 644 "$route_work/next"
+          switched=1
+          mv -f -- "$route_work/next" "$route"
+          check_route "$candidate" "$new_asset"
+          if [[ $(probe "$old_asset" "$stage_cookie") != "200:$candidate" ]]; then
+            echo "The previous release asset $old_asset is unavailable through $candidate." >&2
+            exit 1
+          fi
+          switched=0
+
+          echo "Frontend traffic verified on $candidate. Cleaning up older frontend images."
+          tags=$(docker image ls neira-dev-stage-frontend --format '{{.Tag}}')
+          while IFS= read -r tag; do
+            obsolete="neira-dev-stage-frontend:$tag"
+            if [[ $tag =~ ^[0-9a-f]{40}$ && $obsolete != "$STAGE_FRONTEND_IMAGE" && $obsolete != "$previous_image" ]]; then
+              docker image rm "$obsolete" </dev/null
+            fi
+          done <<< "$tags"
+          echo "NEIRA_FRONTEND_RELEASE=$sha:$candidate"
+          STAGE_DEPLOY
+
+          if ! grep -Ex "NEIRA_FRONTEND_RELEASE=$GITHUB_SHA:(frontend|frontend-green)" "$ssh_dir/release.log"; then
+            echo "::error::SSH exited without confirming deployment of frontend commit $GITHUB_SHA."
+            exit 1
+          fi

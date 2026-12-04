@@ -19,7 +19,29 @@ yarn build
 
 Vite проксирует `/api` на `http://127.0.0.1:8000`. Для локальной авторизации открывай frontend по `http://localhost:5173`: этот адрес должен совпадать с `FRONTEND_ORIGIN` backend. Для регистрации и входа нужен запущенный backend с применённой миграцией и PostgreSQL; для подтверждения почты и восстановления пароля настрой SMTP в `backend/.env`.
 
-## Контейнер для стенда
+## Выкладка на stage
+
+Push в `dev` запускает [GitHub Actions](.github/workflows/deploy-dev.yml) в окружении `dev-stage`. Runner устанавливает зависимости из `yarn.lock`, запускает `yarn typecheck` и `yarn lint`, собирает образ для `linux/amd64` и передаёт его на VDS по SSH. Для настройки открой `Settings → Environments → dev-stage` **в репозитории фронтенда** и задай следующие значения.
+
+| Имя                         | Значение                                                                           |
+| --------------------------- | ---------------------------------------------------------------------------------- |
+| `DEV_STAGE_SSH_PRIVATE_KEY` | Environment secret с приватным ключом для SSH под `deploy`.                        |
+| `DEV_STAGE_SSH_HOST`        | SSH-адрес VDS.                                                                     |
+| `DEV_STAGE_SSH_PORT`        | `60222`.                                                                           |
+| `DEV_STAGE_SSH_KNOWN_HOSTS` | Сверенная строка публичного ключа SSH-хоста в формате `[хост]:порт алгоритм ключ`. |
+
+Адрес, порт и строку ключа хоста можно хранить как Environment variables или Environment secrets. На VDS нужен действующий frontend в слоте `frontend`, чистый клон на ветке `dev` в `/usr/src/app/neira_app_front_dev`, доступ `deploy` к Docker и GitHub, действующий Traefik и возможность записи динамического маршрута в `/usr/src/app/neira_app_back_dev/deploy/traefik/dynamic/`.
+
+На VDS workflow загружает готовый образ и поднимает свободный слот `frontend` или `frontend-green`. Перед переключением проверяет контейнер и статику, после переключения проверяет маршрут через HTTPS, доступность файлов двух версий и защиту стенда. При сбое HTTPS-проверок маршрут возвращается к прежнему слоту. После успешного переключения оба контейнера остаются запущенными. Очистка удаляет более старые SHA-теги образов фронтенда. Ошибка очистки видна в Actions, а проверенный выпуск продолжает обслуживать трафик.
+
+Активный слот указан в первой строке `/usr/src/app/neira_app_back_dev/deploy/traefik/dynamic/frontend-release.yaml`. Для диагностики используй:
+
+```sh
+docker compose -f compose.stage.yaml --profile blue-green ps
+docker compose -f compose.stage.yaml --profile blue-green logs --tail=100 frontend frontend-green
+```
+
+Для первоначального ручного запуска контейнера до первого автовыпуска:
 
 ```sh
 docker compose -f compose.stage.yaml up --build -d --wait

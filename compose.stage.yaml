@@ -1,18 +1,29 @@
 name: neira-dev-stage-frontend
 
+x-frontend: &frontend
+  image: ${STAGE_FRONTEND_IMAGE:-neira-dev-stage-frontend-frontend}
+  restart: unless-stopped
+  read_only: true
+  tmpfs:
+    - /tmp
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  networks:
+    - edge
+  healthcheck:
+    test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/"]
+    interval: 10s
+    timeout: 3s
+    retries: 5
+
 services:
   frontend:
+    <<: *frontend
     build: .
-    restart: unless-stopped
-    read_only: true
-    tmpfs:
-      - /tmp
-    cap_drop:
-      - ALL
-    security_opt:
-      - no-new-privileges:true
-    networks:
-      - edge
+    volumes:
+      - ./.stage/previous/frontend:/usr/share/nginx/previous:ro
     labels:
       traefik.enable: "true"
       traefik.docker.network: neira-dev-stage-edge
@@ -22,11 +33,12 @@ services:
       traefik.http.routers.neira-dev-stage-frontend.middlewares: stage-noindex@file,stage-session@file
       traefik.http.routers.neira-dev-stage-frontend.service: neira-dev-stage-frontend
       traefik.http.services.neira-dev-stage-frontend.loadbalancer.server.port: "8080"
-    healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/"]
-      interval: 10s
-      timeout: 3s
-      retries: 5
+  frontend-green:
+    <<: *frontend
+    profiles: [blue-green]
+    pull_policy: never
+    volumes:
+      - ./.stage/previous/frontend-green:/usr/share/nginx/previous:ro
 
 networks:
   edge:
