@@ -52,7 +52,7 @@ export function ReconnectChannelDialog({
           <Dialog.Description className="mt-2 text-sm leading-6 text-muted">
             {channel.name}. {t("reconnectDescription")}
           </Dialog.Description>
-          <form className="mt-6 space-y-5" onSubmit={submit}>
+          <form autoComplete="off" className="mt-6 space-y-5" onSubmit={submit}>
             <div>
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <label
@@ -76,7 +76,7 @@ export function ReconnectChannelDialog({
               </div>
               <Input
                 aria-invalid={Boolean(error)}
-                autoComplete="off"
+                autoComplete="new-password"
                 autoFocus
                 disabled={busy}
                 id="reconnect-token"

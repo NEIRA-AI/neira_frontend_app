@@ -47,7 +47,7 @@ export function SetupChannelStep({
         {t(details.label)}
       </h1>
       <Card className="mt-4 border-0 p-4 sm:p-6">
-        <form className="space-y-5" onSubmit={onSubmit}>
+        <form autoComplete="off" className="space-y-5" onSubmit={onSubmit}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-base font-semibold">{t("setupTitle")}</h2>
             <button
@@ -128,7 +128,7 @@ export function SetupChannelStep({
                 error === "invalidToken" ||
                 error === "missingPermissions"
               }
-              autoComplete="off"
+              autoComplete="new-password"
               className="border-transparent bg-subtle"
               disabled={checking}
               id="channel-token"
