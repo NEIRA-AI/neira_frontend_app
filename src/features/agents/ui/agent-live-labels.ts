@@ -8,6 +8,13 @@ export function liveErrorKey(error: unknown) {
       : isAxiosError(error)
         ? error.response?.data?.detail?.code
         : null;
+  if (
+    code === "provider_not_configured" ||
+    code === "provider_auth" ||
+    code === "provider_payment_required"
+  ) {
+    return "errors.model_service" as const;
+  }
   const known =
     typeof code === "string" &&
     Object.hasOwn(agentsLiveTranslations.ru.errors, code)

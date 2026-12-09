@@ -143,8 +143,8 @@ const ru = {
       "В промпте есть переменные без значений. Добавьте их перед публикацией.",
     context_too_large:
       "Промпт и сообщение превышают доступный объём контекста модели. Сократите промпт или значения переменных.",
-    provider_not_configured:
-      "Сервис моделей пока не настроен. Обратитесь в поддержку.",
+    model_service:
+      "Сервис моделей временно недоступен. Обратитесь в поддержку.",
     provider_timeout: "Модель не успела ответить. Обработку можно повторить.",
     provider_unavailable:
       "Сервис временно недоступен. Обработка будет повторена, если остались автоматические попытки.",
@@ -316,8 +316,8 @@ const en = {
       "Some prompt variables have no values. Add them before publishing.",
     context_too_large:
       "The prompt and message exceed the model’s available context. Shorten the prompt or variable values.",
-    provider_not_configured:
-      "The model service is not configured yet. Contact support.",
+    model_service:
+      "The model service is temporarily unavailable. Contact support.",
     provider_timeout:
       "The model took too long to reply. You can retry processing.",
     provider_unavailable:

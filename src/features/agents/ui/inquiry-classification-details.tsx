@@ -28,10 +28,7 @@ export function InquiryClassificationDetails({
   );
   return (
     <section className="border-t border-line pt-5">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-sm font-semibold">{t("classificationTitle")}</h3>
-        <span className="text-xs text-muted-strong">Jev · TypeSafe</span>
-      </div>
+      <h3 className="text-sm font-semibold">{t("classificationTitle")}</h3>
       <p
         className={`mt-2 text-sm leading-6 ${classification.status === "failed" ? "text-danger" : "text-muted-strong"}`}
       >

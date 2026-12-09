@@ -232,8 +232,7 @@ const ru = {
       "Включите параметры, которые хотите задать вручную. Выключенные параметры не передаются модели.",
     enableParameter: "Задать {{name}}",
     aboutParameter: "О параметре {{name}}",
-    unsupportedParameter:
-      "OpenRouter не заявляет поддержку этого параметра для выбранной модели.",
+    unsupportedParameter: "Этот параметр недоступен для выбранной модели.",
     unsupportedShort: "Недоступен для этой модели",
     agentHint:
       "Эти настройки используются в новых тестах. Для работы в каналах опубликуйте изменения.",
@@ -380,7 +379,8 @@ const ru = {
     loadError: "Не удалось загрузить тестовый чат.",
     modelsError: "Не удалось загрузить список моделей.",
     versionsError: "Не удалось загрузить версии промпта.",
-    providerNotConfigured: "Для тестового чата не настроен ключ модели.",
+    providerNotConfigured:
+      "Тестовый чат временно недоступен. Обратитесь в поддержку.",
     noModels: "Для тестового чата пока нет доступных моделей.",
     noVersions: "У агента нет сохранённой версии промпта.",
     retry: "Повторить",
@@ -391,9 +391,8 @@ const ru = {
     reconnect: "Подключиться снова",
     partialReply: "Часть ответа не сохранена: запуск завершился с ошибкой.",
     sendError: "Не удалось отправить сообщение. Можно повторить попытку.",
-    errorNotConfigured: "Ключ модели не настроен. Проверьте настройки сервера.",
-    errorAuth: "Модель отклонила ключ доступа. Проверьте ключ OpenRouter.",
-    errorCredits: "На счёте OpenRouter недостаточно средств для вызова модели.",
+    errorModelService:
+      "Не удалось получить ответ от модели. Обратитесь в поддержку.",
     errorModelUnavailable:
       "Эта модель сейчас недоступна. Выберите другую и начните новый тест.",
     errorRateLimited:
@@ -719,7 +718,7 @@ const en = {
     enableParameter: "Set {{name}}",
     aboutParameter: "About {{name}}",
     unsupportedParameter:
-      "OpenRouter does not list support for this parameter on the selected model.",
+      "This parameter is unavailable for the selected model.",
     unsupportedShort: "Unavailable for this model",
     agentHint:
       "New tests use these settings. Publish changes to apply them in connected channels.",
@@ -863,7 +862,8 @@ const en = {
     loadError: "Could not load the test chat.",
     modelsError: "Could not load the model list.",
     versionsError: "Could not load the prompt versions.",
-    providerNotConfigured: "The model key is not configured for the test chat.",
+    providerNotConfigured:
+      "The test chat is temporarily unavailable. Contact support.",
     noModels: "No models are available for the test chat yet.",
     noVersions: "This agent has no saved prompt version.",
     retry: "Retry",
@@ -874,11 +874,7 @@ const en = {
     reconnect: "Reconnect",
     partialReply: "Partial reply was not saved: the run failed.",
     sendError: "Could not send the message. You can try again.",
-    errorNotConfigured:
-      "The model key is not configured. Check the server settings.",
-    errorAuth: "The model rejected the access key. Check the OpenRouter key.",
-    errorCredits:
-      "The OpenRouter account has insufficient credits for this model call.",
+    errorModelService: "Could not get a reply from the model. Contact support.",
     errorModelUnavailable:
       "This model is unavailable. Choose another and start a new test.",
     errorRateLimited:

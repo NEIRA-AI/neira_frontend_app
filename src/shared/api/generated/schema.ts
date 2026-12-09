@@ -2752,8 +2752,6 @@ export interface components {
       request_messages: {
         [key: string]: string;
       }[];
-      /** Provider Response Id */
-      provider_response_id: string | null;
       /** Prompt Tokens */
       prompt_tokens: number | null;
       /** Completion Tokens */
@@ -4151,16 +4149,6 @@ export interface components {
       last_error_code: string | null;
       /** Next Attempt At */
       next_attempt_at: string | null;
-      /** Request */
-      request: {
-        [key: string]: unknown;
-      } | null;
-      /** Result */
-      result: {
-        [key: string]: unknown;
-      } | null;
-      /** Model Id */
-      model_id?: string | null;
       /** Outcome */
       outcome?: string | null;
       /** Selected Status Name */

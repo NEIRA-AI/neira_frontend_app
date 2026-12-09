@@ -1,11 +1,9 @@
 export function testRunErrorKey(code: string | null | undefined) {
   switch (code) {
     case "provider_not_configured":
-      return "chat.errorNotConfigured" as const;
     case "provider_auth":
-      return "chat.errorAuth" as const;
     case "provider_payment_required":
-      return "chat.errorCredits" as const;
+      return "chat.errorModelService" as const;
     case "provider_model_unavailable":
       return "chat.errorModelUnavailable" as const;
     case "provider_rate_limited":
