@@ -1,6 +1,8 @@
 import { createContext, useContext } from "react";
 
 import type {
+  EmailVerificationInput,
+  EmailVerificationResult,
   LoginInput,
   RegisterInput,
   SessionUser,
@@ -23,6 +25,9 @@ export type AuthContextValue = {
     code: string;
   }) => Promise<void>;
   register: (input: RegisterInput) => Promise<string>;
+  completeEmailVerification: (
+    input: EmailVerificationInput,
+  ) => Promise<EmailVerificationResult>;
   logout: () => Promise<void>;
   startImpersonation: (targetUserId: string) => Promise<void>;
   stopImpersonation: () => Promise<void>;

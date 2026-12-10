@@ -108,7 +108,6 @@ const ru = {
     description:
       "Введите шестизначный код из письма, чтобы завершить регистрацию.",
     sentTo: "Код отправлен на {{email}}.",
-    emailLabel: "Электронная почта",
     code: "Код подтверждения",
     submit: "Подтвердить",
     codeNotReceived: "Не пришёл код?",
@@ -259,7 +258,6 @@ const en = {
     description:
       "Enter the six-digit code from the email to finish signing up.",
     sentTo: "We sent a code to {{email}}.",
-    emailLabel: "Email",
     code: "Verification code",
     submit: "Verify",
     codeNotReceived: "Didn't receive the code?",

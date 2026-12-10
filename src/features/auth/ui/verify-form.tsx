@@ -1,40 +1,42 @@
 import axios from "axios";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useLocation } from "react-router";
+import { Link, Navigate, useLocation } from "react-router";
 
 import { ROUTES } from "@/shared/config/routes";
 import { Button } from "@/shared/ui/button";
-import { Input } from "@/shared/ui/input";
 
-import { resendEmailVerification, verifyEmail } from "../api/auth-api";
+import { resendEmailVerification } from "../api/auth-api";
+import { useAuth } from "../model/auth-context";
 import { emailCodeSchema, emailSchema } from "../model/auth-forms";
 import { invitationAuthDetails } from "../model/auth-return-path";
-import { AuthField } from "./auth-field";
 import { AuthInvitationContext } from "./auth-invitation-context";
 import { AuthPageHeading } from "./auth-page-heading";
 import { EmailCodeField } from "./email-code-field";
 
-function initialEmail(state: unknown): string {
-  if (typeof state !== "object" || state === null || !("email" in state))
-    return "";
-  return typeof state.email === "string" ? state.email : "";
+function verificationEmail(state: unknown) {
+  if (typeof state !== "object" || state === null || !("email" in state)) {
+    return null;
+  }
+  const parsed = emailSchema.safeParse(state.email);
+  return parsed.success ? parsed.data : null;
 }
 
 export function VerifyForm() {
   const { t } = useTranslation("auth");
+  const { completeEmailVerification } = useAuth();
   const location = useLocation();
   const invitation = invitationAuthDetails(location.state);
-  const [email, setEmail] = useState(() => initialEmail(location.state));
+  const email = verificationEmail(location.state);
   const [code, setCode] = useState("");
   const [error, setError] = useState<
     "required" | "invalid" | "requestFailed" | "tryLater" | null
   >(null);
-  const [emailError, setEmailError] = useState(false);
   const [resendMessage, setResendMessage] = useState<
     "resendSuccess" | "requestFailed" | "tryLater" | null
   >(null);
   const [submitting, setSubmitting] = useState(false);
+  const verificationInFlight = useRef(false);
   const [resending, setResending] = useState(false);
   const [resendCooldown, setResendCooldown] = useState(0);
   const [verified, setVerified] = useState(false);
@@ -49,24 +51,23 @@ export function VerifyForm() {
     return () => window.clearTimeout(timeout);
   }, [resendCooldown]);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (submitting) return;
-    const parsedEmail = emailSchema.safeParse(email);
-    const parsedCode = emailCodeSchema.safeParse(code);
-    setEmailError(!parsedEmail.success);
+  async function submitCode(value: string) {
+    if (!email || verificationInFlight.current) return;
+    const parsedCode = emailCodeSchema.safeParse(value);
     setError(parsedCode.success ? null : "required");
-    if (!parsedEmail.success || !parsedCode.success) return;
+    if (!parsedCode.success) return;
 
+    verificationInFlight.current = true;
     setSubmitting(true);
     try {
-      const result = await verifyEmail({
-        email: parsedEmail.data,
+      const result = await completeEmailVerification({
+        email,
         code: parsedCode.data,
       });
-      setEmail(parsedEmail.data);
-      setInvitationUnavailable(result.invitation_status === "unavailable");
-      setVerified(true);
+      if (!result.session) {
+        setInvitationUnavailable(result.invitation_status === "unavailable");
+        setVerified(true);
+      }
     } catch (failure) {
       const status = axios.isAxiosError(failure)
         ? failure.response?.status
@@ -80,20 +81,16 @@ export function VerifyForm() {
       );
     } finally {
       setSubmitting(false);
+      verificationInFlight.current = false;
     }
   }
 
   async function resend() {
-    if (resending || resendCooldown > 0) return;
-    const parsedEmail = emailSchema.safeParse(email);
-    if (!parsedEmail.success) {
-      setEmailError(true);
-      return;
-    }
+    if (!email || resending || resendCooldown > 0) return;
     setResending(true);
     setResendMessage(null);
     try {
-      await resendEmailVerification(parsedEmail.data);
+      await resendEmailVerification(email);
       setResendMessage("resendSuccess");
       setResendCooldown(60);
     } catch (failure) {
@@ -106,6 +103,8 @@ export function VerifyForm() {
       setResending(false);
     }
   }
+
+  if (!email) return <Navigate replace to={ROUTES.SIGN_IN} />;
 
   if (verified) {
     return (
@@ -138,36 +137,17 @@ export function VerifyForm() {
         title={t("verify.title")}
       />
       {invitation && <AuthInvitationContext invitation={invitation} />}
-      {emailSchema.safeParse(email).success && (
-        <p className="text-center text-sm text-muted">
-          {t("verify.sentTo", { email })}
-        </p>
-      )}
-      <form className="space-y-5" noValidate onSubmit={handleSubmit}>
-        <AuthField
-          error={emailError ? t("validation.emailInvalid") : undefined}
-          id="email"
-          label={t("verify.emailLabel")}
-        >
-          <Input
-            aria-describedby={emailError ? "email-error" : undefined}
-            aria-invalid={emailError}
-            autoComplete="email"
-            disabled={submitting}
-            id="email"
-            name="email"
-            onChange={(event) => {
-              setEmail(event.target.value);
-              setEmailError(false);
-            }}
-            required
-            type="email"
-            value={email}
-          />
-        </AuthField>
+      <form
+        className="space-y-5"
+        noValidate
+        onSubmit={(event: FormEvent<HTMLFormElement>) => {
+          event.preventDefault();
+          void submitCode(code);
+        }}
+      >
         <EmailCodeField
+          autoFocus
           code={code}
-          disabled={submitting}
           error={
             error
               ? t(error === "tryLater" ? "common.tryLater" : `verify.${error}`)
@@ -177,6 +157,8 @@ export function VerifyForm() {
             setCode(value);
             setError(null);
           }}
+          onComplete={(value) => void submitCode(value)}
+          readOnly={submitting}
         />
         <Button
           className="w-full"

@@ -142,6 +142,7 @@ export function ResetPasswordForm() {
           />
         </AuthField>
         <EmailCodeField
+          autoFocus
           code={code}
           error={codeError ? t("verify.required") : null}
           onChange={(value) => {

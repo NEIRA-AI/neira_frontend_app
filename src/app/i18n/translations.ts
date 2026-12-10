@@ -4,6 +4,8 @@ const ru = {
   sessionUnavailableDescription:
     "Не удалось определить, активен ли ваш сеанс. Попробуйте ещё раз.",
   retrySession: "Повторить попытку",
+  toastRegion: "Уведомления",
+  dismissToast: "Закрыть уведомление",
 } as const;
 
 const en = {
@@ -12,6 +14,8 @@ const en = {
   sessionUnavailableDescription:
     "We could not determine whether your session is active. Please try again.",
   retrySession: "Try again",
+  toastRegion: "Notifications",
+  dismissToast: "Dismiss notification",
 } satisfies Record<keyof typeof ru, string>;
 
 export const appTranslations = { ru, en } as const;

@@ -29,6 +29,7 @@ import {
   signUp,
   startImpersonationSession,
   stopImpersonationSession,
+  verifyEmail,
   verifyTwoFactorLogin,
   type SessionUser,
 } from "../api/auth-api";
@@ -381,6 +382,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         completeTwoFactorLogin: (input) =>
           authenticate(() => verifyTwoFactorLogin(input)),
         register: signUp,
+        completeEmailVerification: async (input) => {
+          const result = await verifyEmail(input);
+          if (result.session) {
+            const token = result.session.access_token;
+            await authenticate(() => Promise.resolve(token));
+          }
+          return result;
+        },
         logout,
         startImpersonation: (targetUserId) =>
           changeIdentity(() => startImpersonationSession(targetUserId)),

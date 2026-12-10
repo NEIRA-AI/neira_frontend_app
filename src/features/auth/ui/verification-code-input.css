@@ -1,0 +1,5 @@
+@keyframes verification-caret-blink {
+  50% {
+    opacity: 0;
+  }
+}

@@ -3830,6 +3830,7 @@ export interface components {
       verified: true;
       /** Invitation Status */
       invitation_status?: ("accepted" | "unavailable") | null;
+      session?: components["schemas"]["TokenResponse"] | null;
     };
     /** ExternalIdentityRead */
     ExternalIdentityRead: {

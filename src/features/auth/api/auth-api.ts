@@ -27,6 +27,7 @@ const emailVerificationSchema = z.object({
     .nullable()
     .optional()
     .default(null),
+  session: tokenSchema.nullish(),
 }) satisfies z.ZodType<components["schemas"]["EmailVerificationResponse"]>;
 
 const workspaceSchema = z.object({
@@ -61,6 +62,8 @@ export type SessionUser = z.infer<typeof userSchema>;
 export type WorkspaceMembership = z.infer<typeof workspaceSchema>;
 export type LoginInput = components["schemas"]["LoginRequest"];
 export type RegisterInput = components["schemas"]["RegisterRequest"];
+export type EmailVerificationInput = components["schemas"]["EmailCodeRequest"];
+export type EmailVerificationResult = z.infer<typeof emailVerificationSchema>;
 
 export async function fetchCurrentUser(): Promise<SessionUser> {
   const { data } = await api.get<unknown>("/auth/me");
@@ -98,15 +101,17 @@ export async function verifyTwoFactorLogin(
 }
 
 export async function signUp(input: RegisterInput): Promise<string> {
-  const { data } = await publicApi.post<unknown>("/auth/register", input);
-  return registrationPendingSchema.parse(data).email;
+  return withAuthCookieLock(async () => {
+    const { data } = await publicApi.post<unknown>("/auth/register", input);
+    return registrationPendingSchema.parse(data).email;
+  });
 }
 
-export async function verifyEmail(
-  input: components["schemas"]["EmailCodeRequest"],
-) {
-  const { data } = await publicApi.post<unknown>("/auth/verify-email", input);
-  return emailVerificationSchema.parse(data);
+export async function verifyEmail(input: EmailVerificationInput) {
+  return withAuthCookieLock(async () => {
+    const { data } = await publicApi.post<unknown>("/auth/verify-email", input);
+    return emailVerificationSchema.parse(data);
+  });
 }
 
 export async function resendEmailVerification(email: string): Promise<void> {

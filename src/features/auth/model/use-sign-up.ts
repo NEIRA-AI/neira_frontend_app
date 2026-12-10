@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
+import { toast } from "sonner";
 
 import { ROUTES } from "@/shared/config/routes";
 import { browserTimezone } from "@/shared/lib/browser-timezone";
@@ -14,6 +16,7 @@ import {
 import { useAuth } from "./auth-context";
 
 export function useSignUp(invitation?: InvitationAuthDetails | null) {
+  const { t } = useTranslation("auth");
   const { register } = useAuth();
   const navigate = useNavigate();
   const [errors, setErrors] = useState<AuthFieldErrors>({});
@@ -59,6 +62,10 @@ export function useSignUp(invitation?: InvitationAuthDetails | null) {
         ...result.data,
         timezone: browserTimezone(),
         ...(invitation ? { invitation_token: invitation.token } : {}),
+      });
+      toast.success(t("verify.sentTo", { email }), {
+        duration: 3000,
+        classNames: { icon: "text-success" },
       });
       void navigate(ROUTES.VERIFY, { state: { email, invitation } });
     } catch (error) {
