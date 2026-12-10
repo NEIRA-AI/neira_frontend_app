@@ -27,7 +27,7 @@ export function ResetPasswordForm() {
   const { t } = useTranslation("auth");
   const location = useLocation();
   const [email, setEmail] = useState(() => initialEmail(location.search));
-  const [code, setCode] = useState("");
+  const [code, setCode] = useState<string[]>([]);
   const [emailError, setEmailError] = useState(false);
   const [codeError, setCodeError] = useState(false);
   const [passwordError, setPasswordError] = useState(false);
@@ -43,7 +43,7 @@ export function ResetPasswordForm() {
     if (submitting) return;
     const data = new FormData(event.currentTarget);
     const parsedEmail = emailSchema.safeParse(email);
-    const parsedCode = emailCodeSchema.safeParse(code);
+    const parsedCode = emailCodeSchema.safeParse(code.join(""));
     const parsedPassword = newPasswordSchema.safeParse(
       data.get("new_password"),
     );

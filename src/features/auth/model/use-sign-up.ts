@@ -14,6 +14,7 @@ import {
   type AuthFieldErrors,
 } from "./auth-forms";
 import { useAuth } from "./auth-context";
+import { startEmailVerificationCooldown } from "./email-verification-cooldown";
 
 export function useSignUp(invitation?: InvitationAuthDetails | null) {
   const { t } = useTranslation("auth");
@@ -63,6 +64,7 @@ export function useSignUp(invitation?: InvitationAuthDetails | null) {
         timezone: browserTimezone(),
         ...(invitation ? { invitation_token: invitation.token } : {}),
       });
+      startEmailVerificationCooldown(email);
       toast.success(t("verify.sentTo", { email }), {
         duration: 3000,
         classNames: { icon: "text-success" },

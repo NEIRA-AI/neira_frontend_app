@@ -5,12 +5,11 @@ import { VerificationCodeInput } from "./verification-code-input";
 const emailCodeId = "email-verification-code";
 
 interface EmailCodeFieldProps {
-  code: string;
+  code: string[];
   autoFocus?: boolean;
   readOnly?: boolean;
   error?: string | null;
-  onChange: (code: string) => void;
-  onComplete?: (code: string) => void;
+  onChange: (code: string[]) => void;
 }
 
 export function EmailCodeField({
@@ -19,7 +18,6 @@ export function EmailCodeField({
   readOnly,
   error,
   onChange,
-  onComplete,
 }: EmailCodeFieldProps) {
   const { t } = useTranslation("auth");
 
@@ -31,7 +29,6 @@ export function EmailCodeField({
         invalid={Boolean(error)}
         label={t("verify.code")}
         onChange={onChange}
-        onComplete={onComplete}
         readOnly={readOnly}
         value={code}
       />

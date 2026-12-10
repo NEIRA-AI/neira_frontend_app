@@ -1,24 +1,28 @@
-import { useRef, useState, type ClipboardEvent, type MouseEvent } from "react";
+import * as OneTimePasswordField from "@radix-ui/react-one-time-password-field";
+import { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 
 import { cn } from "@/shared/lib/cn";
 
 import "./verification-code-input.css";
 
-export const verificationCodeLength = 6;
+const verificationCodeLength = 6;
+// Radix stores a flat string and needs a character for each empty slot.
+const emptySlot = "_";
+
+function focusSlot(root: HTMLDivElement | null, index: number) {
+  const slots = root?.querySelectorAll<HTMLInputElement>('input[type="text"]');
+  slots?.item(index)?.focus();
+}
 
 interface VerificationCodeInputProps {
   id: string;
   label: string;
-  value: string;
+  value: string[];
   invalid: boolean;
   autoFocus?: boolean;
   readOnly?: boolean;
-  onChange: (code: string) => void;
-  onComplete?: (code: string) => void;
-}
-
-function digitsOnly(value: string) {
-  return value.replace(/\D/g, "");
+  onChange: (code: string[]) => void;
 }
 
 export function VerificationCodeInput({
@@ -29,151 +33,121 @@ export function VerificationCodeInput({
   autoFocus,
   readOnly,
   onChange,
-  onComplete,
 }: VerificationCodeInputProps) {
-  const slotsRef = useRef<HTMLSpanElement>(null);
-  const [focused, setFocused] = useState(false);
-  const [selection, setSelection] = useState({ start: 0, end: 0 });
-  const activeSlot = Math.min(selection.start, verificationCodeLength - 1);
-  const atEnd = selection.start === verificationCodeLength;
+  const { t } = useTranslation("auth");
+  const root = useRef<HTMLDivElement>(null);
 
-  function readSelection(input: HTMLInputElement) {
-    setSelection({
-      start: input.selectionStart ?? input.value.length,
-      end: input.selectionEnd ?? input.value.length,
-    });
-  }
+  useEffect(() => {
+    if (autoFocus) focusSlot(root.current, 0);
+  }, [autoFocus]);
 
-  function updateCode(input: HTMLInputElement, code: string, caret: number) {
-    if (input.value !== code) {
-      input.value = code;
-      input.setSelectionRange(caret, caret);
-    }
-
-    readSelection(input);
-    if (code === value) return;
-
-    onChange(code);
-    if (code.length === verificationCodeLength) onComplete?.(code);
-  }
-
-  function pasteCode(event: ClipboardEvent<HTMLInputElement>) {
-    event.preventDefault();
-    if (readOnly) return;
-    const pastedCode = digitsOnly(event.clipboardData.getData("text"));
-    if (!pastedCode || pastedCode.length > verificationCodeLength) return;
-
-    const input = event.currentTarget;
-    if (pastedCode.length === verificationCodeLength) {
-      updateCode(input, pastedCode, verificationCodeLength);
-      return;
-    }
-
-    const start = input.selectionStart ?? value.length;
-    const end = input.selectionEnd ?? start;
-    const available = verificationCodeLength - value.length + end - start;
-    const inserted = pastedCode.slice(0, available);
-    updateCode(
-      input,
-      value.slice(0, start) + inserted + value.slice(end),
-      start + inserted.length,
-    );
-  }
-
-  function placeCaret(event: MouseEvent<HTMLInputElement>) {
-    const input = event.currentTarget;
-    const slots = slotsRef.current;
-    if (
-      !slots ||
-      event.detail !== 1 ||
-      input.selectionStart !== input.selectionEnd
-    ) {
-      return;
-    }
-
-    const passedSlots = Array.from(slots.children).filter((slot) => {
-      const { left, width } = slot.getBoundingClientRect();
-      return event.clientX >= left + width / 2;
-    });
-    const position = Math.min(passedSlots.length, value.length);
-    input.setSelectionRange(position, position);
-    readSelection(input);
+  function clearSlot(index: number) {
+    if (!value[index]) return;
+    const updated = [...value];
+    updated[index] = "";
+    onChange(updated);
   }
 
   return (
-    <label className="relative block cursor-text" htmlFor={id}>
-      <span className="sr-only">{label}</span>
-      <input
-        aria-describedby={invalid ? `${id}-error` : undefined}
-        aria-invalid={invalid || undefined}
-        autoComplete="one-time-code"
-        autoFocus={autoFocus}
-        className="absolute inset-0 z-10 h-full w-full cursor-text opacity-0"
-        id={id}
-        inputMode="numeric"
-        maxLength={verificationCodeLength}
-        name="code"
-        onBlur={() => setFocused(false)}
-        onChange={(event) => {
-          const input = event.currentTarget;
-          const caret = input.selectionStart ?? input.value.length;
-          const code = digitsOnly(input.value).slice(0, verificationCodeLength);
-          updateCode(
-            input,
-            code,
-            digitsOnly(input.value.slice(0, caret)).length,
-          );
-        }}
-        onClick={placeCaret}
-        onFocus={(event) => {
-          setFocused(true);
-          readSelection(event.currentTarget);
-        }}
-        onPaste={pasteCode}
-        onSelect={(event) => readSelection(event.currentTarget)}
-        pattern={`[0-9]{${verificationCodeLength}}`}
-        readOnly={readOnly}
-        required
-        type="text"
-        value={value}
-      />
-      <span
-        aria-hidden="true"
-        className="flex justify-center gap-2 sm:gap-3"
-        ref={slotsRef}
-      >
-        {Array.from({ length: verificationCodeLength }, (_, index) => {
-          const digit = value[index];
-          const active = focused && index === activeSlot;
-          const selected =
-            focused && index >= selection.start && index < selection.end;
+    <OneTimePasswordField.Root
+      aria-describedby={invalid ? `${id}-error` : undefined}
+      aria-label={label}
+      autoSubmit={false}
+      className="flex justify-center gap-2 sm:gap-3"
+      onPaste={(event) => {
+        event.preventDefault();
+        const digits = event.clipboardData
+          .getData("text/plain")
+          .replace(/\D/g, "");
+        if (readOnly || !digits || digits.length > verificationCodeLength)
+          return;
 
-          return (
-            <span
+        onChange(digits.split(""));
+        focusSlot(root.current, digits.length - 1);
+      }}
+      onValueChange={(code) =>
+        onChange(
+          Array.from(code, (digit) => (digit === emptySlot ? "" : digit)),
+        )
+      }
+      readOnly={readOnly}
+      ref={root}
+      sanitizeValue={(code) => code.replace(/[^\d_]/g, "")}
+      validationType="none"
+      value={value.map((digit) => digit || emptySlot).join("")}
+    >
+      {Array.from({ length: verificationCodeLength }, (_, index) => {
+        const digit = value[index] ?? "";
+        return (
+          <div
+            className="group/otp-slot relative aspect-square min-w-0 max-w-12 flex-1 text-xl font-medium text-ink"
+            key={index}
+          >
+            <OneTimePasswordField.Input
+              aria-invalid={invalid || undefined}
+              aria-label={t("verify.codeCharacter", {
+                position: index + 1,
+                length: verificationCodeLength,
+              })}
+              asChild
               className={cn(
-                "flex aspect-square min-w-0 max-w-12 flex-1 items-center justify-center rounded-lg border border-line bg-surface text-xl font-medium text-ink transition-colors motion-reduce:transition-none",
+                "block size-full cursor-text rounded-lg border border-line bg-surface text-center caret-transparent outline-none transition-colors selection:bg-transparent focus:border-brand focus:outline-1 focus:outline-solid focus:outline-brand motion-reduce:transition-none",
                 invalid && "border-danger",
-                selected && "bg-brand-soft",
-                active && "border-brand outline-1 outline-brand",
               )}
-              key={index}
+              id={index === 0 ? id : undefined}
+              index={index}
+              inputMode="numeric"
+              onChange={(event) => {
+                if (!event.currentTarget.value) {
+                  event.preventDefault();
+                  clearSlot(index);
+                }
+              }}
+              onKeyDown={(event) => {
+                if (readOnly && event.key !== "Tab") {
+                  event.preventDefault();
+                  return;
+                }
+                if (event.key === "Backspace" || event.key === "Delete") {
+                  event.preventDefault();
+                  const target =
+                    event.key === "Backspace" && !digit
+                      ? value.findLastIndex(
+                          (previousDigit, position) =>
+                            position < index && previousDigit !== "",
+                        )
+                      : index;
+                  if (target === -1) return;
+
+                  clearSlot(target);
+                  if (target !== index) focusSlot(root.current, target);
+                }
+              }}
+              onPointerDown={(event) => {
+                const input = event.currentTarget;
+                if (input === input.ownerDocument.activeElement) {
+                  // Select now so a later frame cannot steal focus after the next keypress.
+                  event.preventDefault();
+                  input.select();
+                }
+              }}
+              pattern="[0-9]"
             >
-              <span className="relative flex h-6 items-center">
-                {digit}
-                {active && selection.start === selection.end && (
-                  <span
-                    className={cn(
-                      "absolute h-5 border-s-2 border-current motion-safe:animate-[verification-caret-blink_1.2s_step-end_infinite]",
-                      digit ? (atEnd ? "left-full" : "right-full") : "left-1/2",
-                    )}
-                    key={selection.start}
-                  />
+              <input value={digit} />
+            </OneTimePasswordField.Input>
+            {!readOnly && (
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "pointer-events-none invisible absolute top-1/2 h-5 -translate-y-1/2 border-s-2 border-current group-focus-within/otp-slot:visible motion-safe:group-focus-within/otp-slot:animate-[verification-caret-blink_1.2s_step-end_infinite]",
+                  digit ? "left-[calc(50%+0.5ch)]" : "left-1/2",
                 )}
-              </span>
-            </span>
-          );
-        })}
-      </span>
-    </label>
+              />
+            )}
+          </div>
+        );
+      })}
+      <input name="code" type="hidden" value={value.join("")} />
+    </OneTimePasswordField.Root>
   );
 }

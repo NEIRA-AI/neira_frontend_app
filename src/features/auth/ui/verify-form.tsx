@@ -10,6 +10,11 @@ import { resendEmailVerification } from "../api/auth-api";
 import { useAuth } from "../model/auth-context";
 import { emailCodeSchema, emailSchema } from "../model/auth-forms";
 import { invitationAuthDetails } from "../model/auth-return-path";
+import {
+  emailVerificationCooldownRemaining,
+  readEmailVerificationDeadline,
+  startEmailVerificationCooldown,
+} from "../model/email-verification-cooldown";
 import { AuthInvitationContext } from "./auth-invitation-context";
 import { AuthPageHeading } from "./auth-page-heading";
 import { EmailCodeField } from "./email-code-field";
@@ -28,7 +33,7 @@ export function VerifyForm() {
   const location = useLocation();
   const invitation = invitationAuthDetails(location.state);
   const email = verificationEmail(location.state);
-  const [code, setCode] = useState("");
+  const [code, setCode] = useState<string[]>([]);
   const [error, setError] = useState<
     "required" | "invalid" | "requestFailed" | "tryLater" | null
   >(null);
@@ -38,22 +43,28 @@ export function VerifyForm() {
   const [submitting, setSubmitting] = useState(false);
   const verificationInFlight = useRef(false);
   const [resending, setResending] = useState(false);
-  const [resendCooldown, setResendCooldown] = useState(0);
+  const [resendDeadline, setResendDeadline] = useState(() =>
+    email ? readEmailVerificationDeadline(email) : 0,
+  );
+  const [resendCooldown, setResendCooldown] = useState(() =>
+    emailVerificationCooldownRemaining(resendDeadline),
+  );
   const [verified, setVerified] = useState(false);
   const [invitationUnavailable, setInvitationUnavailable] = useState(false);
 
   useEffect(() => {
-    if (resendCooldown <= 0) return;
-    const timeout = window.setTimeout(
-      () => setResendCooldown(resendCooldown - 1),
-      1000,
-    );
-    return () => window.clearTimeout(timeout);
-  }, [resendCooldown]);
+    if (!resendDeadline) return;
+    const interval = window.setInterval(() => {
+      const remaining = emailVerificationCooldownRemaining(resendDeadline);
+      setResendCooldown(remaining);
+      if (remaining === 0) window.clearInterval(interval);
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [resendDeadline]);
 
-  async function submitCode(value: string) {
+  async function submitCode() {
     if (!email || verificationInFlight.current) return;
-    const parsedCode = emailCodeSchema.safeParse(value);
+    const parsedCode = emailCodeSchema.safeParse(code.join(""));
     setError(parsedCode.success ? null : "required");
     if (!parsedCode.success) return;
 
@@ -91,8 +102,10 @@ export function VerifyForm() {
     setResendMessage(null);
     try {
       await resendEmailVerification(email);
+      const deadline = startEmailVerificationCooldown(email);
+      setResendDeadline(deadline);
+      setResendCooldown(emailVerificationCooldownRemaining(deadline));
       setResendMessage("resendSuccess");
-      setResendCooldown(60);
     } catch (failure) {
       setResendMessage(
         axios.isAxiosError(failure) && failure.response?.status === 429
@@ -142,7 +155,7 @@ export function VerifyForm() {
         noValidate
         onSubmit={(event: FormEvent<HTMLFormElement>) => {
           event.preventDefault();
-          void submitCode(code);
+          void submitCode();
         }}
       >
         <EmailCodeField
@@ -157,7 +170,6 @@ export function VerifyForm() {
             setCode(value);
             setError(null);
           }}
-          onComplete={(value) => void submitCode(value)}
           readOnly={submitting}
         />
         <Button
@@ -179,7 +191,9 @@ export function VerifyForm() {
           variant="secondary"
         >
           {resendCooldown > 0
-            ? `${t("verify.resend")} (${resendCooldown})`
+            ? `${t("verify.resend")} (${Math.floor(resendCooldown / 60)}:${String(
+                resendCooldown % 60,
+              ).padStart(2, "0")})`
             : t("verify.resend")}
         </Button>
         {resendMessage && (
