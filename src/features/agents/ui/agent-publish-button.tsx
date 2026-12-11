@@ -79,8 +79,11 @@ export function AgentPublishButton({
   }
 
   return (
-    <div className="flex min-w-0 flex-col items-start gap-2 sm:items-end">
-      <span title={dirty ? t("saveBeforePublish") : undefined}>
+    <>
+      <span
+        className="ml-auto"
+        title={dirty ? t("saveBeforePublish") : undefined}
+      >
         <Button
           aria-haspopup="dialog"
           disabled={
@@ -94,39 +97,45 @@ export function AgentPublishButton({
           {t(publication.data ? "republish" : "publish")}
         </Button>
       </span>
-      {dirty && (
-        <p className="text-xs text-muted-strong">{t("saveBeforePublish")}</p>
-      )}
-      {publication.data && (
-        <p className="flex items-start gap-1.5 text-xs leading-5 text-muted-strong">
-          <Check
-            aria-hidden="true"
-            className="mt-0.5 size-4 shrink-0 text-success-ink"
-          />
-          {t("published", {
-            date: liveDate(
-              publication.data.created_at,
-              i18n.resolvedLanguage ?? "ru",
-              timezone,
-            ),
-            version: publication.data.prompt_version_number,
-          })}
-        </p>
-      )}
-      {loadFailed && (
-        <div className="text-xs text-danger" role="alert">
-          <p>{t("loadError")}</p>
-          <button
-            className="mt-1 cursor-pointer underline focus-visible:outline-2 focus-visible:outline-brand"
-            onClick={() =>
-              void queryClient.invalidateQueries({
-                queryKey: agentsQueryKey(workspaceId),
-              })
-            }
-            type="button"
-          >
-            {t("refresh")}
-          </button>
+      {(dirty || publication.data || loadFailed) && (
+        <div className="flex w-full min-w-0 flex-col items-end gap-2 text-right">
+          {dirty && (
+            <p className="text-xs text-muted-strong">
+              {t("saveBeforePublish")}
+            </p>
+          )}
+          {publication.data && (
+            <p className="text-xs leading-5 text-muted-strong">
+              <Check
+                aria-hidden="true"
+                className="mr-1.5 inline-block size-4 align-text-bottom text-success-ink"
+              />
+              {t("published", {
+                date: liveDate(
+                  publication.data.created_at,
+                  i18n.resolvedLanguage ?? "ru",
+                  timezone,
+                ),
+                version: publication.data.prompt_version_number,
+              })}
+            </p>
+          )}
+          {loadFailed && (
+            <div className="text-xs text-danger" role="alert">
+              <p>{t("loadError")}</p>
+              <button
+                className="mt-1 cursor-pointer underline focus-visible:outline-2 focus-visible:outline-brand"
+                onClick={() =>
+                  void queryClient.invalidateQueries({
+                    queryKey: agentsQueryKey(workspaceId),
+                  })
+                }
+                type="button"
+              >
+                {t("refresh")}
+              </button>
+            </div>
+          )}
         </div>
       )}
       {confirmation && (
@@ -212,6 +221,6 @@ export function AgentPublishButton({
           </Dialog.Portal>
         </Dialog.Root>
       )}
-    </div>
+    </>
   );
 }

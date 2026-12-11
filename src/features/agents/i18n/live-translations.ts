@@ -89,7 +89,7 @@ const ru = {
     "Здесь видны обработка сообщений, доставка ответов и ошибки, которые требуют внимания.",
   noReplies: "Ответов пока нет",
   noRepliesHint:
-    "После публикации и подключения включённого агента напишите в канал с клиентского аккаунта.",
+    "Включите агента, подключите канал и напишите в него с клиентского аккаунта.",
   client: "Клиент",
   attachment: "Сообщение с вложением",
   details: "Детали ответа",
@@ -262,7 +262,7 @@ const en = {
     "Check message processing, reply delivery, and errors that need attention.",
   noReplies: "No replies yet",
   noRepliesHint:
-    "Publish the agent, add a channel, turn it on, then message the channel from a customer account.",
+    "Turn on the agent, connect a channel, then message it from a customer account.",
   client: "Customer",
   attachment: "Message with an attachment",
   details: "Reply details",

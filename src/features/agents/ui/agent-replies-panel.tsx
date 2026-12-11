@@ -27,6 +27,9 @@ export function AgentRepliesPanel({
   const replies = useAgentReplies(workspaceId, agentId, attentionOnly);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const items = replies.data?.pages.flatMap((page) => page.items) ?? [];
+  const hasPublication = Boolean(connections.data?.publication);
+  const emptyTitle = hasPublication ? "noReplies" : "notPublished";
+  const emptyHint = hasPublication ? "noRepliesHint" : "notPublishedHint";
   return (
     <section className="rounded-2xl border border-line bg-surface p-4 sm:p-6">
       <div className="flex items-center justify-between gap-3">
@@ -86,10 +89,10 @@ export function AgentRepliesPanel({
       ) : items.length === 0 ? (
         <div className="py-7">
           <p className="text-sm font-medium">
-            {t(attentionOnly ? "noAttention" : "noReplies")}
+            {t(attentionOnly ? "noAttention" : emptyTitle)}
           </p>
           <p className="mt-2 text-sm leading-6 text-muted-strong">
-            {t(attentionOnly ? "noAttentionHint" : "noRepliesHint")}
+            {t(attentionOnly ? "noAttentionHint" : emptyHint)}
           </p>
         </div>
       ) : (

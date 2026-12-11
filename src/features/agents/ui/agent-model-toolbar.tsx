@@ -23,7 +23,7 @@ export function AgentModelToolbar({
   const [saved, setSaved] = useState(false);
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <div className="flex min-w-0 flex-wrap items-center gap-3">
           <span className="text-sm text-muted">{t("chat.modelLabel")}</span>
           <ModelConfigurationPopover
