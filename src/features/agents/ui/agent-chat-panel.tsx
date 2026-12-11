@@ -702,7 +702,7 @@ export function AgentChatPanel({
                                 </p>
                               )}
                               <button
-                                className="cursor-pointer text-muted underline-offset-2 hover:text-brand hover:underline"
+                                className="ml-auto block w-fit cursor-pointer text-muted underline-offset-2 hover:text-brand hover:underline"
                                 onClick={() => setTraceRunId(message.run_id)}
                                 type="button"
                               >
