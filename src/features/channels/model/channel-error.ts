@@ -18,6 +18,8 @@ export function channelFailureKey(code: string | null) {
       return "invalidToken" as const;
     case "missing_permissions":
       return "missingPermissions" as const;
+    case "pairing_permissions_missing":
+      return "premiumMissingPermissions" as const;
     case "invalid_group":
       return "invalidVkCommunity" as const;
     case "provider_unavailable":

@@ -118,6 +118,10 @@ export function channelDetailsPath(channelId: string) {
   return generatePath(ROUTES.CHANNEL_DETAILS, { channelId });
 }
 
+export function telegramPremiumReconnectPath(channelId: string) {
+  return `${ROUTES.CHANNELS_CONNECT}?${new URLSearchParams({ reconnect: channelId })}`;
+}
+
 export function contactDetailsPath(contactId: string) {
   return generatePath(ROUTES.CONTACT_DETAILS, { contactId });
 }

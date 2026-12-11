@@ -123,7 +123,9 @@ export function AgentConnectionsPanel({
         )}
         {publication &&
           agent.is_active &&
-          connected.length > 0 &&
+          connected.some(
+            (channel) => channel.provider !== "telegram_premium",
+          ) &&
           !data.worker_online && (
             <div
               className="mt-4 flex items-start gap-2 rounded-xl bg-warning-soft p-3 text-warning-ink"
@@ -169,6 +171,11 @@ export function AgentConnectionsPanel({
         ) : (
           <ul className="mt-4 divide-y divide-line">
             {connected.map((channel) => {
+              const bindingOnly = channel.provider === "telegram_premium";
+              const available = channel.status === "active";
+              const connectionLabel = bindingOnly
+                ? "bindingSaved"
+                : "connected";
               const provider = channelProviders.find(
                 (row) => row.id === channel.provider,
               );
@@ -189,18 +196,27 @@ export function AgentConnectionsPanel({
                         src={provider.icon}
                       />
                     )}
-                    <span className="min-w-0 break-words text-sm font-medium hover:text-brand">
-                      {channel.name}
+                    <span className="min-w-0 break-words">
+                      <span className="block text-sm font-medium hover:text-brand">
+                        {channel.name}
+                      </span>
+                      {bindingOnly && (
+                        <span className="mt-1 block text-xs text-muted-strong">
+                          {t("premiumBindingHint")}
+                        </span>
+                      )}
                     </span>
                   </Link>
                   <Badge
-                    tone={channel.status === "active" ? "success" : "warning"}
+                    tone={
+                      available
+                        ? bindingOnly
+                          ? "neutral"
+                          : "success"
+                        : "warning"
+                    }
                   >
-                    {t(
-                      channel.status === "active"
-                        ? "connected"
-                        : "channelUnavailable",
-                    )}
+                    {t(available ? connectionLabel : "channelUnavailable")}
                   </Badge>
                   {canManage && (
                     <AgentChannelMenu
@@ -233,7 +249,12 @@ export function AgentConnectionsPanel({
       {disconnectTarget && (
         <AgentLiveConfirmDialog
           title={t("disconnectTitle")}
-          description={t("disconnectHint", { name: disconnectTarget.name })}
+          description={t(
+            disconnectTarget.provider === "telegram_premium"
+              ? "premiumDisconnectHint"
+              : "disconnectHint",
+            { name: disconnectTarget.name },
+          )}
           confirmLabel={t("disconnect")}
           danger
           pending={disconnect.isPending}

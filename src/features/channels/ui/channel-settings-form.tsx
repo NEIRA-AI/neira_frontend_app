@@ -88,7 +88,11 @@ export function ChannelSettingsForm({
           value={funnelId ?? "none"}
         />
         <p className="mt-2 text-xs leading-5 text-muted">
-          {t("funnelOptional")}
+          {t(
+            channel.provider === "telegram_premium"
+              ? "premiumFunnelOptional"
+              : "funnelOptional",
+          )}
         </p>
       </div>
       {canManage && (

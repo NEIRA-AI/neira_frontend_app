@@ -1400,6 +1400,57 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/channels/telegram-premium/requests": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Create Telegram Premium Request */
+    post: operations["create_telegram_premium_request_api_v1_channels_telegram_premium_requests_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/channels/telegram-premium/requests/{request_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Telegram Premium Request */
+    get: operations["get_telegram_premium_request_api_v1_channels_telegram_premium_requests__request_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/channels/telegram-premium/requests/{request_id}/confirm": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Confirm Telegram Premium Request */
+    post: operations["confirm_telegram_premium_request_api_v1_channels_telegram_premium_requests__request_id__confirm_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/channels/{channel_id}": {
     parameters: {
       query?: never;
@@ -3256,7 +3307,7 @@ export interface components {
        * Provider
        * @enum {string}
        */
-      provider: "telegram_bot" | "vk_community";
+      provider: "telegram_bot" | "vk_community" | "telegram_premium";
       /** External Id */
       external_id: string;
       /** Name */
@@ -5031,6 +5082,79 @@ export interface components {
             | "slate"
           )
         | null;
+    };
+    /** TelegramPremiumRequestCreate */
+    TelegramPremiumRequestCreate: {
+      /** Channel Id */
+      channel_id?: string | null;
+      /** Name */
+      name?: string | null;
+    };
+    /** TelegramPremiumRequestCreated */
+    TelegramPremiumRequestCreated: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Channel Id */
+      channel_id: string | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status:
+        | "waiting_start"
+        | "waiting_telegram"
+        | "missing_permissions"
+        | "ready"
+        | "expired"
+        | "completed";
+      /**
+       * Expires At
+       * Format: date-time
+       */
+      expires_at: string;
+      /** Profile */
+      profile: {
+        [key: string]: string;
+      } | null;
+      /** Missing Permissions */
+      missing_permissions?: ("can_reply" | "can_read_messages")[];
+      /** Url */
+      url: string;
+    };
+    /** TelegramPremiumRequestRead */
+    TelegramPremiumRequestRead: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Channel Id */
+      channel_id: string | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status:
+        | "waiting_start"
+        | "waiting_telegram"
+        | "missing_permissions"
+        | "ready"
+        | "expired"
+        | "completed";
+      /**
+       * Expires At
+       * Format: date-time
+       */
+      expires_at: string;
+      /** Profile */
+      profile: {
+        [key: string]: string;
+      } | null;
+      /** Missing Permissions */
+      missing_permissions?: ("can_reply" | "can_read_messages")[];
     };
     /** TestConfigurationChangeRead */
     TestConfigurationChangeRead: {
@@ -8796,6 +8920,107 @@ export interface operations {
     responses: {
       /** @description Successful Response */
       201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ChannelRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_telegram_premium_request_api_v1_channels_telegram_premium_requests_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TelegramPremiumRequestCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TelegramPremiumRequestCreated"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_telegram_premium_request_api_v1_channels_telegram_premium_requests__request_id__get: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        request_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TelegramPremiumRequestRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  confirm_telegram_premium_request_api_v1_channels_telegram_premium_requests__request_id__confirm_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        request_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
         headers: {
           [name: string]: unknown;
         };

@@ -15,6 +15,7 @@ import { channelDetailsPath } from "@/shared/config/routes";
 
 import type { ChannelRead } from "../api/channels-api";
 import {
+  channelProfileField,
   formatCheckTime,
   providerDetails,
 } from "../model/channel-presentation";
@@ -101,6 +102,10 @@ function ChannelMenu({
 function ChannelIdentity({ channel }: { channel: ChannelRead }) {
   const { t } = useTranslation("channels");
   const provider = providerDetails(channel.provider);
+  const username =
+    channel.provider === "telegram_premium"
+      ? channelProfileField(channel.profile, "username")
+      : null;
   return (
     <Link
       className="flex min-w-0 items-center gap-3 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-brand"
@@ -116,7 +121,7 @@ function ChannelIdentity({ channel }: { channel: ChannelRead }) {
           {channel.name}
         </span>
         <span className="block truncate text-xs text-muted">
-          {t(provider.label)}
+          {username ? `${t(provider.label)} · @${username}` : t(provider.label)}
         </span>
       </span>
     </Link>

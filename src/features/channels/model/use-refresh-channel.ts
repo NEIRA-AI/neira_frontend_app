@@ -17,6 +17,18 @@ export function useRefreshChannel(
     onMutate: () => notify({ kind: "loading", message: t("refreshing") }),
     onSuccess: (channel) => {
       updateChannelCache(queryClient, workspaceId, channel);
+      if (
+        channel.provider === "telegram_premium" &&
+        channel.status !== "active"
+      ) {
+        notify({
+          kind: "error",
+          message: t(
+            channelFailureKey(channel.last_error_code) ?? "refreshFailed",
+          ),
+        });
+        return;
+      }
       notify({ kind: "success", message: t("refreshSuccess") });
     },
     onError: async (error, id) => {

@@ -5,7 +5,7 @@ import { Link, useNavigate, useParams } from "react-router";
 
 import { useAuth } from "@/features/auth";
 import { useListFunnels } from "@/features/funnels";
-import { ROUTES } from "@/shared/config/routes";
+import { ROUTES, telegramPremiumReconnectPath } from "@/shared/config/routes";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
 
@@ -36,9 +36,16 @@ function ChannelPage() {
   const workspace = workspaceId ?? "";
   const role = workspaces.find((item) => item.id === workspaceId)?.role;
   const canManage = role === "owner" || role === "admin";
+  const channelQuery = useChannel(workspace, channelId ?? "");
+  const channel = channelQuery.data;
+  const isPremium = channel?.provider === "telegram_premium";
   const canViewEvents =
-    user?.platform_role === "admin" || Boolean(user?.impersonation);
-  const { notice, notify, dismiss } = useChannelNotice("connectSuccess");
+    !isPremium &&
+    (user?.platform_role === "admin" || Boolean(user?.impersonation));
+  const { notice, notify, dismiss } = useChannelNotice(
+    "connectSuccess",
+    "premiumReconnectSuccess",
+  );
   const [dialog, setDialog] = useState<"disconnect" | "delete" | null>(null);
   const [reconnectOpen, setReconnectOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
@@ -46,7 +53,6 @@ function ChannelPage() {
   const settingsTabRef = useRef<HTMLButtonElement>(null);
   const eventsTabRef = useRef<HTMLButtonElement>(null);
   const activeTab = canViewEvents ? tab : "settings";
-  const channelQuery = useChannel(workspace, channelId ?? "");
   const funnelsQuery = useListFunnels(workspace);
   const update = useUpdateChannel(workspace, notify);
   const check = useCheckChannel(workspace, notify);
@@ -60,7 +66,6 @@ function ChannelPage() {
   const remove = useDeleteChannel(workspace, notify, () =>
     navigate(ROUTES.CHANNELS, { state: { channelNotice: "deleteSuccess" } }),
   );
-  const channel = channelQuery.data;
   const busy =
     update.isPending ||
     check.isPending ||
@@ -188,6 +193,10 @@ function ChannelPage() {
           channel={channel}
           onCheck={() => check.mutate(channel.id)}
           onReconnect={() => {
+            if (isPremium) {
+              void navigate(telegramPremiumReconnectPath(channel.id));
+              return;
+            }
             reconnect.clearError();
             setReconnectOpen(true);
           }}
@@ -274,7 +283,7 @@ function ChannelPage() {
           onConfirm={confirmAction}
         />
       )}
-      {reconnectOpen && (
+      {reconnectOpen && !isPremium && (
         <ReconnectChannelDialog
           busy={reconnect.isPending}
           channel={channel}
@@ -284,11 +293,13 @@ function ChannelPage() {
           onSubmit={(token) => reconnect.mutate({ id: channel.id, token })}
         />
       )}
-      <ConnectGuideDrawer
-        onOpenChange={setGuideOpen}
-        open={guideOpen}
-        provider={channel.provider}
-      />
+      {channel.provider !== "telegram_premium" && (
+        <ConnectGuideDrawer
+          onOpenChange={setGuideOpen}
+          open={guideOpen}
+          provider={channel.provider}
+        />
+      )}
     </div>
   );
 }

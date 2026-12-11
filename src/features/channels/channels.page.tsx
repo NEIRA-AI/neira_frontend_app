@@ -5,7 +5,11 @@ import { Link, useNavigate } from "react-router";
 
 import { useAuth } from "@/features/auth";
 import { useListFunnels } from "@/features/funnels";
-import { ROUTES, channelDetailsPath } from "@/shared/config/routes";
+import {
+  ROUTES,
+  channelDetailsPath,
+  telegramPremiumReconnectPath,
+} from "@/shared/config/routes";
 import { Button } from "@/shared/ui/button";
 
 import type { ChannelRead } from "./api/channels-api";
@@ -49,7 +53,11 @@ function ChannelsPage() {
   function handleAction(action: ChannelAction, channel: ChannelRead) {
     if (!canManage) return;
     if (action === "reconnect") {
-      navigate(`${channelDetailsPath(channel.id)}#connection`);
+      void navigate(
+        channel.provider === "telegram_premium"
+          ? telegramPremiumReconnectPath(channel.id)
+          : `${channelDetailsPath(channel.id)}#connection`,
+      );
       return;
     }
     if (action === "disconnect" || action === "delete") {

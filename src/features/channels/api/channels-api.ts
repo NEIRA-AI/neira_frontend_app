@@ -4,6 +4,14 @@ import type { components } from "@/shared/api/generated/schema";
 export type ChannelRead = components["schemas"]["ChannelRead"];
 export type ChannelProvider = ChannelRead["provider"];
 export type ChannelStatus = ChannelRead["status"];
+export type TokenChannelProvider =
+  components["schemas"]["ChannelValidate"]["provider"];
+export type TelegramPremiumRequestInput =
+  components["schemas"]["TelegramPremiumRequestCreate"];
+export type TelegramPremiumRequest =
+  components["schemas"]["TelegramPremiumRequestRead"];
+export type TelegramPremiumLink =
+  components["schemas"]["TelegramPremiumRequestCreated"];
 
 export type ValidateChannelInput =
   | (components["schemas"]["ChannelValidate"] & {
@@ -75,6 +83,41 @@ export async function reconnectChannel(input: {
   const { data } = await api.post<ChannelRead>(
     `/channels/${encodeURIComponent(id)}/reconnect`,
     { token },
+    { workspace: true },
+  );
+  return data;
+}
+
+const telegramPremiumRequestsPath = "/channels/telegram-premium/requests";
+
+export async function createTelegramPremiumRequest(
+  input: TelegramPremiumRequestInput,
+): Promise<TelegramPremiumLink> {
+  const { data } = await api.post<TelegramPremiumLink>(
+    telegramPremiumRequestsPath,
+    input,
+    { workspace: true },
+  );
+  return data;
+}
+
+export async function getTelegramPremiumRequest(
+  id: string,
+  signal: AbortSignal,
+): Promise<TelegramPremiumRequest> {
+  const { data } = await api.get<TelegramPremiumRequest>(
+    `${telegramPremiumRequestsPath}/${encodeURIComponent(id)}`,
+    { workspace: true, signal },
+  );
+  return data;
+}
+
+export async function confirmTelegramPremiumRequest(
+  id: string,
+): Promise<ChannelRead> {
+  const { data } = await api.post<ChannelRead>(
+    `${telegramPremiumRequestsPath}/${encodeURIComponent(id)}/confirm`,
+    undefined,
     { workspace: true },
   );
   return data;

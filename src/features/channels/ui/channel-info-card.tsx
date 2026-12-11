@@ -33,7 +33,13 @@ export function ChannelInfoCard({ channel }: { channel: ChannelRead }) {
           </span>
         )}
         <div className="min-w-0">
-          <p className="text-xs text-muted">{t("providerName")}</p>
+          <p className="text-xs text-muted">
+            {t(
+              channel.provider === "telegram_premium"
+                ? "premiumAccount"
+                : "providerName",
+            )}
+          </p>
           <p className="truncate text-base font-semibold text-ink">
             {providerName || channel.name}
           </p>
