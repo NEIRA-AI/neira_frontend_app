@@ -69,6 +69,10 @@ export const router = createBrowserRouter([
         element: <ProtectedRoute />,
         children: [
           {
+            path: ROUTES.ADMIN_CONSOLE,
+            lazy: () => import("@/features/admin-console/admin-console.page"),
+          },
+          {
             path: ROUTES.SELECT_WORKSPACE,
             lazy: () => import("@/features/workspaces/select-workspace.page"),
           },

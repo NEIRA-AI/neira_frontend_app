@@ -1,6 +1,7 @@
 import { languageTranslations } from "@/features/change-language";
 import { themeTranslations } from "@/features/change-theme";
 import { authTranslations } from "@/features/auth";
+import { adminConsoleTranslations } from "@/features/admin-console";
 import { agentsTranslations, agentsLiveTranslations } from "@/features/agents";
 import { agentsPreviewTranslations } from "@/features/agents-preview";
 import { billingTranslations } from "@/features/billing";
@@ -29,6 +30,7 @@ export const defaultNS = "app";
 const ru = {
   app: appTranslations.ru,
   auth: authTranslations.ru,
+  adminConsole: adminConsoleTranslations.ru,
   agents: agentsTranslations.ru,
   agentsLive: agentsLiveTranslations.ru,
   tools: toolsTranslations.ru,
@@ -57,6 +59,7 @@ const ru = {
 const en = {
   app: appTranslations.en,
   auth: authTranslations.en,
+  adminConsole: adminConsoleTranslations.en,
   agents: agentsTranslations.en,
   agentsLive: agentsLiveTranslations.en,
   tools: toolsTranslations.en,

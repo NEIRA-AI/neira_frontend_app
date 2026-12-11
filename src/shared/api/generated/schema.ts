@@ -685,6 +685,24 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/admin-console/access": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Admin Console Access */
+    get: operations["admin_console_access_api_v1_admin_console_access_get"];
+    put?: never;
+    /** Unlock Admin Console */
+    post: operations["unlock_admin_console_api_v1_admin_console_access_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/agents/test-models": {
     parameters: {
       query?: never;
@@ -2339,6 +2357,21 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /** AdminConsoleAccessRequest */
+    AdminConsoleAccessRequest: {
+      /**
+       * Current Password
+       * Format: password
+       */
+      current_password: string;
+    };
+    /** AdminConsoleAccessResponse */
+    AdminConsoleAccessResponse: {
+      /** Unlocked */
+      unlocked: boolean;
+      /** Expires At */
+      expires_at: string | null;
+    };
     /** AgentConnectRequest */
     AgentConnectRequest: {
       /**
@@ -6780,6 +6813,57 @@ export interface operations {
       cookie?: never;
     };
     requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  admin_console_access_api_v1_admin_console_access_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminConsoleAccessResponse"];
+        };
+      };
+    };
+  };
+  unlock_admin_console_api_v1_admin_console_access_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AdminConsoleAccessRequest"];
+      };
+    };
     responses: {
       /** @description Successful Response */
       204: {

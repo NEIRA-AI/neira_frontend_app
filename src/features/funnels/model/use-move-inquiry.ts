@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { InfiniteData } from "@tanstack/react-query";
+import { isCancel } from "axios";
 
 import { contactInquiriesQueryPrefix } from "@/features/contacts";
 
@@ -75,8 +76,8 @@ export function useMoveInquiry(workspaceId: string) {
 
       return { key, previous, contactId: currentInquiry?.contact_id };
     },
-    onError: (_error, _input, context) => {
-      if (context?.previous) {
+    onError: (error, _input, context) => {
+      if (!isCancel(error) && context?.previous) {
         queryClient.setQueryData(context.key, context.previous);
       }
     },

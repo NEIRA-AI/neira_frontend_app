@@ -137,6 +137,7 @@ function isActiveScopeQuery(
     );
   }
   if (kind === "sessions" || kind === "two-factor") return true;
+  if (kind === "admin-console") return queryKey[3] === userId;
   if (kind === "conversations" && queryKey[3] === "notification-settings") {
     return false;
   }
@@ -459,6 +460,7 @@ export function RealtimeClient() {
         if (change.kind === "security.changed") {
           invalidate(["private", "sessions"], true);
           invalidate(["private", "two-factor"]);
+          invalidate(["private", "admin-console", "access", userId!], true);
         }
         if (
           !activeWorkspaceId ||
@@ -600,11 +602,8 @@ export function RealtimeClient() {
         fetch: (input, init) =>
           fetchRealtimeStream(input, init, activeWorkspaceId),
         async onopen(response) {
-          if (
-            response.status === 401 ||
-            response.status === 403 ||
-            response.status === 404
-          ) {
+          if (response.status === 401) throw new RetryRealtimeStream();
+          if (response.status === 403 || response.status === 404) {
             void currentCallbacks.current.refreshCurrentUser().catch(() => {});
             throw new RealtimeStreamSessionEnded();
           }

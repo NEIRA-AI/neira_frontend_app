@@ -16,6 +16,7 @@ import {
   onSessionIdentityChanged,
   replaceSessionAccessToken,
   refreshAccessToken,
+  SessionRejectedError,
   setAccessToken,
   setWorkspaceHeader,
   withAuthCookieLock,
@@ -35,7 +36,9 @@ import {
 } from "../api/auth-api";
 import { AuthContext, type AuthContextValue } from "./auth-context";
 import {
+  clearImpersonationTransitionPending,
   clearSessionRecoveryRequired,
+  markImpersonationTransitionPending,
   markSessionRecoveryRequired,
 } from "./session-recovery";
 
@@ -83,6 +86,24 @@ function resolveWorkspace(user: SessionUser, preferredId: string | null) {
   );
   if (previous) return previous.id;
   return user.workspaces.length === 1 ? (user.workspaces[0]?.id ?? null) : null;
+}
+
+function isTemporarySessionError(error: unknown): boolean {
+  if (!axios.isAxiosError(error) || axios.isCancel(error)) return false;
+  const status = error.response?.status;
+  return (
+    status === undefined ||
+    status === 401 ||
+    status === 408 ||
+    status === 429 ||
+    status >= 500
+  );
+}
+
+function isUncertainIdentityError(error: unknown): boolean {
+  if (!axios.isAxiosError(error)) return true;
+  const status = error.response?.status;
+  return status === undefined || status === 408 || status >= 500;
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -199,6 +220,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       onAccessTokenLost(() => {
         userRevisionRef.current += 1;
         updateWorkspace(null);
+        void queryClient.cancelQueries({
+          queryKey: AUTH_ME_QUERY_KEY,
+          exact: true,
+        });
         queryClient.removeQueries({ queryKey: PRIVATE_QUERY_KEY });
         queryClient.setQueryData(AUTH_ME_QUERY_KEY, null);
       }),
@@ -207,19 +232,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const meQuery = useQuery({
     queryKey: AUTH_ME_QUERY_KEY,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       // Access tokens are intentionally not persisted; a refresh cookie restores
       // the session after a reload or when another tab opens.
       if (!hasAccessToken()) {
         await refreshAccessToken();
       }
-      const user = await fetchCurrentUser();
+      const user = await fetchCurrentUser(signal);
+      if (signal.aborted) throw new DOMException("Aborted", "AbortError");
       clearSessionRecoveryRequired();
       updateWorkspace(resolveWorkspace(user, readStoredWorkspace()));
       return user;
     },
-    retry: false,
-    refetchOnWindowFocus: false,
+    retry: (count, error) => count < 2 && isTemporarySessionError(error),
+    refetchInterval: ({ state }) =>
+      state.status === "error" && isTemporarySessionError(state.error)
+        ? 10_000
+        : false,
+    refetchOnWindowFocus: ({ state }) =>
+      state.status === "error" &&
+      !(state.error instanceof SessionRejectedError),
+    refetchOnReconnect: ({ state }) =>
+      state.status === "error" &&
+      !(state.error instanceof SessionRejectedError),
     staleTime: Infinity,
   });
 
@@ -229,7 +264,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function authenticate(requestToken: () => Promise<string>) {
     userRevisionRef.current += 1;
-    setAccessToken(await requestToken());
+    replaceSessionAccessToken(await requestToken());
     announceSessionChange();
     updateWorkspace(null);
     queryClient.removeQueries({ queryKey: PRIVATE_QUERY_KEY });
@@ -243,13 +278,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function changeIdentity(
     requestToken: () => Promise<string>,
+    transition: "start" | "stop",
   ): Promise<void> {
     beginIdentitySwitch();
     let switchedOnServer = false;
     let reloading = false;
     try {
       const token = await withAuthCookieLock(async () => {
+        clearImpersonationTransitionPending(
+          transition === "start" ? "stop" : "start",
+        );
+        markImpersonationTransitionPending(
+          transition,
+          transition === "start" ? "sessionStorage" : "localStorage",
+        );
         const nextToken = await requestToken();
+        clearImpersonationTransitionPending(transition);
         announceSessionChange();
         return nextToken;
       });
@@ -266,16 +310,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       reloading = true;
       window.location.replace(ROUTES.SELECT_WORKSPACE);
     } catch (error) {
-      if (switchedOnServer || !axios.isAxiosError(error) || !error.response) {
+      if (switchedOnServer || isUncertainIdentityError(error)) {
         // A response could be lost after the server set its cookie. Never
         // continue showing the previous account under an uncertain session.
         setSwitchingIdentity(true);
-        if (!switchedOnServer) announceSessionChange();
+        if (!switchedOnServer && !externalSessionChangeRef.current) {
+          if (transition === "start")
+            markImpersonationTransitionPending(transition);
+          announceSessionChange();
+        }
         queryClient.clear();
         reloading = true;
         window.location.replace(ROUTES.SELECT_WORKSPACE);
         return;
       }
+      clearImpersonationTransitionPending(transition);
       throw error;
     } finally {
       endIdentitySwitch();
@@ -350,16 +399,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   let status: AuthContextValue["status"] = "unauthenticated";
-  if (switchingIdentity || meQuery.isPending || (meQuery.isFetching && !user)) {
+  if (switchingIdentity) {
     status = "loading";
-  } else if (meQuery.isError) {
-    status =
-      axios.isAxiosError(meQuery.error) &&
-      meQuery.error.response?.status === 401
-        ? "unauthenticated"
-        : "error";
   } else if (user) {
     status = "authenticated";
+  } else if (meQuery.isPaused) {
+    status = "error";
+  } else if (meQuery.isPending || meQuery.isFetching) {
+    status = "loading";
+  } else if (
+    meQuery.isError &&
+    !(meQuery.error instanceof SessionRejectedError)
+  ) {
+    status = "error";
   }
 
   function retrySession() {
@@ -391,9 +443,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return result;
         },
         logout,
-        startImpersonation: (targetUserId) =>
-          changeIdentity(() => startImpersonationSession(targetUserId)),
-        stopImpersonation: () => changeIdentity(stopImpersonationSession),
+        startImpersonation: async (targetUserId) => {
+          // Renew a stale access token before the cookie-changing request
+          // enters the identity switch, where automatic refresh is paused.
+          const current = await fetchCurrentUser();
+          if (current.id !== user?.id || current.impersonation) {
+            throw new Error("Session changed before impersonation");
+          }
+          await changeIdentity(
+            () => startImpersonationSession(targetUserId),
+            "start",
+          );
+        },
+        stopImpersonation: () =>
+          changeIdentity(stopImpersonationSession, "stop"),
         selectWorkspace,
         updateCurrentUser,
         refreshCurrentUser,

@@ -10,6 +10,7 @@ export const ROUTES = {
   SELECT_WORKSPACE: "/auth/select-workspace",
   VERIFY: "/auth/verify",
   INVITATION: "/invites/:token",
+  ADMIN_CONSOLE: "/admin-console",
   DASHBOARD: "/dashboard",
   AGENTS: "/agents",
   TOOLS: "/tools",

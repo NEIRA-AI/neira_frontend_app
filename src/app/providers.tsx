@@ -1,15 +1,21 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  onlineManager,
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
 import type { CSSProperties, PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 import { Toaster } from "sonner";
 
-import { AuthProvider, refreshSession } from "@/features/auth";
+import { AuthProvider, restoreSession } from "@/features/auth";
 import { ChatNotifications } from "@/features/chats";
 import { installAuthInterceptors } from "@/shared/api/auth-interceptors";
 
 import { RealtimeClient } from "./realtime-client";
 
-installAuthInterceptors(refreshSession);
+installAuthInterceptors(restoreSession);
+// A document opened offline did not receive the browser's offline event.
+onlineManager.setOnline(navigator.onLine);
 const queryClient = new QueryClient();
 queryClient.setQueryDefaults(["private"], { refetchOnWindowFocus: false });
 

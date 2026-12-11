@@ -28,6 +28,8 @@ let identitySwitchPending = false;
 const accessTokenLostListeners = new Set<() => void>();
 const sessionIdentityChangedListeners = new Set<() => void>();
 
+export class SessionRejectedError extends Error {}
+
 function tokenSession(token: string): string | null {
   try {
     const payload = token.split(".")[1];
@@ -51,8 +53,9 @@ function tokenSession(token: string): string | null {
 export async function withAuthCookieLock<T>(
   operation: () => Promise<T>,
 ): Promise<T> {
-  if (typeof navigator !== "undefined" && navigator.locks) {
-    return await navigator.locks.request("neira.auth-cookie", operation);
+  const locks = globalThis.navigator?.locks;
+  if (locks) {
+    return await locks.request("neira.auth-cookie", operation);
   }
   return await operation();
 }
@@ -94,9 +97,10 @@ export function hasAccessToken(): boolean {
   return accessToken !== null;
 }
 
-/** Read the current in-memory token for transports that cannot use Axios. */
-export function getAccessToken(): string | null {
-  return accessToken;
+/** Read the in-memory session for transports that cannot use Axios. */
+export function getAccessSession() {
+  if (identitySwitchPending) throw new Error("Identity switch in progress");
+  return accessToken ? { token: accessToken, epoch: sessionEpoch } : null;
 }
 
 export function onAccessTokenLost(listener: () => void): () => void {
@@ -128,8 +132,9 @@ export function refreshAccessToken(): Promise<string> {
     const epoch = sessionEpoch;
     const version = tokenVersion;
     const pending = (async () => {
+      let token: string;
       try {
-        const token = await withAuthCookieLock(async () => {
+        token = await withAuthCookieLock(async () => {
           if (
             identitySwitchPending ||
             epoch !== sessionEpoch ||
@@ -137,34 +142,44 @@ export function refreshAccessToken(): Promise<string> {
           ) {
             throw new Error("Session changed before refreshing");
           }
-          return refresh();
-        });
-        if (epoch !== sessionEpoch || version !== tokenVersion) {
-          throw new Error("Session changed while refreshing");
-        }
-        if (accessToken !== null) {
-          const currentSession = tokenSession(accessToken);
-          if (!currentSession || currentSession !== tokenSession(token)) {
-            // A second tab changed the shared refresh cookie. Never replay the
-            // original request with that tab's identity and workspace.
-            setAccessToken(null);
-            sessionIdentityChangedListeners.forEach((listener) => listener());
-            throw new Error("Session identity changed while refreshing");
+          try {
+            return await refresh();
+          } catch (error) {
+            // Without Web Locks a tab may have sent a cookie that another tab
+            // just replaced. Read the browser's current cookie once more.
+            if (
+              error instanceof SessionRejectedError &&
+              !globalThis.navigator?.locks &&
+              epoch === sessionEpoch &&
+              version === tokenVersion
+            ) {
+              return refresh();
+            }
+            throw error;
           }
-        }
-        setAccessToken(token);
-        return token;
+        });
       } catch (error) {
-        if (
-          axios.isAxiosError(error) &&
-          error.response?.status === 401 &&
-          epoch === sessionEpoch &&
-          version === tokenVersion
-        ) {
-          setAccessToken(null);
+        if (epoch !== sessionEpoch || version !== tokenVersion) {
+          throw new Error("Session changed while refreshing", { cause: error });
         }
+        if (error instanceof SessionRejectedError) setAccessToken(null);
         throw error;
       }
+      if (epoch !== sessionEpoch || version !== tokenVersion) {
+        throw new Error("Session changed while refreshing");
+      }
+      if (accessToken !== null) {
+        const currentSession = tokenSession(accessToken);
+        if (!currentSession || currentSession !== tokenSession(token)) {
+          // A second tab changed the shared refresh cookie. Never replay the
+          // original request with that tab's identity and workspace.
+          setAccessToken(null);
+          sessionIdentityChangedListeners.forEach((listener) => listener());
+          throw new Error("Session identity changed while refreshing");
+        }
+      }
+      setAccessToken(token);
+      return token;
     })();
     const tracked = pending.finally(() => {
       if (refreshPromise === tracked) refreshPromise = null;
@@ -202,36 +217,49 @@ export function installAuthInterceptors(refresh: () => Promise<string>): void {
     { synchronous: true },
   );
 
-  api.interceptors.response.use(undefined, async (error: unknown) => {
-    if (!axios.isAxiosError(error) || error.response?.status !== 401) {
-      throw error;
-    }
-
-    const request = error.config as AuthRequestConfig | undefined;
-    if (!request || request._retry || request.skipAuthRefresh) throw error;
-    request._retry = true;
-
-    // Never replay a request under a different login session.
-    if (request._sessionEpoch !== sessionEpoch) throw error;
-
-    if (request._tokenVersion === tokenVersion) {
-      await refreshAccessToken();
-    } else if (!accessToken) {
-      throw error;
-    }
-    const retryEpoch = sessionEpoch;
-
-    try {
-      return await api.request(request);
-    } catch (retryError) {
-      if (
-        axios.isAxiosError(retryError) &&
-        retryError.response?.status === 401 &&
-        retryEpoch === sessionEpoch
-      ) {
-        setAccessToken(null);
+  api.interceptors.response.use(
+    (response) => {
+      const request = response.config as AuthRequestConfig;
+      if (request._sessionEpoch !== sessionEpoch) {
+        // A late success must not populate the new session's caches.
+        throw new axios.CanceledError("Session changed during request");
       }
-      throw retryError;
-    }
-  });
+      return response;
+    },
+    async (error: unknown) => {
+      if (!axios.isAxiosError(error) || error.response?.status !== 401) {
+        throw error;
+      }
+
+      const request = error.config as AuthRequestConfig | undefined;
+      if (
+        !request ||
+        request._retry ||
+        request.skipAuthRefresh ||
+        request.signal?.aborted ||
+        !accessToken ||
+        identitySwitchPending ||
+        request._sessionEpoch !== sessionEpoch
+      ) {
+        throw error;
+      }
+
+      if (request._tokenVersion === tokenVersion) {
+        await refreshAccessToken();
+      }
+      // The session or caller may have changed while awaiting the refresh.
+      if (
+        request.signal?.aborted ||
+        !accessToken ||
+        identitySwitchPending ||
+        request._sessionEpoch !== sessionEpoch
+      ) {
+        throw error;
+      }
+      // A resource's second 401 belongs to the caller. Only refresh can reject
+      // the whole session.
+      request._retry = true;
+      return api.request(request);
+    },
+  );
 }

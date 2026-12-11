@@ -10,7 +10,7 @@ export type { InvitationAuthDetails } from "./model/auth-return-path";
 export { useSignOut } from "./model/use-sign-out";
 export { AuthLayout } from "./ui/auth-layout";
 export { WorkspaceSelection } from "./ui/workspace-selection";
-export { refreshSession } from "./api/auth-api";
+export { restoreSession } from "./model/session-recovery";
 export type {
   LoginInput,
   RegisterInput,
