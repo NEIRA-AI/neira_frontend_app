@@ -137,8 +137,27 @@ export async function confirmPasswordReset(
 }
 
 export async function refreshSession(): Promise<string> {
+  return requestSessionToken("/auth/refresh");
+}
+
+export async function recoverImpersonationExit(): Promise<string> {
+  return requestSessionToken("/auth/impersonation/stop");
+}
+
+export async function recoverImpersonationStart(): Promise<string> {
+  return requestSessionToken("/auth/refresh", {
+    "X-Neira-Recover-Impersonation-Start": "1",
+  });
+}
+
+async function requestSessionToken(
+  path: string,
+  headers?: Record<string, string>,
+): Promise<string> {
   try {
-    const { data } = await publicApi.post<unknown>("/auth/refresh");
+    const { data } = await publicApi.post<unknown>(path, undefined, {
+      headers,
+    });
     return tokenSchema.parse(data).access_token;
   } catch (error) {
     // A proxy can also return 401. Look for the API's explicit rejection.

@@ -16,6 +16,7 @@ export function useAdminConsoleAccess(userId: string) {
     queryFn: ({ signal }) => getAdminConsoleAccess(signal),
     gcTime: 0,
     retry: false,
+    refetchOnWindowFocus: true,
   });
   const [confirmedUntil, setConfirmedUntil] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
@@ -82,7 +83,9 @@ export function useAdminConsoleAccess(userId: string) {
     unlocked:
       confirmedUntil !== null &&
       access.isSuccess &&
-      access.data.unlocked === true,
+      access.data.unlocked === true &&
+      access.data.expires_at !== null &&
+      Date.parse(access.data.expires_at) === confirmedUntil,
     busy,
     unlockError,
     unlock,

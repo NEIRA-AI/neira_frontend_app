@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { isCancel } from "axios";
 
 import {
   funnelsQueryKey,
@@ -33,8 +34,13 @@ export function useReorderStatuses(workspaceId: string) {
       );
       return { previous };
     },
-    onError: (_error, _input, context) => {
-      queryClient.setQueryData(funnelsQueryKey(workspaceId), context?.previous);
+    onError: (error, _input, context) => {
+      if (!isCancel(error)) {
+        queryClient.setQueryData(
+          funnelsQueryKey(workspaceId),
+          context?.previous,
+        );
+      }
     },
     onSuccess: (saved) => {
       queryClient.setQueryData<FunnelRead[]>(

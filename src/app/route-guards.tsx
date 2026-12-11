@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Navigate, Outlet, useLocation } from "react-router";
+import { matchPath, Navigate, Outlet, useLocation } from "react-router";
 
 import { authReturnPath, useAuth } from "@/features/auth";
 import { ROUTES } from "@/shared/config/routes";
@@ -31,12 +31,10 @@ export function GuestOnlyRoute() {
   if (status === "error") return <SessionUnavailable />;
   if (status === "authenticated") {
     const destination = authReturnPath(location.state);
-    const destinationPath = destination
-      .split(/[?#]/, 1)[0]
-      ?.replace(/\/+$/, "");
+    const destinationPath = destination.split(/[?#]/, 1)[0] ?? destination;
     if (
       destination.startsWith("/invites/") ||
-      destinationPath === ROUTES.ADMIN_CONSOLE
+      matchPath(ROUTES.ADMIN_CONSOLE, destinationPath)
     ) {
       return <Navigate replace to={destination} />;
     }

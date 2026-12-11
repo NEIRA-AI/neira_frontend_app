@@ -41,7 +41,19 @@ export async function fetchRealtimeStream(
     return currentSession.token;
   }
 
-  const response = await requestWithToken(input, init, token, workspaceId);
+  function acceptResponse(response: Response) {
+    try {
+      getCurrentToken();
+    } catch (error) {
+      void response.body?.cancel().catch(() => undefined);
+      throw error;
+    }
+    return response;
+  }
+
+  const response = acceptResponse(
+    await requestWithToken(input, init, token, workspaceId),
+  );
   if (response.status !== 401) return response;
 
   if (getCurrentToken() === token) {
@@ -55,7 +67,9 @@ export async function fetchRealtimeStream(
     }
   }
 
-  return requestWithToken(input, init, getCurrentToken(), workspaceId);
+  return acceptResponse(
+    await requestWithToken(input, init, getCurrentToken(), workspaceId),
+  );
 }
 
 export async function getRealtimeState(

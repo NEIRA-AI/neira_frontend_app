@@ -137,6 +137,7 @@ function isActiveScopeQuery(
     );
   }
   if (kind === "sessions" || kind === "two-factor") return true;
+  if (kind === "admin-console") return queryKey[3] === userId;
   if (kind === "conversations" && queryKey[3] === "notification-settings") {
     return false;
   }
@@ -459,6 +460,7 @@ export function RealtimeClient() {
         if (change.kind === "security.changed") {
           invalidate(["private", "sessions"], true);
           invalidate(["private", "two-factor"]);
+          invalidate(["private", "admin-console", "access", userId!], true);
         }
         if (
           !activeWorkspaceId ||

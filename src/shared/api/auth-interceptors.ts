@@ -217,39 +217,49 @@ export function installAuthInterceptors(refresh: () => Promise<string>): void {
     { synchronous: true },
   );
 
-  api.interceptors.response.use(undefined, async (error: unknown) => {
-    if (!axios.isAxiosError(error) || error.response?.status !== 401) {
-      throw error;
-    }
+  api.interceptors.response.use(
+    (response) => {
+      const request = response.config as AuthRequestConfig;
+      if (request._sessionEpoch !== sessionEpoch) {
+        // A late success must not populate the new session's caches.
+        throw new axios.CanceledError("Session changed during request");
+      }
+      return response;
+    },
+    async (error: unknown) => {
+      if (!axios.isAxiosError(error) || error.response?.status !== 401) {
+        throw error;
+      }
 
-    const request = error.config as AuthRequestConfig | undefined;
-    if (
-      !request ||
-      request._retry ||
-      request.skipAuthRefresh ||
-      request.signal?.aborted ||
-      !accessToken ||
-      identitySwitchPending ||
-      request._sessionEpoch !== sessionEpoch
-    ) {
-      throw error;
-    }
+      const request = error.config as AuthRequestConfig | undefined;
+      if (
+        !request ||
+        request._retry ||
+        request.skipAuthRefresh ||
+        request.signal?.aborted ||
+        !accessToken ||
+        identitySwitchPending ||
+        request._sessionEpoch !== sessionEpoch
+      ) {
+        throw error;
+      }
 
-    if (request._tokenVersion === tokenVersion) {
-      await refreshAccessToken();
-    }
-    // The session or caller may have changed while awaiting the refresh.
-    if (
-      request.signal?.aborted ||
-      !accessToken ||
-      identitySwitchPending ||
-      request._sessionEpoch !== sessionEpoch
-    ) {
-      throw error;
-    }
-    // A resource's second 401 belongs to the caller. Only refresh can reject
-    // the whole session.
-    request._retry = true;
-    return api.request(request);
-  });
+      if (request._tokenVersion === tokenVersion) {
+        await refreshAccessToken();
+      }
+      // The session or caller may have changed while awaiting the refresh.
+      if (
+        request.signal?.aborted ||
+        !accessToken ||
+        identitySwitchPending ||
+        request._sessionEpoch !== sessionEpoch
+      ) {
+        throw error;
+      }
+      // A resource's second 401 belongs to the caller. Only refresh can reject
+      // the whole session.
+      request._retry = true;
+      return api.request(request);
+    },
+  );
 }
