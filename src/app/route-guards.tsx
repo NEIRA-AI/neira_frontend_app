@@ -31,7 +31,13 @@ export function GuestOnlyRoute() {
   if (status === "error") return <SessionUnavailable />;
   if (status === "authenticated") {
     const destination = authReturnPath(location.state);
-    if (destination.startsWith("/invites/")) {
+    const destinationPath = destination
+      .split(/[?#]/, 1)[0]
+      ?.replace(/\/+$/, "");
+    if (
+      destination.startsWith("/invites/") ||
+      destinationPath === ROUTES.ADMIN_CONSOLE
+    ) {
       return <Navigate replace to={destination} />;
     }
     if (!workspaceId) {
