@@ -1,6 +1,8 @@
-import axios from "axios";
-
-import { getAccessToken, refreshAccessToken } from "./auth-interceptors";
+import {
+  getAccessSession,
+  refreshAccessToken,
+  SessionRejectedError,
+} from "./auth-interceptors";
 import { parseRealtimeState, type RealtimeState } from "../realtime/types";
 
 export const realtimeStreamUrl = "/api/v1/events/stream";
@@ -25,31 +27,35 @@ export async function fetchRealtimeStream(
   init: RequestInit = {},
   workspaceId: string | null,
 ): Promise<Response> {
-  const token = getAccessToken();
-  if (!token) throw new RealtimeStreamSessionEnded();
+  const session = getAccessSession();
+  if (!session) throw new RealtimeStreamSessionEnded();
+  const { epoch, token } = session;
+
+  function getCurrentToken() {
+    if (init.signal?.aborted) throw new DOMException("Aborted", "AbortError");
+    const currentSession = getAccessSession();
+    if (!currentSession) throw new RealtimeStreamSessionEnded();
+    if (currentSession.epoch !== epoch) {
+      throw new Error("Session changed during realtime request");
+    }
+    return currentSession.token;
+  }
 
   const response = await requestWithToken(input, init, token, workspaceId);
   if (response.status !== 401) return response;
 
-  const currentToken = getAccessToken();
-  if (!currentToken) throw new RealtimeStreamSessionEnded();
-  if (currentToken !== token) {
-    return requestWithToken(input, init, currentToken, workspaceId);
-  }
-
-  try {
-    await refreshAccessToken();
-  } catch (error) {
-    if (axios.isAxiosError(error) && error.response?.status === 401) {
-      throw new RealtimeStreamSessionEnded();
+  if (getCurrentToken() === token) {
+    try {
+      await refreshAccessToken();
+    } catch (error) {
+      if (error instanceof SessionRejectedError) {
+        throw new RealtimeStreamSessionEnded(undefined, { cause: error });
+      }
+      throw error;
     }
-    throw error;
   }
 
-  if (init.signal?.aborted) throw new DOMException("Aborted", "AbortError");
-  const refreshedToken = getAccessToken();
-  if (!refreshedToken) throw new RealtimeStreamSessionEnded();
-  return requestWithToken(input, init, refreshedToken, workspaceId);
+  return requestWithToken(input, init, getCurrentToken(), workspaceId);
 }
 
 export async function getRealtimeState(

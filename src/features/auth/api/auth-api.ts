@@ -1,7 +1,11 @@
+import { isAxiosError } from "axios";
 import { z } from "zod";
 
 import { api, publicApi } from "@/shared/api/client";
-import { withAuthCookieLock } from "@/shared/api/auth-interceptors";
+import {
+  SessionRejectedError,
+  withAuthCookieLock,
+} from "@/shared/api/auth-interceptors";
 import type { components } from "@/shared/api/generated/schema";
 
 const tokenSchema = z.object({
@@ -65,8 +69,10 @@ export type RegisterInput = components["schemas"]["RegisterRequest"];
 export type EmailVerificationInput = components["schemas"]["EmailCodeRequest"];
 export type EmailVerificationResult = z.infer<typeof emailVerificationSchema>;
 
-export async function fetchCurrentUser(): Promise<SessionUser> {
-  const { data } = await api.get<unknown>("/auth/me");
+export async function fetchCurrentUser(
+  signal?: AbortSignal,
+): Promise<SessionUser> {
+  const { data } = await api.get<unknown>("/auth/me", { signal });
   return userSchema.parse(data);
 }
 
@@ -131,8 +137,22 @@ export async function confirmPasswordReset(
 }
 
 export async function refreshSession(): Promise<string> {
-  const { data } = await publicApi.post<unknown>("/auth/refresh");
-  return tokenSchema.parse(data).access_token;
+  try {
+    const { data } = await publicApi.post<unknown>("/auth/refresh");
+    return tokenSchema.parse(data).access_token;
+  } catch (error) {
+    // A proxy can also return 401. Look for the API's explicit rejection.
+    if (
+      isAxiosError<{ detail?: unknown }>(error) &&
+      error.response?.status === 401 &&
+      error.response.data?.detail === "Unauthorized"
+    ) {
+      throw new SessionRejectedError("The server rejected the session", {
+        cause: error,
+      });
+    }
+    throw error;
+  }
 }
 
 export async function endCurrentSession(): Promise<void> {

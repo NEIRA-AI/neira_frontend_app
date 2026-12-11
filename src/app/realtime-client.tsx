@@ -600,11 +600,8 @@ export function RealtimeClient() {
         fetch: (input, init) =>
           fetchRealtimeStream(input, init, activeWorkspaceId),
         async onopen(response) {
-          if (
-            response.status === 401 ||
-            response.status === 403 ||
-            response.status === 404
-          ) {
+          if (response.status === 401) throw new RetryRealtimeStream();
+          if (response.status === 403 || response.status === 404) {
             void currentCallbacks.current.refreshCurrentUser().catch(() => {});
             throw new RealtimeStreamSessionEnded();
           }
