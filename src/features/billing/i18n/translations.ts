@@ -26,12 +26,6 @@ const ru = {
     expiredAt: "Срок действия истёк",
     loadError: "Не удалось загрузить баланс",
   },
-  trial: {
-    description: "{{contacts}} на {{duration}} бесплатно",
-    activate: "Активировать пробный период",
-    activating: "Активация…",
-    error: "Не удалось активировать пробный период. Попробуйте ещё раз.",
-  },
   builder: {
     title: "Соберите свой тариф",
     pricingTable: "Таблица цен",
@@ -254,12 +248,6 @@ const en = {
     outOf: "of {{total}}",
     expiredAt: "Expired",
     loadError: "Could not load the balance",
-  },
-  trial: {
-    description: "{{contacts}} free for {{duration}}",
-    activate: "Activate free trial",
-    activating: "Activating…",
-    error: "Could not activate the free trial. Try again.",
   },
   builder: {
     title: "Build your plan",

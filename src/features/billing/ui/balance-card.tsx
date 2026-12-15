@@ -12,22 +12,14 @@ export function BalanceCard({
   now,
   loading,
   failed,
-  canGrantTrial,
-  grantingTrial,
-  trialFailed,
   onRetry,
-  onGrantTrial,
 }: {
   balance: BillingBalance | undefined;
   timezone: string;
   now: number;
   loading: boolean;
   failed: boolean;
-  canGrantTrial: boolean;
-  grantingTrial: boolean;
-  trialFailed: boolean;
   onRetry: () => void;
-  onGrantTrial: () => void;
 }) {
   const { t, i18n } = useTranslation("billing");
   const locale = i18n.resolvedLanguage ?? "ru";
@@ -113,29 +105,6 @@ export function BalanceCard({
           <Button onClick={onRetry} size="sm" variant="ghost">
             {t("actions.retry")}
           </Button>
-        </div>
-      )}
-      {balance?.trial_available && canGrantTrial && (
-        <div className="space-y-2 border-t border-line pt-3">
-          <p className="text-xs leading-5 text-muted">
-            {t("trial.description", {
-              contacts: `${balance.trial_contacts.toLocaleString(locale)} ${t("units.contacts", { count: balance.trial_contacts })}`,
-              duration: t("units.days", { count: balance.trial_days }),
-            })}
-          </p>
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={grantingTrial}
-            onClick={onGrantTrial}
-          >
-            {t(grantingTrial ? "trial.activating" : "trial.activate")}
-          </Button>
-          {trialFailed && (
-            <p className="text-xs text-danger" role="alert">
-              {t("trial.error")}
-            </p>
-          )}
         </div>
       )}
     </section>
