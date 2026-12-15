@@ -40,8 +40,7 @@ function ChannelPage() {
   const channel = channelQuery.data;
   const isPremium = channel?.provider === "telegram_premium";
   const canViewEvents =
-    !isPremium &&
-    (user?.platform_role === "admin" || Boolean(user?.impersonation));
+    user?.platform_role === "admin" || Boolean(user?.impersonation);
   const { notice, notify, dismiss } = useChannelNotice(
     "connectSuccess",
     "premiumReconnectSuccess",
