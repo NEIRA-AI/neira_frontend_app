@@ -5,7 +5,10 @@ import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
 import { Select } from "@/shared/ui/select";
 
-import type { ChannelProvider, ValidatedChannel } from "../api/channels-api";
+import type {
+  TokenChannelProvider,
+  ValidatedChannel,
+} from "../api/channels-api";
 import {
   channelProfileField,
   providerDetails,
@@ -26,7 +29,7 @@ export function ConnectFunnelStep({
   onBack,
   onFinish,
 }: {
-  provider: ChannelProvider;
+  provider: TokenChannelProvider;
   verified: ValidatedChannel;
   funnels: ReadonlyArray<{ id: string; name: string }>;
   funnelId: string | null;

@@ -1,14 +1,15 @@
 import { ChevronLeft } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 
 import { useAuth } from "@/features/auth";
 import { CreateFunnelDialog, useListFunnels } from "@/features/funnels";
-import { ROUTES } from "@/shared/config/routes";
+import { ROUTES, channelDetailsPath } from "@/shared/config/routes";
 import { Button } from "@/shared/ui/button";
 
 import { useChannelNotice } from "./model/use-channel-notice";
+import { useChannel } from "./model/use-channel";
 import { useConnectChannelFlow } from "./model/use-connect-channel-flow";
 import { ChannelNoticeToast } from "./ui/channel-notice";
 import { ChooseProviderStep } from "./ui/choose-provider-step";
@@ -16,22 +17,30 @@ import { ConnectFunnelStep } from "./ui/connect-funnel-step";
 import { ConnectGuideDrawer } from "./ui/connect-guide-drawer";
 import { ConnectProgress } from "./ui/connect-progress";
 import { SetupChannelStep } from "./ui/setup-channel-step";
+import { TelegramPremiumStep } from "./ui/telegram-premium-step";
 
-function ConnectChannelPage() {
+function ConnectChannelPage({ reconnectId }: { reconnectId: string }) {
   const { t } = useTranslation("channels");
   const navigate = useNavigate();
-  const { workspaceId, workspaces } = useAuth();
+  const { user, workspaceId, workspaces } = useAuth();
   const workspace = workspaceId ?? "";
   const role = workspaces.find((item) => item.id === workspaceId)?.role;
   const canManage = role === "owner" || role === "admin";
+  const reconnectQuery = useChannel(workspace, canManage ? reconnectId : "");
+  const reconnectChannel = reconnectQuery.data;
   const funnelsQuery = useListFunnels(workspace);
   const { notice, notify, dismiss } = useChannelNotice();
   const [guideOpen, setGuideOpen] = useState(false);
   const [createFunnelOpen, setCreateFunnelOpen] = useState(false);
   const flow = useConnectChannelFlow(workspace, notify);
+  const isPremium = flow.provider === "telegram_premium";
 
   function back() {
-    if (flow.step === 1) navigate(ROUTES.CHANNELS);
+    if (reconnectId) {
+      void navigate(
+        reconnectChannel ? channelDetailsPath(reconnectId) : ROUTES.CHANNELS,
+      );
+    } else if (flow.step === 1) void navigate(ROUTES.CHANNELS);
     else flow.back();
   }
 
@@ -40,7 +49,7 @@ function ConnectChannelPage() {
       <ChannelNoticeToast notice={notice} onDismiss={dismiss} />
       <header className="sticky top-16 z-20 border-b border-line bg-page lg:top-0">
         <nav
-          aria-label={t("connectTitle")}
+          aria-label={t(reconnectId ? "reconnect" : "connectTitle")}
           className="mx-auto flex h-20 w-full max-w-[1080px] items-center gap-2 px-4 text-sm sm:px-6 lg:px-8"
         >
           <Link
@@ -52,7 +61,9 @@ function ConnectChannelPage() {
           <span aria-hidden="true" className="text-muted">
             /
           </span>
-          <span aria-current="page">{t("connectTitle")}</span>
+          <span aria-current="page">
+            {t(reconnectId ? "reconnect" : "connectTitle")}
+          </span>
         </nav>
       </header>
       {!canManage ? (
@@ -73,59 +84,89 @@ function ConnectChannelPage() {
               <ChevronLeft aria-hidden="true" className="size-4" />
               {t("back")}
             </button>
-            <ConnectProgress step={flow.step} />
+            {!reconnectId && (
+              <ConnectProgress includesFunnel={!isPremium} step={flow.step} />
+            )}
           </aside>
           <section className="min-w-0">
-            {flow.step === 1 && (
+            {reconnectId &&
+              (reconnectQuery.isPending ? (
+                <p className="text-sm text-muted" role="status">
+                  {t("loading")}
+                </p>
+              ) : reconnectChannel?.provider === "telegram_premium" && user ? (
+                <TelegramPremiumStep
+                  reconnectChannel={reconnectChannel}
+                  userId={user.id}
+                  workspaceId={workspace}
+                />
+              ) : (
+                <p className="text-sm text-danger" role="alert">
+                  {t("missingChannel")}
+                </p>
+              ))}
+            {!reconnectId && flow.step === 1 && (
               <ChooseProviderStep
                 onContinue={flow.next}
                 onSelect={flow.chooseProvider}
                 selected={flow.provider}
               />
             )}
-            {flow.step === 2 && flow.provider && (
-              <SetupChannelStep
-                checking={flow.checking}
-                error={flow.error}
-                groupId={flow.groupId}
-                name={flow.name}
-                onBack={back}
-                onGroupIdChange={flow.changeGroupId}
-                onGuideOpen={() => setGuideOpen(true)}
-                onNameChange={flow.setName}
-                onSubmit={(event) => void flow.checkCredentials(event)}
-                onTokenChange={flow.changeToken}
-                provider={flow.provider}
-                token={flow.token}
-              />
+            {!reconnectId && flow.step === 2 && isPremium && user && (
+              <TelegramPremiumStep userId={user.id} workspaceId={workspace} />
             )}
-            {flow.step === 3 && flow.provider && flow.verified && (
-              <ConnectFunnelStep
-                canCreateFunnel={role === "owner"}
-                connecting={flow.connecting}
-                funnelId={flow.funnelId}
-                funnels={funnelsQuery.data ?? []}
-                funnelsError={funnelsQuery.isError}
-                loadingFunnels={funnelsQuery.isPending}
-                onBack={back}
-                onCreateFunnel={() => setCreateFunnelOpen(true)}
-                onFinish={() => void flow.finish()}
-                onFunnelChange={flow.setFunnelId}
-                onRetryFunnels={() => void funnelsQuery.refetch()}
-                provider={flow.provider}
-                verified={flow.verified}
-              />
-            )}
+            {!reconnectId &&
+              flow.step === 2 &&
+              flow.provider &&
+              flow.provider !== "telegram_premium" && (
+                <SetupChannelStep
+                  checking={flow.checking}
+                  error={flow.error}
+                  groupId={flow.groupId}
+                  name={flow.name}
+                  onBack={back}
+                  onGroupIdChange={flow.changeGroupId}
+                  onGuideOpen={() => setGuideOpen(true)}
+                  onNameChange={flow.setName}
+                  onSubmit={(event) => void flow.checkCredentials(event)}
+                  onTokenChange={flow.changeToken}
+                  provider={flow.provider}
+                  token={flow.token}
+                />
+              )}
+            {!reconnectId &&
+              flow.step === 3 &&
+              flow.provider &&
+              flow.provider !== "telegram_premium" &&
+              flow.verified && (
+                <ConnectFunnelStep
+                  canCreateFunnel={role === "owner"}
+                  connecting={flow.connecting}
+                  funnelId={flow.funnelId}
+                  funnels={funnelsQuery.data ?? []}
+                  funnelsError={funnelsQuery.isError}
+                  loadingFunnels={funnelsQuery.isPending}
+                  onBack={back}
+                  onCreateFunnel={() => setCreateFunnelOpen(true)}
+                  onFinish={() => void flow.finish()}
+                  onFunnelChange={flow.setFunnelId}
+                  onRetryFunnels={() => void funnelsQuery.refetch()}
+                  provider={flow.provider}
+                  verified={flow.verified}
+                />
+              )}
           </section>
         </main>
       )}
-      {flow.provider && (
-        <ConnectGuideDrawer
-          onOpenChange={setGuideOpen}
-          open={guideOpen}
-          provider={flow.provider}
-        />
-      )}
+      {flow.provider &&
+        flow.provider !== "telegram_premium" &&
+        !reconnectId && (
+          <ConnectGuideDrawer
+            onOpenChange={setGuideOpen}
+            open={guideOpen}
+            provider={flow.provider}
+          />
+        )}
       {workspaceId && createFunnelOpen && (
         <CreateFunnelDialog
           onClose={() => setCreateFunnelOpen(false)}
@@ -140,4 +181,14 @@ function ConnectChannelPage() {
   );
 }
 
-export const Component = ConnectChannelPage;
+export function Component() {
+  const { user, workspaceId } = useAuth();
+  const [params] = useSearchParams();
+  const reconnectId = params.get("reconnect") ?? "";
+  return (
+    <ConnectChannelPage
+      key={`${user?.id}:${workspaceId}:${reconnectId}`}
+      reconnectId={reconnectId}
+    />
+  );
+}

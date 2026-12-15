@@ -51,7 +51,7 @@ const ru = {
   publicationModel: "Модель: {{model}}",
   prompt: "Перейти к промпту",
   activeHint:
-    "Агент отвечает на новые сообщения в подключённых каналах по опубликованным настройкам.",
+    "Агент отвечает на новые сообщения по опубликованным настройкам в каналах, где доступна обработка сообщений.",
   inactiveHint:
     "Агент выключен. Новые ответы не запускаются; сохранённые задания продолжатся после включения.",
   servicePaused: "Ответы временно приостановлены",
@@ -63,10 +63,14 @@ const ru = {
   addChannel: "Добавить канал",
   chooseChannels: "Выберите каналы",
   chooseChannelsHint:
-    "Добавьте подключённые каналы аккаунта, в которых этот агент будет отвечать клиентам.",
+    "Выберите подключённые каналы рабочего пространства для этого агента.",
   connected: "Подключён",
   connect: "Подключить",
   connecting: "Подключаем…",
+  bindChannel: "Привязать",
+  savingBinding: "Сохраняем…",
+  bindingSaved: "Привязка сохранена",
+  premiumBindingHint: "Ответы агента в Telegram Premium пока недоступны.",
   assigned: "Связан с агентом «{{name}}»",
   reconnectChannel: "Переподключите канал в его настройках",
   activeChannel: "Канал подключён",
@@ -84,6 +88,7 @@ const ru = {
   disconnectTitle: "Отключить агента от канала?",
   disconnectHint:
     "В канале «{{name}}» агент перестанет отвечать. Неотправленные ответы будут отменены; уже начатая отправка может завершиться.",
+  premiumDisconnectHint: "Привязка к каналу «{{name}}» будет удалена.",
   repliesTitle: "Ответы в каналах",
   repliesHint:
     "Здесь видны обработка сообщений, доставка ответов и ошибки, которые требуют внимания.",
@@ -224,7 +229,7 @@ const en = {
   publicationModel: "Model: {{model}}",
   prompt: "Go to prompt",
   activeHint:
-    "The agent replies to new messages in connected channels using its published settings.",
+    "The agent uses its published settings to reply to new messages in channels that support replies.",
   inactiveHint:
     "The agent is off. New replies will not start; saved work resumes when it is turned on.",
   servicePaused: "Replies are temporarily paused",
@@ -235,11 +240,15 @@ const en = {
     "One agent can reply in several channels, using each channel’s Telegram or VK connection.",
   addChannel: "Add a channel",
   chooseChannels: "Choose channels",
-  chooseChannelsHint:
-    "Add connected account channels where this agent should reply to customers.",
+  chooseChannelsHint: "Choose connected workspace channels for this agent.",
   connected: "Connected",
   connect: "Connect",
   connecting: "Connecting…",
+  bindChannel: "Assign",
+  savingBinding: "Saving…",
+  bindingSaved: "Assignment saved",
+  premiumBindingHint:
+    "Agent replies in Telegram Premium are not available yet.",
   assigned: "Assigned to {{name}}",
   reconnectChannel: "Reconnect this channel in its settings",
   activeChannel: "Channel connected",
@@ -257,6 +266,7 @@ const en = {
   disconnectTitle: "Disconnect the agent from this channel?",
   disconnectHint:
     "The agent will stop replying in {{name}}. Unsent replies will be cancelled; a send already in progress may still finish.",
+  premiumDisconnectHint: "The assignment to {{name}} will be removed.",
   repliesTitle: "Channel replies",
   repliesHint:
     "Check message processing, reply delivery, and errors that need attention.",

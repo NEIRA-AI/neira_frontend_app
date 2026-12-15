@@ -70,7 +70,7 @@ export function useConnectChannelFlow(
   }
 
   function credentialInput(): ValidateChannelInput | null {
-    if (!provider) return null;
+    if (!provider || provider === "telegram_premium") return null;
     if (provider === "telegram_bot") {
       return { provider, token: token.trim() };
     }

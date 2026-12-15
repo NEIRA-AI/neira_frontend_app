@@ -4,29 +4,27 @@ import { useLocation, useNavigate } from "react-router";
 
 import type { ChannelNotice } from "./channel-notice";
 
-type RouteNotice = "connectSuccess" | "deleteSuccess";
+type RouteNotice =
+  "connectSuccess" | "deleteSuccess" | "premiumReconnectSuccess";
 
-export function useChannelNotice(routeNotice?: RouteNotice) {
+export function useChannelNotice(...routeNotices: RouteNotice[]) {
   const { t } = useTranslation("channels");
   const location = useLocation();
   const navigate = useNavigate();
+  const routeNotice = routeNotices.find(
+    (item) =>
+      (location.state as { channelNotice?: string } | null)?.channelNotice ===
+      item,
+  );
   const [notice, setNotice] = useState<ChannelNotice>(() =>
-    routeNotice &&
-    (location.state as { channelNotice?: string } | null)?.channelNotice ===
-      routeNotice
-      ? { kind: "success", message: t(routeNotice) }
-      : null,
+    routeNotice ? { kind: "success", message: t(routeNotice) } : null,
   );
 
   useEffect(() => {
-    if (
-      routeNotice &&
-      (location.state as { channelNotice?: string } | null)?.channelNotice ===
-        routeNotice
-    ) {
+    if (routeNotice) {
       navigate(location.pathname, { replace: true, state: null });
     }
-  }, [location.pathname, location.state, navigate, routeNotice]);
+  }, [location.pathname, navigate, routeNotice]);
 
   const dismiss = useCallback(() => setNotice(null), []);
   return { notice, notify: setNotice, dismiss };

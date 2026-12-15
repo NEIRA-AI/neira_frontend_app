@@ -7,7 +7,7 @@ const ru = {
   emptyReadOnlyTitle: "Каналов пока нет",
   emptyReadOnlyDescription:
     "Владелец или администратор пространства может подключить первый канал.",
-  supportedNow: "Telegram Bot и VK",
+  supportedNow: "Telegram Bot, Telegram Premium и VK",
   loading: "Загружаем каналы…",
   loadError: "Не удалось загрузить каналы.",
   retry: "Повторить",
@@ -43,6 +43,33 @@ const ru = {
   archived: "Удалён",
   unavailable: "Недоступен",
   telegramBot: "Telegram Bot",
+  telegramPremium: "Telegram Premium",
+  premiumAccount: "Аккаунт Telegram",
+  premiumNamePlaceholder: "Имя аккаунта Telegram по умолчанию",
+  premiumGetLink: "Получить ссылку",
+  premiumNewLink: "Получить новую ссылку",
+  premiumOpenTelegram: "Открыть Telegram",
+  premiumWaitingStart: "Откройте ссылку с нужного аккаунта и нажмите «Старт».",
+  premiumWaitingTelegram:
+    "Следуйте инструкции бота в Telegram. Кабинет сам обновит статус подключения.",
+  premiumMissingPermissions: "Включите недостающие разрешения в Telegram.",
+  premiumCanReply: "Ответы на сообщения",
+  premiumCanReadMessages: "Отмечать сообщения прочитанными",
+  premiumReady: "Проверяем подключение к Telegram…",
+  premiumExpired: "Срок действия ссылки истёк. Получите новую.",
+  premiumCompleted: "Канал подключён.",
+  premiumStatusFailed: "Не удалось получить статус заявки.",
+  premiumRequestFailed: "Не удалось продолжить подключение. Повторите попытку.",
+  premiumRetryVerification: "Повторить проверку",
+  premiumReconnectAccount:
+    "Откройте ссылку с тем же аккаунтом Telegram для канала «{{name}}».",
+  premiumReconnectSuccess: "Канал переподключён",
+  premiumAccountAlreadyConnected:
+    "Этот аккаунт уже подключён в другом пространстве. Сначала отключите его там.",
+  premiumChannelExists:
+    "Канал уже есть в этом пространстве. Переподключите его из списка каналов.",
+  premiumDisconnectDescription:
+    "Канал останется в списке. Доступ бота в Telegram можно отозвать в настройках Telegram.",
   vkCommunity: "Сообщество VK",
   connectTitle: "Подключение канала",
   choose: "Выбор канала",
@@ -97,6 +124,8 @@ const ru = {
   funnelTitle: "Подключение воронки",
   funnelOptional:
     "Этот шаг необязателен. Выберите воронку, если хотите позже собирать в ней обращения. Для личного бота можно продолжить без воронки.",
+  premiumFunnelOptional:
+    "Выбор воронки необязателен. Она будет использоваться, когда NEIRA начнёт принимать сообщения Telegram Premium.",
   funnelLabel: "Воронка",
   noFunnel: "Без воронки",
   createFunnel: "Создать новую воронку",
@@ -200,7 +229,7 @@ const en = {
   emptyReadOnlyTitle: "No channels yet",
   emptyReadOnlyDescription:
     "The workspace owner or an administrator can connect the first channel.",
-  supportedNow: "Telegram Bot and VK",
+  supportedNow: "Telegram Bot, Telegram Premium, and VK",
   loading: "Loading channels…",
   loadError: "Could not load channels.",
   retry: "Retry",
@@ -236,6 +265,34 @@ const en = {
   archived: "Deleted",
   unavailable: "Unavailable",
   telegramBot: "Telegram Bot",
+  telegramPremium: "Telegram Premium",
+  premiumAccount: "Telegram account",
+  premiumNamePlaceholder: "Defaults to the Telegram account name",
+  premiumGetLink: "Get link",
+  premiumNewLink: "Get a new link",
+  premiumOpenTelegram: "Open Telegram",
+  premiumWaitingStart:
+    "Open the link with the account you want to connect and tap Start.",
+  premiumWaitingTelegram:
+    "Follow the bot’s instructions in Telegram. The connection status updates automatically.",
+  premiumMissingPermissions: "Enable the missing permissions in Telegram.",
+  premiumCanReply: "Reply to messages",
+  premiumCanReadMessages: "Mark messages as read",
+  premiumReady: "Verifying the Telegram connection…",
+  premiumExpired: "This link has expired. Get a new one.",
+  premiumCompleted: "Channel connected.",
+  premiumStatusFailed: "Could not load the request status.",
+  premiumRequestFailed: "Could not continue connecting. Try again.",
+  premiumRetryVerification: "Retry verification",
+  premiumReconnectAccount:
+    "Open the link with the same Telegram account for “{{name}}”.",
+  premiumReconnectSuccess: "Channel reconnected",
+  premiumAccountAlreadyConnected:
+    "This account is already connected in another workspace. Disconnect it there first.",
+  premiumChannelExists:
+    "This channel already exists in this workspace. Reconnect it from the channel list.",
+  premiumDisconnectDescription:
+    "The channel stays in the list. You can revoke the bot’s access in Telegram settings.",
   vkCommunity: "VK Community",
   connectTitle: "Connect a channel",
   choose: "Choose channel",
@@ -291,6 +348,8 @@ const en = {
   funnelTitle: "Connect a funnel",
   funnelOptional:
     "This step is optional. Select a funnel if you want to collect inquiries from this channel later. You can leave a personal bot without a funnel.",
+  premiumFunnelOptional:
+    "Choosing a funnel is optional. NEIRA will use it when Telegram Premium messaging becomes available.",
   funnelLabel: "Funnel",
   noFunnel: "No funnel",
   createFunnel: "Create a funnel",

@@ -2,14 +2,14 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import type { ChannelProvider } from "../api/channels-api";
+import type { TokenChannelProvider } from "../api/channels-api";
 
 export function ConnectGuideDrawer({
   provider,
   open,
   onOpenChange,
 }: {
-  provider: ChannelProvider;
+  provider: TokenChannelProvider;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {

@@ -6,7 +6,7 @@ import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
 import { Input } from "@/shared/ui/input";
 
-import type { ChannelProvider } from "../api/channels-api";
+import type { TokenChannelProvider } from "../api/channels-api";
 import type { SetupError } from "../model/use-connect-channel-flow";
 import { providerDetails } from "../model/channel-presentation";
 
@@ -24,7 +24,7 @@ export function SetupChannelStep({
   onSubmit,
   onGuideOpen,
 }: {
-  provider: ChannelProvider;
+  provider: TokenChannelProvider;
   name: string;
   token: string;
   groupId: string;

@@ -44,7 +44,9 @@ export function ChannelActionDialog({
             {t(
               action === "delete"
                 ? "deleteDescription"
-                : "disconnectDescription",
+                : channel.provider === "telegram_premium"
+                  ? "premiumDisconnectDescription"
+                  : "disconnectDescription",
             )}
           </Dialog.Description>
           <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">

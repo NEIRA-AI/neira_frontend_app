@@ -5,11 +5,12 @@ import type { ChannelProvider, ChannelRead } from "../api/channels-api";
 
 export const channelProviders = [
   { id: "telegram_bot", icon: telegramIcon, label: "telegramBot" },
+  { id: "telegram_premium", icon: telegramIcon, label: "telegramPremium" },
   { id: "vk_community", icon: vkIcon, label: "vkCommunity" },
 ] as const satisfies ReadonlyArray<{
   id: ChannelProvider;
   icon: string;
-  label: "telegramBot" | "vkCommunity";
+  label: "telegramBot" | "telegramPremium" | "vkCommunity";
 }>;
 
 export function providerDetails(provider: ChannelProvider) {
