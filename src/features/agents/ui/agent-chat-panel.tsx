@@ -26,7 +26,6 @@ import {
   type TestMessageRead,
   type TestSessionConfigurationUpdate,
 } from "../api/agent-test-api";
-import type { ModelParameters } from "../api/agents-api";
 import {
   MIN_CHAT_WIDTH,
   useResizableAgentChat,
@@ -49,7 +48,11 @@ import { AgentTestRunDialog } from "./agent-test-run-dialog";
 import { useAgentTools } from "../model/use-agent-tools";
 import { useAgentVariables } from "../model/use-agent-variables";
 import { useUpdateTestConfiguration } from "../model/use-update-test-configuration";
-import type { ModelConfiguration } from "./model-configuration";
+import {
+  modelDisplayTitle,
+  workspaceModelParameters,
+  type ModelConfiguration,
+} from "./model-configuration";
 import { ModelConfigurationPopover } from "./model-configuration-popover";
 import { TestSessionPicker } from "./test-session-picker";
 import {
@@ -57,13 +60,12 @@ import {
   type TestSandboxConfiguration,
 } from "./test-session-configuration-popover";
 import { TestConfigurationNotice } from "./test-configuration-notice";
-import { testSessionError } from "./test-session-error";
+import { testSessionError, testSessionErrorCode } from "./test-session-error";
 
 type AgentChatPanelProps = {
   agentId: string;
   agentName: string;
-  defaultModelId: string;
-  defaultModelParameters: ModelParameters;
+  defaultModel: ModelConfiguration;
   canManage: boolean;
   workspaceId: string;
 };
@@ -73,8 +75,7 @@ type PendingMessage = { content: string; clientId: string };
 export function AgentChatPanel({
   agentId,
   agentName,
-  defaultModelId,
-  defaultModelParameters,
+  defaultModel,
   canManage,
   workspaceId,
 }: AgentChatPanelProps) {
@@ -158,18 +159,29 @@ export function AgentChatPanel({
   const selectedConfiguration: ModelConfiguration = activeSession
     ? {
         modelId: activeSession.model_id,
+        label: activeSession.model_label,
+        provider: activeSession.model_provider,
         parameters: activeSession.model_parameters,
       }
     : sessionSummary
       ? {
           modelId: sessionSummary.model_id,
+          label: sessionSummary.model_label,
+          provider: sessionSummary.model_provider,
           parameters: sessionSummary.model_parameters,
         }
-      : (draftModelConfiguration ?? {
-          modelId: defaultModelId,
-          parameters: defaultModelParameters,
-        });
+      : (draftModelConfiguration ?? defaultModel);
   const selectedModelId = selectedConfiguration.modelId;
+  const selectedModel = modelsQuery.data?.models.find(
+    (model) => model.id === selectedModelId,
+  );
+  const draftModelUnavailable = Boolean(
+    !selectedSessionId &&
+    draftModelConfiguration &&
+    draftModelConfiguration.modelId !== defaultModel.modelId &&
+    modelsQuery.data &&
+    !selectedModel,
+  );
   const createSession = useCreateTestSession(testWorkspaceId, agentId);
   const sendMessage = useSendTestMessage(testWorkspaceId, agentId);
   const updateConfiguration = useUpdateTestConfiguration(
@@ -190,6 +202,7 @@ export function AgentChatPanel({
     !busy &&
     !configurationBusy &&
     !hasRunningRun &&
+    !draftModelUnavailable &&
     Boolean(selectedVersionId && selectedModelId) &&
     modelsQuery.data?.configured === true &&
     !sessionsQuery.isError &&
@@ -259,10 +272,7 @@ export function AgentChatPanel({
 
   function startNewSession() {
     setDraftVersionId(selectedVersionId || null);
-    setDraftModelConfiguration({
-      modelId: defaultModelId,
-      parameters: defaultModelParameters,
-    });
+    setDraftModelConfiguration(null);
     setSessionOverride(null);
     setDraftSandbox(null);
     clearSendState();
@@ -306,15 +316,22 @@ export function AgentChatPanel({
     }
   }
 
-  async function changeModel(value: ModelConfiguration) {
+  async function changeModel(
+    value: ModelConfiguration,
+    expectedRevision: number | undefined,
+  ) {
     if (!activeSession) {
       setDraftModelConfiguration(value);
+      setConfigurationError(null);
       return;
     }
-    await applyConfiguration({
-      model_id: value.modelId,
-      model_parameters: value.parameters,
-    });
+    await applyConfiguration(
+      {
+        model_id: value.modelId,
+        model_parameters: workspaceModelParameters(value.parameters),
+      },
+      expectedRevision,
+    );
   }
 
   async function changeSandbox(
@@ -370,7 +387,13 @@ export function AgentChatPanel({
   }
 
   async function submit(message: PendingMessage) {
-    if (!canManage || busy || (!canSend && !pendingMessage)) return;
+    if (
+      !canManage ||
+      busy ||
+      draftModelUnavailable ||
+      (!canSend && !pendingMessage)
+    )
+      return;
     shouldAutoScrollRef.current = true;
     setPendingMessage(message);
     setSendError(false);
@@ -404,7 +427,11 @@ export function AgentChatPanel({
       );
     } catch (error) {
       setSendError(true);
-      if (isAxiosError(error) && error.response?.status === 409) {
+      const code = testSessionErrorCode(error);
+      if (code === "unsupported_model" || code === "unsupported_test_model") {
+        setConfigurationError(testSessionError(error, t));
+        void modelsQuery.refetch();
+      } else if (isAxiosError(error) && error.response?.status === 409) {
         setConfigurationError(testSessionError(error, t));
         void refetchSession();
       }
@@ -545,9 +572,14 @@ export function AgentChatPanel({
                   {t("chat.modelLabel")}
                   <ModelConfigurationPopover
                     className="mt-1 min-h-9 w-full min-w-0 gap-1"
+                    configurationId={selectedSessionId ?? undefined}
                     disabled={modelsQuery.isPending || controlsDisabled}
                     models={modelsQuery.data?.models ?? []}
                     onApply={changeModel}
+                    revision={activeSession?.revision}
+                    savedModelId={
+                      activeSession?.model_id ?? defaultModel.modelId
+                    }
                     scope="test"
                     value={selectedConfiguration}
                   />
@@ -561,11 +593,12 @@ export function AgentChatPanel({
                   workspaceId={testWorkspaceId}
                   disabled={settingsDisabled || !sandboxReady || !savedVersion}
                   model={selectedConfiguration}
-                  modelLabel={
-                    modelsQuery.data?.models.find(
-                      (model) => model.id === selectedModelId,
-                    )?.label ?? selectedModelId
-                  }
+                  modelLabel={modelDisplayTitle(
+                    selectedModel?.label ?? selectedConfiguration.label,
+                    selectedModel?.provider ?? selectedConfiguration.provider,
+                    selectedModelId,
+                  )}
+                  modelOption={selectedModel}
                   value={sandbox}
                   prompt={{
                     number:
@@ -586,10 +619,33 @@ export function AgentChatPanel({
                   onApply={changeSandbox}
                 />
               </div>
-              {configurationError && (
-                <p className="mt-2 text-xs leading-5 text-danger" role="alert">
-                  {configurationError}
-                </p>
+              {draftModelUnavailable ? (
+                <div
+                  className="mt-2 text-xs leading-5 text-danger"
+                  role="alert"
+                >
+                  <p>{t("chat.draftModelUnavailable")}</p>
+                  <button
+                    className="cursor-pointer font-medium underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-brand"
+                    disabled={controlsDisabled}
+                    onClick={() => {
+                      setDraftModelConfiguration(null);
+                      setConfigurationError(null);
+                    }}
+                    type="button"
+                  >
+                    {t("chat.useAgentModelForTest")}
+                  </button>
+                </div>
+              ) : (
+                configurationError && (
+                  <p
+                    className="mt-2 text-xs leading-5 text-danger"
+                    role="alert"
+                  >
+                    {configurationError}
+                  </p>
+                )
               )}
             </div>
           )}
@@ -846,7 +902,7 @@ export function AgentChatPanel({
                   <span>{t("chat.sendError")}</span>
                   <button
                     className="cursor-pointer font-medium underline-offset-2 hover:underline"
-                    disabled={busy}
+                    disabled={busy || draftModelUnavailable}
                     onClick={() => void submit(pendingMessage)}
                     type="button"
                   >
@@ -863,7 +919,6 @@ export function AgentChatPanel({
                     !selectedModelId ||
                     modelsQuery.data?.configured === false
                   }
-                  maxLength={10000}
                   onChange={(event) => setDraft(event.target.value)}
                   onKeyDown={(event) => {
                     if (

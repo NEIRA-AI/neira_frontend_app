@@ -703,6 +703,126 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/admin-console/access/activity": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Admin Console Activity */
+    post: operations["admin_console_activity_api_v1_admin_console_access_activity_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin-console/ai/settings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Ai Settings */
+    get: operations["read_ai_settings_api_v1_admin_console_ai_settings_get"];
+    /** Update Ai Settings */
+    put: operations["update_ai_settings_api_v1_admin_console_ai_settings_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin-console/ai/models": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Ai Model Catalog */
+    get: operations["read_ai_model_catalog_api_v1_admin_console_ai_models_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin-console/ai/models/sync": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Sync Ai Model Catalog */
+    post: operations["sync_ai_model_catalog_api_v1_admin_console_ai_models_sync_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin-console/ai/models/{model_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Update Ai Model */
+    put: operations["update_ai_model_api_v1_admin_console_ai_models__model_id__put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin-console/ai/model-replacement/preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Preview Ai Model Replacement */
+    post: operations["preview_ai_model_replacement_api_v1_admin_console_ai_model_replacement_preview_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin-console/ai/model-replacement": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Replace Ai Model */
+    post: operations["replace_ai_model_api_v1_admin_console_ai_model_replacement_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/agents/test-models": {
     parameters: {
       query?: never;
@@ -2357,6 +2477,22 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /** AISettingsRead */
+    AISettingsRead: {
+      /** Revision */
+      revision: number;
+      /** Catalog Updated At */
+      catalog_updated_at: string | null;
+      agent_defaults: components["schemas"]["AgentDefaults"];
+      judge: components["schemas"]["JudgeSettings"];
+    };
+    /** AISettingsUpdate */
+    AISettingsUpdate: {
+      /** Expected Revision */
+      expected_revision: number;
+      agent_defaults: components["schemas"]["AgentDefaults"];
+      judge: components["schemas"]["JudgeSettings"];
+    };
     /** AdminConsoleAccessRequest */
     AdminConsoleAccessRequest: {
       /**
@@ -2371,6 +2507,11 @@ export interface components {
       unlocked: boolean;
       /** Expires At */
       expires_at: string | null;
+    };
+    /** AdminConsoleActivityRequest */
+    AdminConsoleActivityRequest: {
+      /** Idle For Ms */
+      idle_for_ms: number;
     };
     /** AgentConnectRequest */
     AgentConnectRequest: {
@@ -2419,6 +2560,26 @@ export interface components {
        * @default
        */
       description: string;
+      /** Model Id */
+      model_id?: string | null;
+    };
+    /** AgentDefaults */
+    AgentDefaults: {
+      /**
+       * Default Model Id
+       * @default google/gemini-3.5-flash-lite
+       */
+      default_model_id: string;
+      /**
+       * Default System Prompt
+       * @default Будь полезным, вежливым и точным помощником. Отвечай на вопросы пользователя по существу.
+       */
+      default_system_prompt: string;
+      /**
+       * History Messages
+       * @default 100
+       */
+      history_messages: number;
     };
     /** AgentDeliveryDetail */
     AgentDeliveryDetail: {
@@ -2643,7 +2804,13 @@ export interface components {
       };
       /** Model Id */
       model_id: string;
+      /** Model Label */
+      model_label?: string | null;
+      /** Model Provider */
+      model_provider?: string | null;
       model_parameters: components["schemas"]["ModelParameters"];
+      /** Effective Model Id */
+      effective_model_id?: string | null;
       /** Tool Configuration */
       tool_configuration: components["schemas"]["ToolSelection"][];
       /**
@@ -2692,6 +2859,10 @@ export interface components {
       details_revision: number;
       /** Model Id */
       model_id: string;
+      /** Model Label */
+      model_label?: string | null;
+      /** Model Provider */
+      model_provider?: string | null;
       model_parameters: components["schemas"]["ModelParameters"];
       /** Model Config Revision */
       model_config_revision: number;
@@ -3166,6 +3337,146 @@ export interface components {
     Body_upload_avatar_api_v1_auth_me_avatar_post: {
       /** File */
       file: string;
+    };
+    /** CatalogModelRead */
+    CatalogModelRead: {
+      /** Display Name */
+      display_name?: string | null;
+      /** Display Provider */
+      display_provider?: string | null;
+      /** Fallback Model Id */
+      fallback_model_id?: string | null;
+      /** History Messages */
+      history_messages?: number | null;
+      /** Context Window Tokens */
+      context_window_tokens?: number | null;
+      /** Max Input Tokens */
+      max_input_tokens?: number | null;
+      model_parameters?: components["schemas"]["GenerationParameters"];
+      /** User Visible Parameters */
+      user_visible_parameters?:
+        | (
+            | (
+                | "temperature"
+                | "top_p"
+                | "top_k"
+                | "min_p"
+                | "top_a"
+                | "frequency_penalty"
+                | "presence_penalty"
+                | "repetition_penalty"
+                | "seed"
+              )
+            | "reasoning_effort"
+          )[]
+        | null;
+      /** Id */
+      id: string;
+      /** Label */
+      label: string;
+      /** Provider */
+      provider: string;
+      /** Available */
+      available: boolean;
+      /** Enabled */
+      enabled: boolean;
+      /** Input Modalities */
+      input_modalities: string[];
+      /** Output Modalities */
+      output_modalities: string[];
+      /** Supported Parameters */
+      supported_parameters: string[];
+      /** Endpoints */
+      endpoints?: string[] | null;
+      /** Context Length */
+      context_length: number | null;
+      /** Max Prompt Tokens */
+      max_prompt_tokens: number | null;
+      /** Max Completion Tokens */
+      max_completion_tokens: number | null;
+      provider_parameter_defaults?: components["schemas"]["GenerationParameters"];
+      /** Reasoning Efforts */
+      reasoning_efforts?:
+        | ("max" | "xhigh" | "high" | "medium" | "low" | "minimal" | "none")[]
+        | null;
+      /** Default Reasoning Effort */
+      default_reasoning_effort?:
+        | ("max" | "xhigh" | "high" | "medium" | "low" | "minimal" | "none")
+        | null;
+      pricing?: components["schemas"]["CatalogPricing"] | null;
+      /** Replacement Model Id */
+      replacement_model_id?: string | null;
+      /** Default Display Name */
+      readonly default_display_name: string;
+      /** Effective Label */
+      readonly effective_label: string;
+      /** Effective Provider */
+      readonly effective_provider: string;
+    };
+    /** CatalogModelUpdate */
+    CatalogModelUpdate: {
+      /** Display Name */
+      display_name?: string | null;
+      /** Display Provider */
+      display_provider?: string | null;
+      /** Fallback Model Id */
+      fallback_model_id?: string | null;
+      /** History Messages */
+      history_messages?: number | null;
+      /** Context Window Tokens */
+      context_window_tokens?: number | null;
+      /** Max Input Tokens */
+      max_input_tokens?: number | null;
+      model_parameters?: components["schemas"]["GenerationParameters"];
+      /** User Visible Parameters */
+      user_visible_parameters?:
+        | (
+            | (
+                | "temperature"
+                | "top_p"
+                | "top_k"
+                | "min_p"
+                | "top_a"
+                | "frequency_penalty"
+                | "presence_penalty"
+                | "repetition_penalty"
+                | "seed"
+              )
+            | "reasoning_effort"
+          )[]
+        | null;
+      /** Expected Revision */
+      expected_revision: number;
+      /** Enabled */
+      enabled: boolean;
+    };
+    /**
+     * CatalogPricing
+     * @description Public OpenRouter list prices represented as decimal USD strings.
+     */
+    CatalogPricing: {
+      /** Input Usd Per Million */
+      input_usd_per_million?: string | null;
+      /** Output Usd Per Million */
+      output_usd_per_million?: string | null;
+      /** Cache Read Usd Per Million */
+      cache_read_usd_per_million?: string | null;
+      /** Cache Write Usd Per Million */
+      cache_write_usd_per_million?: string | null;
+      /** Request Usd */
+      request_usd?: string | null;
+      /**
+       * Conditional Rates
+       * @default false
+       */
+      conditional_rates: boolean;
+    };
+    /** CatalogRead */
+    CatalogRead: {
+      /** Revision */
+      revision: number;
+      /** Models */
+      models: components["schemas"]["CatalogModelRead"][];
     };
     /** ChangePasswordRequest */
     ChangePasswordRequest: {
@@ -3835,6 +4146,17 @@ export interface components {
       /** Timezone */
       timezone: string;
     };
+    /** DecisionRouting */
+    DecisionRouting: {
+      /** Only */
+      only?: string[] | null;
+      /** Order */
+      order?: string[] | null;
+      /** Allow Fallbacks */
+      allow_fallbacks?: boolean | null;
+      /** Zdr */
+      zdr?: boolean | null;
+    };
     /** EmailCodeRequest */
     EmailCodeRequest: {
       /**
@@ -4025,6 +4347,33 @@ export interface components {
       name: string;
       /** Statuses */
       statuses?: components["schemas"]["FunnelStatusDraft"][] | null;
+    };
+    /** GenerationParameters */
+    GenerationParameters: {
+      /** Temperature */
+      temperature?: number | null;
+      /** Top P */
+      top_p?: number | null;
+      /** Frequency Penalty */
+      frequency_penalty?: number | null;
+      /** Presence Penalty */
+      presence_penalty?: number | null;
+      /** Max Tokens */
+      max_tokens?: number | null;
+      /** Top K */
+      top_k?: number | null;
+      /** Min P */
+      min_p?: number | null;
+      /** Top A */
+      top_a?: number | null;
+      /** Repetition Penalty */
+      repetition_penalty?: number | null;
+      /** Seed */
+      seed?: number | null;
+      /** Reasoning Effort */
+      reasoning_effort?:
+        | ("max" | "xhigh" | "high" | "medium" | "low" | "minimal" | "none")
+        | null;
     };
     /** GoogleCalendarAuthorizationRead */
     GoogleCalendarAuthorizationRead: {
@@ -4366,6 +4715,32 @@ export interface components {
       /** Recipient Name */
       recipient_name?: string | null;
     };
+    /** JudgeSettings */
+    JudgeSettings: {
+      /**
+       * Model Id
+       * @default typesafe/jev-1.14
+       */
+      model_id: string;
+      /**
+       * Min Probability
+       * @default 0.8
+       */
+      min_probability: number;
+      /**
+       * Min Margin
+       * @default 0.15
+       */
+      min_margin: number;
+      /**
+       * History Messages
+       * @default 100
+       */
+      history_messages: number;
+      /** Max Input Tokens */
+      max_input_tokens?: number | null;
+      provider?: components["schemas"]["DecisionRouting"] | null;
+    };
     /** LinkedChannelRead */
     LinkedChannelRead: {
       /**
@@ -4488,9 +4863,13 @@ export interface components {
       name:
         | "temperature"
         | "top_p"
+        | "top_k"
+        | "min_p"
+        | "top_a"
         | "frequency_penalty"
         | "presence_penalty"
-        | "max_tokens";
+        | "repetition_penalty"
+        | "seed";
       /** Minimum */
       minimum: number;
       /** Maximum */
@@ -4501,6 +4880,11 @@ export interface components {
       default: number;
       /** Supported */
       supported: boolean;
+      /**
+       * Default Applied
+       * @default false
+       */
+      default_applied: boolean;
     };
     /** ModelParameters */
     ModelParameters: {
@@ -4514,6 +4898,51 @@ export interface components {
       presence_penalty?: number | null;
       /** Max Tokens */
       max_tokens?: number | null;
+      /** Top K */
+      top_k?: number | null;
+      /** Min P */
+      min_p?: number | null;
+      /** Top A */
+      top_a?: number | null;
+      /** Repetition Penalty */
+      repetition_penalty?: number | null;
+      /** Seed */
+      seed?: number | null;
+      /** Reasoning Effort */
+      reasoning_effort?:
+        | ("max" | "xhigh" | "high" | "medium" | "low" | "minimal" | "none")
+        | null;
+    };
+    /** ModelReplacementPreview */
+    ModelReplacementPreview: {
+      /** Source Model Id */
+      source_model_id: string;
+      /** Target Model Id */
+      target_model_id: string;
+    };
+    /** ModelReplacementRead */
+    ModelReplacementRead: {
+      /** Source Model Id */
+      source_model_id: string;
+      /** Target Model Id */
+      target_model_id: string;
+      /** Agents */
+      agents: number;
+      /** Publications */
+      publications: number;
+      /** Test Sessions */
+      test_sessions: number;
+      /** Revision */
+      revision: number;
+    };
+    /** ModelReplacementUpdate */
+    ModelReplacementUpdate: {
+      /** Source Model Id */
+      source_model_id: string;
+      /** Target Model Id */
+      target_model_id: string;
+      /** Expected Revision */
+      expected_revision: number;
     };
     /** NoteAuthor */
     NoteAuthor: {
@@ -5151,6 +5580,23 @@ export interface components {
       provider: string;
       /** Parameters */
       parameters: components["schemas"]["ModelParameterRead"][];
+      /** Context Window Tokens */
+      context_window_tokens?: number | null;
+      /** Max Input Tokens */
+      max_input_tokens?: number | null;
+      /**
+       * Supports Tools
+       * @default true
+       */
+      supports_tools: boolean;
+      /** Reasoning Efforts */
+      reasoning_efforts?: (
+        "max" | "xhigh" | "high" | "medium" | "low" | "minimal" | "none"
+      )[];
+      /** Default Reasoning Effort */
+      default_reasoning_effort?:
+        | ("max" | "xhigh" | "high" | "medium" | "low" | "minimal" | "none")
+        | null;
     };
     /** TestSessionConfigurationUpdate */
     TestSessionConfigurationUpdate: {
@@ -5218,6 +5664,10 @@ export interface components {
       prompt_revision: number;
       /** Model Id */
       model_id: string;
+      /** Model Label */
+      model_label?: string | null;
+      /** Model Provider */
+      model_provider?: string | null;
       model_parameters: components["schemas"]["ModelParameters"];
       message_buffering: components["schemas"]["MessageBufferingConfiguration"];
       /**
@@ -5287,6 +5737,10 @@ export interface components {
       prompt_revision: number;
       /** Model Id */
       model_id: string;
+      /** Model Label */
+      model_label?: string | null;
+      /** Model Provider */
+      model_provider?: string | null;
       model_parameters: components["schemas"]["ModelParameters"];
       message_buffering: components["schemas"]["MessageBufferingConfiguration"];
       /**
@@ -6871,6 +7325,233 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  admin_console_activity_api_v1_admin_console_access_activity_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AdminConsoleActivityRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminConsoleAccessResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  read_ai_settings_api_v1_admin_console_ai_settings_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AISettingsRead"];
+        };
+      };
+    };
+  };
+  update_ai_settings_api_v1_admin_console_ai_settings_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AISettingsUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AISettingsRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  read_ai_model_catalog_api_v1_admin_console_ai_models_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogRead"];
+        };
+      };
+    };
+  };
+  sync_ai_model_catalog_api_v1_admin_console_ai_models_sync_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogRead"];
+        };
+      };
+    };
+  };
+  update_ai_model_api_v1_admin_console_ai_models__model_id__put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        model_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CatalogModelUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogModelRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  preview_ai_model_replacement_api_v1_admin_console_ai_model_replacement_preview_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ModelReplacementPreview"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelReplacementRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  replace_ai_model_api_v1_admin_console_ai_model_replacement_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ModelReplacementUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelReplacementRead"];
+        };
       };
       /** @description Validation Error */
       422: {
