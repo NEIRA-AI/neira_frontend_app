@@ -15,6 +15,10 @@ import {
 } from "./auth-forms";
 import { useAuth } from "./auth-context";
 import { startEmailVerificationCooldown } from "./email-verification-cooldown";
+import {
+  clearRegistrationAttribution,
+  readRegistrationAttribution,
+} from "./registration-attribution";
 
 export function useSignUp(invitation?: InvitationAuthDetails | null) {
   const { t } = useTranslation("auth");
@@ -59,11 +63,14 @@ export function useSignUp(invitation?: InvitationAuthDetails | null) {
     setErrors({});
     setSubmitting(true);
     try {
+      const attribution = readRegistrationAttribution();
       const email = await register({
         ...result.data,
         timezone: browserTimezone(),
         ...(invitation ? { invitation_token: invitation.token } : {}),
+        ...(attribution ? { attribution } : {}),
       });
+      clearRegistrationAttribution();
       startEmailVerificationCooldown(email);
       toast.success(t("verify.sentTo", { email }), {
         duration: 3000,

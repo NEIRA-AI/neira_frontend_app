@@ -17,10 +17,7 @@ import {
   type PackageSelection,
 } from "./api/billing-api";
 import { calculatePackage, currentDay, type Period } from "./model/tariff";
-import {
-  useBillingBalance,
-  useGrantBillingTrial,
-} from "./model/use-billing-balance";
+import { useBillingBalance } from "./model/use-billing-balance";
 import { useBillingTime } from "./model/use-billing-time";
 import { useBillingPayments } from "./model/use-billing-payments";
 import {
@@ -70,7 +67,6 @@ function BillingScreen({
   const invoiceRequest = useInvoiceRequest(workspaceId);
   const balance = useBillingBalance(workspaceId);
   const history = useBillingPayments(scope);
-  const trial = useGrantBillingTrial(scope);
   const quote = useMutation({
     mutationFn: ({
       selection,
@@ -167,15 +163,11 @@ function BillingScreen({
           <div className="flex min-w-0 flex-col gap-3">
             <BalanceCard
               balance={balance.data}
-              canGrantTrial={canManage}
               failed={balance.isError}
-              grantingTrial={trial.isPending}
               loading={balance.isPending}
               now={now}
-              onGrantTrial={() => trial.mutate()}
               onRetry={() => void balance.refetch()}
               timezone={timezone}
-              trialFailed={trial.isError}
             />
             <HelpBanner onOpen={() => setDialog({ kind: "help" })} />
           </div>

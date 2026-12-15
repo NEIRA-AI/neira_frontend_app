@@ -4,6 +4,7 @@ import { RouterProvider } from "react-router/dom";
 
 import { router } from "@/app/router.tsx";
 import { initI18n } from "@/app/i18n/i18n";
+import { captureRegistrationAttribution } from "@/features/auth";
 import {
   BootstrapErrorScreen,
   RootErrorBoundary,
@@ -11,6 +12,7 @@ import {
 import "@/app/index.css";
 
 const root = createRoot(document.getElementById("root")!);
+captureRegistrationAttribution(window.location.search);
 
 try {
   await initI18n();

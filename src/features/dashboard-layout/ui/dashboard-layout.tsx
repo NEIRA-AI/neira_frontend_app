@@ -3,6 +3,9 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Outlet } from "react-router";
 
+import { useTrialAutoActivation } from "@/features/billing";
+import { OnboardingGate } from "@/features/onboarding";
+
 import { MobileNavigation } from "./mobile-navigation";
 import { Sidebar } from "./sidebar";
 
@@ -22,6 +25,7 @@ export function DashboardLayout() {
     initialSidebarCollapsed,
   );
   const [accountExpanded, setAccountExpanded] = useState(true);
+  useTrialAutoActivation();
 
   useEffect(() => {
     try {
@@ -78,6 +82,7 @@ export function DashboardLayout() {
       <main className="min-w-0">
         <Outlet />
       </main>
+      <OnboardingGate />
     </div>
   );
 }

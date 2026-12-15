@@ -19,6 +19,7 @@ import { membersTranslations } from "@/features/members";
 import { notesTranslations } from "@/features/notes";
 import { notFoundTranslations } from "@/features/not-found";
 import { notificationsTranslations } from "@/features/notifications";
+import { onboardingTranslations } from "@/features/onboarding";
 import { settingsTranslations } from "@/features/settings";
 import { workspacesTranslations } from "@/features/workspaces";
 
@@ -51,6 +52,7 @@ const ru = {
   notes: notesTranslations.ru,
   notFound: notFoundTranslations.ru,
   notifications: notificationsTranslations.ru,
+  onboarding: onboardingTranslations.ru,
   settings: settingsTranslations.ru,
   theme: themeTranslations.ru,
   workspaces: workspacesTranslations.ru,
@@ -80,6 +82,7 @@ const en = {
   notes: notesTranslations.en,
   notFound: notFoundTranslations.en,
   notifications: notificationsTranslations.en,
+  onboarding: onboardingTranslations.en,
   settings: settingsTranslations.en,
   theme: themeTranslations.en,
   workspaces: workspacesTranslations.en,
