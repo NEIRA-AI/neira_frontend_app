@@ -43,15 +43,14 @@ function ConversationRow({
   timeFormat: Intl.DateTimeFormat;
 }) {
   const { t } = useTranslation("chats");
+  const { t: tChannels } = useTranslation("channels");
   const { user } = useAuth();
   const { getSettings, settingsReady } = useChatNotificationSettings();
   const { notificationsEnabled, soundEnabled } = getSettings(conversation.id);
   const provider = channelProviders.find(
     (item) => item.id === conversation.channel_provider,
   );
-  const providerName = provider
-    ? t(provider.id === "telegram_bot" ? "telegramProvider" : "vkProvider")
-    : null;
+  const providerName = provider ? tChannels(provider.label) : null;
   const muted = !notificationsEnabled || !soundEnabled;
   const mutedUnread = muted || !settingsReady;
 

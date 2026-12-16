@@ -41,7 +41,7 @@ export function ChannelConnectionCard({
   const { t, i18n } = useTranslation("channels");
   const { hash } = useLocation();
   const active = channel.status === "active";
-  const issue = channelFailureKey(channel.last_error_code);
+  const issue = channelFailureKey(channel.last_error_code, channel.provider);
   const healthy = active && !issue;
   const hasAccess = active || channel.status === "pending";
   const Icon = healthy

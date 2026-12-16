@@ -20,7 +20,7 @@ export function useDeleteChannel(
   return useMutation({
     mutationFn: deleteChannel,
     onMutate: () => notify({ kind: "loading", message: t("delete") }),
-    onSuccess: (_data, id) => {
+    onSuccess: (_data, { id }) => {
       queryClient.removeQueries({
         queryKey: channelQueryKey(workspaceId, id),
       });
@@ -34,11 +34,12 @@ export function useDeleteChannel(
       notify({ kind: "success", message: t("deleteSuccess") });
       onDeleted?.();
     },
-    onError: (error) =>
+    onError: (error, { provider }) =>
       notify({
         kind: "error",
         message: t(
-          channelFailureKey(channelErrorCode(error)) ?? "deleteFailed",
+          channelFailureKey(channelErrorCode(error), provider) ??
+            "deleteFailed",
         ),
       }),
   });

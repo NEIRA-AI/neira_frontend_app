@@ -78,6 +78,7 @@ function ConnectChannelPage({ reconnectId }: { reconnectId: string }) {
           <aside>
             <button
               className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-ink focus-visible:rounded focus-visible:outline-2 focus-visible:outline-brand"
+              disabled={flow.checking || flow.connecting}
               onClick={back}
               type="button"
             >
@@ -128,7 +129,7 @@ function ConnectChannelPage({ reconnectId }: { reconnectId: string }) {
                   onGroupIdChange={flow.changeGroupId}
                   onGuideOpen={() => setGuideOpen(true)}
                   onNameChange={flow.setName}
-                  onSubmit={(event) => void flow.checkCredentials(event)}
+                  onSubmit={flow.checkCredentials}
                   onTokenChange={flow.changeToken}
                   provider={flow.provider}
                   token={flow.token}
@@ -148,7 +149,7 @@ function ConnectChannelPage({ reconnectId }: { reconnectId: string }) {
                   loadingFunnels={funnelsQuery.isPending}
                   onBack={back}
                   onCreateFunnel={() => setCreateFunnelOpen(true)}
-                  onFinish={() => void flow.finish()}
+                  onFinish={flow.finish}
                   onFunnelChange={flow.setFunnelId}
                   onRetryFunnels={() => void funnelsQuery.refetch()}
                   provider={flow.provider}

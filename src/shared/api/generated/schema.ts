@@ -3231,7 +3231,7 @@ export interface components {
        * Provider
        * @enum {string}
        */
-      provider: "telegram_bot" | "vk_community";
+      provider: "telegram_bot" | "vk_community" | "hh";
       /** Token */
       token: string;
       /** Group Id */
@@ -3338,7 +3338,7 @@ export interface components {
        * Provider
        * @enum {string}
        */
-      provider: "telegram_bot" | "vk_community" | "telegram_premium";
+      provider: "telegram_bot" | "vk_community" | "hh" | "telegram_premium";
       /** External Id */
       external_id: string;
       /** Name */
@@ -3382,7 +3382,7 @@ export interface components {
        * Provider
        * @enum {string}
        */
-      provider: "telegram_bot" | "vk_community";
+      provider: "telegram_bot" | "vk_community" | "hh";
       /** Token */
       token: string;
       /** Group Id */
@@ -3394,7 +3394,7 @@ export interface components {
        * Provider
        * @enum {string}
        */
-      provider: "telegram_bot" | "vk_community";
+      provider: "telegram_bot" | "vk_community" | "hh";
       /** External Id */
       external_id: string;
       /** Profile */
@@ -5790,9 +5790,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": {
-            [key: string]: string;
-          };
+          "application/json": components["schemas"]["EmailVerificationResendResponse"];
         };
       };
       /** @description Validation Error */
@@ -5825,7 +5823,9 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["EmailVerificationResendResponse"];
+          "application/json": {
+            [key: string]: string;
+          };
         };
       };
       /** @description Validation Error */

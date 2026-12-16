@@ -19,11 +19,8 @@ export type SetupError =
   | "requiredName"
   | "requiredToken"
   | "invalidGroupId"
-  | "invalidVkCommunity"
-  | "invalidToken"
-  | "missingPermissions"
-  | "validationFailed"
-  | null;
+  | ReturnType<typeof channelFailureKey>
+  | "validationFailed";
 
 export function useConnectChannelFlow(
   workspaceId: string,
@@ -31,14 +28,15 @@ export function useConnectChannelFlow(
 ) {
   const { t } = useTranslation("channels");
   const navigate = useNavigate();
-  const validate = useValidateChannel();
+  const validate = useValidateChannel(workspaceId);
   const connect = useConnectChannel(workspaceId);
   const [step, setStep] = useState<ConnectStep>(1);
   const [provider, setProvider] = useState<ChannelProvider | null>(null);
   const [name, setName] = useState("");
   const [token, setToken] = useState("");
   const [groupId, setGroupId] = useState("");
-  const [funnelId, setFunnelId] = useState<string | null>(null);
+  // Omission preserves a restored HH channel's funnel. Explicit null clears it.
+  const [funnelId, setFunnelId] = useState<string | null>();
   const [verified, setVerified] = useState<ValidatedChannel | null>(null);
   const [error, setError] = useState<SetupError>(null);
 
@@ -47,7 +45,7 @@ export function useConnectChannelFlow(
     setName("");
     setToken("");
     setGroupId("");
-    setFunnelId(null);
+    setFunnelId(next === "hh" ? undefined : null);
     setVerified(null);
     setError(null);
   }
@@ -71,7 +69,7 @@ export function useConnectChannelFlow(
 
   function credentialInput(): ValidateChannelInput | null {
     if (!provider || provider === "telegram_premium") return null;
-    if (provider === "telegram_bot") {
+    if (provider !== "vk_community") {
       return { provider, token: token.trim() };
     }
     const group_id = Number(groupId.trim());
@@ -79,8 +77,9 @@ export function useConnectChannelFlow(
     return { provider, token: token.trim(), group_id };
   }
 
-  async function checkCredentials(event: FormEvent<HTMLFormElement>) {
+  function checkCredentials(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (validate.isPending) return;
     if (!name.trim()) {
       setError("requiredName");
       return;
@@ -98,49 +97,52 @@ export function useConnectChannelFlow(
     }
     setError(null);
     onNotice({ kind: "loading", message: t("checkingConnection") });
-    try {
-      const result = await validate.mutateAsync(input);
-      setVerified(result);
-      setStep(3);
-      onNotice({ kind: "success", message: t("validated") });
-    } catch (requestError) {
-      const code = channelErrorCode(requestError);
-      const nextError: SetupError =
-        code === "invalid_token"
-          ? "invalidToken"
-          : code === "missing_permissions"
-            ? "missingPermissions"
-            : code === "invalid_group"
-              ? "invalidVkCommunity"
-              : "validationFailed";
-      setError(nextError);
-      onNotice({
-        kind: "error",
-        message: t(channelFailureKey(code) ?? nextError),
-      });
-    }
+    validate.mutate(input, {
+      onSuccess: (result) => {
+        setVerified(result);
+        setStep(3);
+        onNotice({ kind: "success", message: t("validated") });
+      },
+      onError: (requestError) => {
+        const code = channelErrorCode(requestError);
+        const nextError =
+          channelFailureKey(code, input.provider) ?? "validationFailed";
+        setError(nextError);
+        onNotice({ kind: "error", message: t(nextError) });
+      },
+      onSettled: validate.reset,
+    });
   }
 
-  async function finish() {
+  function finish() {
     const input = credentialInput();
     if (!verified || !input || connect.isPending) return;
     onNotice({ kind: "loading", message: t("connecting") });
-    try {
-      const saved = await connect.mutateAsync({
+    // Per-call callbacks stop when this workspace's wizard unmounts.
+    connect.mutate(
+      {
         ...input,
         name: name.trim(),
-        funnel_id: funnelId,
-      });
-      navigate(channelDetailsPath(saved.id), {
-        state: { channelNotice: "connectSuccess" },
-      });
-    } catch (requestError) {
-      const code = channelErrorCode(requestError);
-      onNotice({
-        kind: "error",
-        message: t(channelFailureKey(code) ?? "connectFailed"),
-      });
-    }
+        ...(funnelId === undefined ? {} : { funnel_id: funnelId }),
+      },
+      {
+        onSuccess: (saved) => {
+          void navigate(channelDetailsPath(saved.id), {
+            state: { channelNotice: "connectSuccess" },
+          });
+        },
+        onError: (requestError) => {
+          const code = channelErrorCode(requestError);
+          onNotice({
+            kind: "error",
+            message: t(
+              channelFailureKey(code, input.provider) ?? "connectFailed",
+            ),
+          });
+        },
+        onSettled: connect.reset,
+      },
+    );
   }
 
   return {

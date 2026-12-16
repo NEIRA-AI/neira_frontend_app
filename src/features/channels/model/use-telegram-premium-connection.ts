@@ -9,6 +9,7 @@ import {
   confirmTelegramPremiumRequest,
   createTelegramPremiumRequest,
   getTelegramPremiumRequest,
+  type TelegramPremiumRequestInput,
 } from "../api/channels-api";
 
 export function useTelegramPremiumConnection(
@@ -19,14 +20,22 @@ export function useTelegramPremiumConnection(
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const create = useMutation({
-    mutationFn: createTelegramPremiumRequest,
+    mutationFn: (input: TelegramPremiumRequestInput) =>
+      createTelegramPremiumRequest(workspaceId, input),
+    networkMode: "always",
+    retry: false,
     gcTime: 0,
   });
-  const confirm = useMutation({ mutationFn: confirmTelegramPremiumRequest });
+  const confirm = useMutation({
+    mutationFn: (id: string) => confirmTelegramPremiumRequest(workspaceId, id),
+    networkMode: "always",
+    retry: false,
+  });
   const requestId = create.data?.id ?? "";
   const status = useQuery({
     queryKey: ["private", "telegram-premium", userId, workspaceId, requestId],
-    queryFn: ({ signal }) => getTelegramPremiumRequest(requestId, signal),
+    queryFn: ({ signal }) =>
+      getTelegramPremiumRequest(workspaceId, requestId, signal),
     enabled: Boolean(userId && workspaceId && requestId),
     refetchOnWindowFocus: true,
     refetchInterval: ({ state }) =>

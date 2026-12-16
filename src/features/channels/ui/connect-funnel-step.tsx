@@ -11,6 +11,7 @@ import type {
 } from "../api/channels-api";
 import {
   channelProfileField,
+  funnelHint,
   providerDetails,
 } from "../model/channel-presentation";
 
@@ -32,11 +33,11 @@ export function ConnectFunnelStep({
   provider: TokenChannelProvider;
   verified: ValidatedChannel;
   funnels: ReadonlyArray<{ id: string; name: string }>;
-  funnelId: string | null;
+  funnelId: string | null | undefined;
   loadingFunnels: boolean;
   funnelsError: boolean;
   connecting: boolean;
-  onFunnelChange: (id: string | null) => void;
+  onFunnelChange: (id: string | null | undefined) => void;
   onCreateFunnel: () => void;
   canCreateFunnel: boolean;
   onRetryFunnels: () => void;
@@ -47,6 +48,8 @@ export function ConnectFunnelStep({
   const details = providerDetails(provider);
   const providerName =
     channelProfileField(verified.profile, "name") ?? verified.external_id;
+  const employerId =
+    provider === "hh" && channelProfileField(verified.profile, "employer_id");
 
   return (
     <>
@@ -59,19 +62,26 @@ export function ConnectFunnelStep({
           <div>
             <h2 className="text-base font-semibold">{t("funnelTitle")}</h2>
             <p className="mt-2 max-w-xl text-sm leading-6 text-muted">
-              {t("funnelOptional")}
+              {t(funnelHint(provider))}
+              {provider === "hh" && ` ${t("hhKeepFunnelHint")}`}
             </p>
           </div>
           <div className="rounded-xl bg-brand-soft px-4 py-3">
             <p className="text-xs font-medium text-brand-strong">
               {t("providerIdentity")}
             </p>
-            <p className="mt-1 text-sm font-semibold text-ink">
+            <p className="mt-1 break-words text-sm font-semibold text-ink">
               {providerName}
             </p>
             <p className="mt-0.5 font-mono text-xs text-muted">
+              {provider === "hh" && `${t("hhUserId")} · `}
               {verified.external_id}
             </p>
+            {employerId && (
+              <p className="mt-0.5 font-mono text-xs text-muted">
+                {t("hhEmployerId")} · {employerId}
+              </p>
+            )}
           </div>
           <div>
             <label
@@ -86,16 +96,25 @@ export function ConnectFunnelStep({
               disabled={connecting || loadingFunnels}
               id="channel-funnel"
               onValueChange={(value) =>
-                onFunnelChange(value === "none" ? null : value)
+                onFunnelChange(
+                  value === "keep"
+                    ? undefined
+                    : value === "none"
+                      ? null
+                      : value,
+                )
               }
               options={[
+                ...(provider === "hh"
+                  ? [{ value: "keep", label: t("hhKeepFunnel") }]
+                  : []),
                 { value: "none", label: t("noFunnel") },
                 ...funnels.map((funnel) => ({
                   value: funnel.id,
                   label: funnel.name,
                 })),
               ]}
-              value={funnelId ?? "none"}
+              value={funnelId === undefined ? "keep" : (funnelId ?? "none")}
             />
             {loadingFunnels && (
               <p className="mt-2 text-xs text-muted" role="status">

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Input } from "@/shared/ui/input";
 
 import type { ChannelRead } from "../api/channels-api";
+import { providerDetails } from "../model/channel-presentation";
 import { ChannelsList, type ChannelAction } from "./channels-list";
 
 export function ChannelsCatalog({
@@ -22,7 +23,7 @@ export function ChannelsCatalog({
   const [search, setSearch] = useState("");
   const query = search.trim().toLocaleLowerCase();
   const filteredChannels = channels.filter((channel) =>
-    `${channel.name} ${channel.external_id} ${channel.provider}`
+    `${channel.name} ${channel.external_id} ${channel.provider} ${t(providerDetails(channel.provider).label)}`
       .toLocaleLowerCase()
       .includes(query),
   );

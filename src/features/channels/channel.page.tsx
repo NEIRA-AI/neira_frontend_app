@@ -75,8 +75,8 @@ function ChannelPage() {
 
   function confirmAction() {
     if (!channel || !dialog || !canManage) return;
-    if (dialog === "delete") remove.mutate(channel.id);
-    else disconnect.mutate(channel.id);
+    if (dialog === "delete") remove.mutate(channel);
+    else disconnect.mutate(channel);
   }
 
   function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
@@ -190,7 +190,7 @@ function ChannelPage() {
           busy={busy}
           canManage={canManage}
           channel={channel}
-          onCheck={() => check.mutate(channel.id)}
+          onCheck={() => check.mutate(channel)}
           onReconnect={() => {
             if (isPremium) {
               void navigate(telegramPremiumReconnectPath(channel.id));
@@ -199,7 +199,7 @@ function ChannelPage() {
             reconnect.clearError();
             setReconnectOpen(true);
           }}
-          onRefresh={() => refresh.mutate(channel.id)}
+          onRefresh={() => refresh.mutate(channel)}
         />
         <Card className="border-0 p-4 sm:p-6">
           {canViewEvents ? (
@@ -282,14 +282,25 @@ function ChannelPage() {
           onConfirm={confirmAction}
         />
       )}
-      {reconnectOpen && !isPremium && (
+      {reconnectOpen && channel.provider !== "telegram_premium" && (
         <ReconnectChannelDialog
           busy={reconnect.isPending}
-          channel={channel}
+          name={channel.name}
+          provider={channel.provider}
           error={reconnect.errorMessage}
           onClose={() => setReconnectOpen(false)}
           onGuideOpen={() => setGuideOpen(true)}
-          onSubmit={(token) => reconnect.mutate({ id: channel.id, token })}
+          onSubmit={(token) =>
+            reconnect.mutate(
+              {
+                id: channel.id,
+                provider: channel.provider,
+                workspace_id: channel.workspace_id,
+                token,
+              },
+              { onSettled: reconnect.reset },
+            )
+          }
         />
       )}
       {channel.provider !== "telegram_premium" && (

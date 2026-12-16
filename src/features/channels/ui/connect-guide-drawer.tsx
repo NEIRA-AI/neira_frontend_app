@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { TokenChannelProvider } from "../api/channels-api";
+import { tokenProviderFields } from "../model/channel-presentation";
 
 export function ConnectGuideDrawer({
   provider,
@@ -14,11 +15,8 @@ export function ConnectGuideDrawer({
   onOpenChange: (open: boolean) => void;
 }) {
   const { t } = useTranslation("channels");
-  const telegram = provider === "telegram_bot";
-  const steps = telegram
-    ? [t("guideTelegram1"), t("guideTelegram2"), t("guideTelegram3")]
-    : [t("guideVk1"), t("guideVk2"), t("guideVk3")];
-  const title = t(telegram ? "guideTitleTelegram" : "guideTitleVk");
+  const { guide, steps } = tokenProviderFields[provider];
+  const title = t(guide);
 
   return (
     <Dialog.Root onOpenChange={onOpenChange} open={open}>
@@ -47,7 +45,7 @@ export function ConnectGuideDrawer({
                   {index + 1}
                 </span>
                 <p className="min-w-0 pt-1 text-sm leading-relaxed text-muted">
-                  {step}
+                  {t(step)}
                 </p>
               </li>
             ))}

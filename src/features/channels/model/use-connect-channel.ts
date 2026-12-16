@@ -6,6 +6,7 @@ import {
   channelsQueryKey,
   connectChannel,
   reconnectChannel,
+  type ConnectChannelInput,
 } from "../api/channels-api";
 import { invalidateChannelCache, updateChannelCache } from "./channel-cache";
 import { channelErrorCode, channelFailureKey } from "./channel-error";
@@ -14,11 +15,13 @@ import type { ChannelNoticeSink } from "./channel-notice";
 export function useConnectChannel(workspaceId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: connectChannel,
-    onSuccess: () =>
-      queryClient.invalidateQueries({
-        queryKey: channelsQueryKey(workspaceId),
-      }),
+    mutationFn: (input: ConnectChannelInput) =>
+      connectChannel(workspaceId, input),
+    networkMode: "always",
+    retry: false,
+    gcTime: 0,
+    onSuccess: (channel) =>
+      updateChannelCache(queryClient, workspaceId, channel),
     onError: () =>
       queryClient.invalidateQueries({
         queryKey: channelsQueryKey(workspaceId),
@@ -36,6 +39,9 @@ export function useReconnectChannel(
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const mutation = useMutation({
     mutationFn: reconnectChannel,
+    networkMode: "always",
+    retry: false,
+    gcTime: 0,
     onMutate: () => {
       setErrorMessage(null);
       notify({ kind: "loading", message: t("reconnecting") });
@@ -48,14 +54,16 @@ export function useReconnectChannel(
         message: t(
           channel.status === "active"
             ? "connectSuccess"
-            : (channelFailureKey(channel.last_error_code) ?? "checkFailed"),
+            : (channelFailureKey(channel.last_error_code, channel.provider) ??
+                "checkFailed"),
         ),
       });
     },
     onError: async (error, input) => {
       await invalidateChannelCache(queryClient, workspaceId, input.id);
       const message = t(
-        channelFailureKey(channelErrorCode(error)) ?? "connectFailed",
+        channelFailureKey(channelErrorCode(error), input.provider) ??
+          "connectFailed",
       );
       setErrorMessage(message);
       notify({ kind: "error", message });

@@ -64,15 +64,15 @@ function ChannelsPage() {
       setDialog({ action, channel });
       return;
     }
-    if (action === "check") check.mutate(channel.id);
-    else refresh.mutate(channel.id);
+    if (action === "check") check.mutate(channel);
+    else refresh.mutate(channel);
   }
 
   function confirmAction() {
     if (!dialog || !canManage) return;
     const { action, channel } = dialog;
-    if (action === "delete") remove.mutate(channel.id);
-    else disconnect.mutate(channel.id);
+    if (action === "delete") remove.mutate(channel);
+    else disconnect.mutate(channel);
   }
 
   return (
