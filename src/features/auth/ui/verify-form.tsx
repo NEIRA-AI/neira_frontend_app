@@ -22,7 +22,7 @@ import {
 } from "../model/auth-return-path";
 import {
   emailVerificationCooldownRemaining,
-  readEmailVerificationDeadline,
+  readEmailVerificationCooldown,
   startEmailVerificationCooldown,
 } from "../model/email-verification-cooldown";
 import { AuthInvitationContext } from "./auth-invitation-context";
@@ -59,12 +59,14 @@ export function VerifyForm() {
   const verificationInFlight = useRef(false);
   const [resending, setResending] = useState(false);
   const resendInFlight = useRef(false);
-  const [resendDeadline, setResendDeadline] = useState(() =>
-    email ? readEmailVerificationDeadline(email) : 0,
+  const [resendTiming, setResendTiming] = useState(() =>
+    email ? readEmailVerificationCooldown(email) : undefined,
   );
+  const resendDeadline = resendTiming?.deadline;
   const [resendCooldown, setResendCooldown] = useState(() =>
     emailVerificationCooldownRemaining(resendDeadline),
   );
+  const hourlyLimitReached = resendCooldown > 0 && resendTiming?.hourlyLimit;
   const [verified, setVerified] = useState(false);
   const [invitationUnavailable, setInvitationUnavailable] = useState(false);
 
@@ -116,8 +118,9 @@ export function VerifyForm() {
     if (
       !email ||
       resendInFlight.current ||
-      emailVerificationCooldownRemaining(readEmailVerificationDeadline(email)) >
-        0
+      emailVerificationCooldownRemaining(
+        readEmailVerificationCooldown(email)?.deadline,
+      ) > 0
     ) {
       return;
     }
@@ -126,10 +129,18 @@ export function VerifyForm() {
     setResending(true);
     setResendError(null);
     try {
-      await resendEmailVerification(email);
-      const deadline = startEmailVerificationCooldown(email);
-      setResendDeadline(deadline);
-      setResendCooldown(emailVerificationCooldownRemaining(deadline));
+      const timing = await resendEmailVerification(email);
+      if (timing) {
+        const cooldown = startEmailVerificationCooldown(
+          email,
+          timing.retry_after_seconds,
+          timing.hourly_limit,
+        );
+        setResendTiming(cooldown);
+        setResendCooldown(
+          emailVerificationCooldownRemaining(cooldown.deadline),
+        );
+      }
     } catch (failure) {
       setResendError(
         axios.isAxiosError(failure) && failure.response?.status === 429
@@ -227,7 +238,13 @@ export function VerifyForm() {
         </Button>
       </form>
       <div className="space-y-3 text-center">
-        <p className="text-sm text-muted">{t("verify.codeNotReceived")}</p>
+        <p className="text-sm text-muted" role="status">
+          {t(
+            hourlyLimitReached
+              ? "verify.resendHourlyLimit"
+              : "verify.codeNotReceived",
+          )}
+        </p>
         <Button
           className="w-full"
           disabled={resendOnEntry || resending || resendCooldown > 0}
@@ -236,9 +253,11 @@ export function VerifyForm() {
           variant="secondary"
         >
           {resendCooldown > 0
-            ? `${t("verify.resend")} (${Math.floor(resendCooldown / 60)}:${String(
-                resendCooldown % 60,
-              ).padStart(2, "0")})`
+            ? t("verify.resendIn", {
+                time: `${Math.floor(resendCooldown / 60)}:${String(
+                  resendCooldown % 60,
+                ).padStart(2, "0")}`,
+              })
             : t("verify.resend")}
         </Button>
         {resendError && (

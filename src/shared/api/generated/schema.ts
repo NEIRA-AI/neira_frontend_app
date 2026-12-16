@@ -3904,6 +3904,19 @@ export interface components {
        */
       email: string;
     };
+    /** EmailVerificationResendResponse */
+    EmailVerificationResendResponse: {
+      /** Detail */
+      detail: string;
+      resend?: components["schemas"]["EmailVerificationResendTiming"] | null;
+    };
+    /** EmailVerificationResendTiming */
+    EmailVerificationResendTiming: {
+      /** Retry After Seconds */
+      retry_after_seconds: number;
+      /** Hourly Limit */
+      hourly_limit: boolean;
+    };
     /** EmailVerificationResponse */
     EmailVerificationResponse: {
       /**
@@ -5812,9 +5825,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": {
-            [key: string]: string;
-          };
+          "application/json": components["schemas"]["EmailVerificationResendResponse"];
         };
       };
       /** @description Validation Error */
