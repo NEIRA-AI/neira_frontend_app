@@ -266,8 +266,12 @@ function AgentDetail({
       <AgentChatPanel
         agentId={agent.id}
         agentName={agent.name}
-        defaultModelId={agent.model_id}
-        defaultModelParameters={agent.model_parameters}
+        defaultModel={{
+          modelId: agent.model_id,
+          label: agent.model_label,
+          provider: agent.model_provider,
+          parameters: agent.model_parameters,
+        }}
         canManage={canManage}
         workspaceId={workspaceId}
       />

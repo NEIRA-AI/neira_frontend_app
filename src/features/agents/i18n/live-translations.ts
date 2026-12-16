@@ -49,6 +49,9 @@ const ru = {
     "Сохраните промпт и опубликуйте настройки. Затем агент сможет отвечать в подключённых каналах.",
   publicationTitle: "Работа в каналах",
   publicationModel: "Модель: {{model}}",
+  publishModelChanged:
+    "Текущая модель изменилась на «{{model}}». Откройте подтверждение заново.",
+  publicationModelOriginal: "Исходная модель публикации {{model}}",
   prompt: "Перейти к промпту",
   activeHint:
     "Агент отвечает на новые сообщения по опубликованным настройкам в каналах, где доступна обработка сообщений.",
@@ -147,7 +150,15 @@ const ru = {
     missing_prompt_variables:
       "В промпте есть переменные без значений. Добавьте их перед публикацией.",
     context_too_large:
-      "Промпт и сообщение превышают доступный объём контекста модели. Сократите промпт или значения переменных.",
+      "Запрос превышает лимит контекста. Опубликуйте модель с большим окном или сократите промпт и повторите обработку.",
+    model_unavailable:
+      "Модель недоступна. Опубликуйте другую модель и повторите обработку.",
+    provider_model_unavailable:
+      "Модель недоступна. Опубликуйте другую модель и повторите обработку.",
+    model_tools_unsupported:
+      "Модель не поддерживает инструменты этого агента. Опубликуйте другую модель и повторите обработку.",
+    tool_context_too_large:
+      "Результаты инструментов превышают лимит контекста модели. Опубликуйте модель с большим окном и повторите обработку.",
     model_service:
       "Сервис моделей временно недоступен. Обратитесь в поддержку.",
     provider_timeout: "Модель не успела ответить. Обработку можно повторить.",
@@ -227,6 +238,9 @@ const en = {
     "Save your prompt and publish the settings so the agent can reply in connected channels.",
   publicationTitle: "Replies in channels",
   publicationModel: "Model: {{model}}",
+  publishModelChanged:
+    "The current model changed to {{model}}. Reopen the confirmation to review it.",
+  publicationModelOriginal: "Originally published with {{model}}",
   prompt: "Go to prompt",
   activeHint:
     "The agent uses its published settings to reply to new messages in channels that support replies.",
@@ -325,7 +339,15 @@ const en = {
     missing_prompt_variables:
       "Some prompt variables have no values. Add them before publishing.",
     context_too_large:
-      "The prompt and message exceed the model’s available context. Shorten the prompt or variable values.",
+      "The request exceeds the context limit. Publish a model with a larger window or shorten the prompt, then retry processing.",
+    model_unavailable:
+      "The model is unavailable. Publish a different model and retry processing.",
+    provider_model_unavailable:
+      "The model is unavailable. Publish a different model and retry processing.",
+    model_tools_unsupported:
+      "The model does not support this agent’s tools. Publish a different model and retry processing.",
+    tool_context_too_large:
+      "Tool results exceed the context limit. Publish a model with a larger window and retry processing.",
     model_service:
       "The model service is temporarily unavailable. Contact support.",
     provider_timeout:

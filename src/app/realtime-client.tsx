@@ -5,6 +5,7 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 
+import { isAgentModelQuery } from "@/features/agents";
 import { useAuth } from "@/features/auth";
 import { handleChannelRealtimeChange } from "@/features/channels";
 import { useChatRealtime } from "@/features/chats";
@@ -73,14 +74,17 @@ function parseEnvelope(data: string): RealtimeEnvelope | null {
     if (!value || typeof value !== "object") return null;
     const envelope = value as Record<string, unknown>;
     if (
-      (envelope.scope !== "user" && envelope.scope !== "workspace") ||
+      (envelope.scope !== "user" &&
+        envelope.scope !== "workspace" &&
+        envelope.scope !== "platform") ||
       !Array.isArray(envelope.changes) ||
       typeof envelope.version !== "number" ||
       !Number.isSafeInteger(envelope.version) ||
       envelope.version < 1 ||
       (envelope.workspace_id !== undefined &&
         typeof envelope.workspace_id !== "string") ||
-      (envelope.scope === "workspace" && !envelope.workspace_id)
+      (envelope.scope === "workspace" && !envelope.workspace_id) ||
+      (envelope.scope === "platform" && envelope.workspace_id !== undefined)
     )
       return null;
 
@@ -138,6 +142,9 @@ function isActiveScopeQuery(
   }
   if (kind === "sessions" || kind === "two-factor") return true;
   if (kind === "admin-console") return queryKey[3] === userId;
+  if (kind === "agents") {
+    return queryKey[2] === workspaceId && isAgentModelQuery(queryKey);
+  }
   if (kind === "conversations" && queryKey[3] === "notification-settings") {
     return false;
   }
@@ -208,6 +215,7 @@ export function RealtimeClient() {
     let reconcileWhenVisible = false;
     let userVersion: number | null = null;
     let workspaceVersion: number | null = null;
+    let platformVersion: number | null = null;
     let stateCheck: Promise<void> | null = null;
     let verifyStateAgain = false;
     let streamEpoch = 0;
@@ -268,6 +276,15 @@ export function RealtimeClient() {
         flushTimer = window.setTimeout(flushInvalidations, coalesceMs);
       }
     };
+
+    function invalidateAgentModels() {
+      if (!activeWorkspaceId) return;
+      const queries = queryClient.getQueryCache().findAll({
+        queryKey: ["private", "agents", activeWorkspaceId],
+        predicate: ({ queryKey }) => isAgentModelQuery(queryKey),
+      });
+      for (const { queryKey } of queries) invalidate(queryKey, true);
+    }
 
     function scheduleInquiryActivity(inquiryId: string) {
       if (!active || !activeWorkspaceId) return;
@@ -374,6 +391,7 @@ export function RealtimeClient() {
       }
       const userAtStart = userVersion;
       const workspaceAtStart = workspaceVersion;
+      const platformAtStart = platformVersion;
       const epochAtStart = streamEpoch;
       const check = getRealtimeState(activeWorkspaceId, controller.signal)
         .then((state) => {
@@ -395,6 +413,15 @@ export function RealtimeClient() {
           ) {
             reconcile(true);
           }
+          if (
+            state.platform_version !== null &&
+            (state.platform_version > (platformVersion ?? -1) ||
+              (platformAtStart !== null &&
+                state.platform_version < platformAtStart))
+          ) {
+            platformVersion = state.platform_version;
+            invalidateAgentModels();
+          }
         })
         .catch(() => {
           if (active && streamEpoch === epochAtStart) reconcile(true);
@@ -414,6 +441,18 @@ export function RealtimeClient() {
     }
 
     function dispatch(envelope: RealtimeEnvelope) {
+      if (envelope.scope === "platform") {
+        if (
+          envelope.version > (platformVersion ?? 0) &&
+          envelope.changes.some(
+            (change) => change.kind === "model_catalog.changed",
+          )
+        ) {
+          platformVersion = envelope.version;
+          invalidateAgentModels();
+        }
+        return;
+      }
       if (
         envelope.scope === "workspace" &&
         envelope.workspace_id !== activeWorkspaceId
@@ -652,6 +691,10 @@ export function RealtimeClient() {
             workspaceVersion = activeWorkspaceId
               ? (state?.workspace_version ?? null)
               : null;
+            if (state && state.platform_version !== platformVersion) {
+              platformVersion = state.platform_version;
+              invalidateAgentModels();
+            }
             // A normal lease renewal with no version change needs no list
             // refetch. An interrupted stream may have missed commits while
             // Redis could not record or publish their versions.

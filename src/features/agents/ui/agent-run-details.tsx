@@ -42,7 +42,20 @@ function RunContext({ run }: { run: AgentRunRead }) {
     readCount(details, "history_messages_excluded_failed") ?? 0;
   const excludedRunning =
     readCount(details, "history_messages_excluded_running") ?? 0;
-  const rejected = run.error_code === "context_too_large";
+  const estimated = readCount(details, "input_tokens_estimate");
+  const budget = readCount(details, "model_input_token_budget");
+  const providerRejected =
+    run.error_code === "context_too_large" &&
+    run.steps.some(
+      (step) =>
+        step.kind === "model_turn" &&
+        step.details.error_code === "context_too_large",
+    );
+  const rejected =
+    details.context_rejected === true ||
+    (details.context_rejected === undefined &&
+      run.error_code === "context_too_large" &&
+      !providerRejected);
   const currentUserIndex = run.request_messages.findLastIndex(
     (message) => message.role === "user",
   );
@@ -62,12 +75,19 @@ function RunContext({ run }: { run: AgentRunRead }) {
             : "chat.traceContextPrepared",
         )}
       </p>
-      {rejected && (
+      {(rejected || providerRejected) && (
         <p className="mt-3 rounded-lg bg-danger-soft px-3 py-2 text-xs leading-5 text-danger">
-          {t("chat.traceContextNotSent")}
+          {t(
+            rejected
+              ? "chat.traceContextNotSent"
+              : "chat.traceContextProviderLimit",
+          )}
         </p>
       )}
       <div className="mt-3 space-y-1 text-xs leading-5 text-muted">
+        {estimated !== null && budget !== null && (
+          <p>{t("chat.traceContextBudget", { estimated, budget })}</p>
+        )}
         {available !== null &&
           included !== null &&
           (available > 0 ? (
@@ -171,6 +191,9 @@ function RunContext({ run }: { run: AgentRunRead }) {
 export function AgentRunDetails({ run }: { run: AgentRunRead }) {
   const { t } = useTranslation("agents");
   const statusLabel = t(testRunStatusKey(run.status));
+  const configuredModel = run.steps.find(
+    (step) => step.kind === "context_build",
+  )?.details.configured_model_id;
   return (
     <div className="space-y-4">
       <dl className="grid grid-cols-1 gap-3 rounded-xl bg-page p-4 text-sm sm:grid-cols-2">
@@ -178,6 +201,13 @@ export function AgentRunDetails({ run }: { run: AgentRunRead }) {
           <dt className="text-muted">{t("chat.modelLabel")}</dt>
           <dd className="mt-0.5 break-all">{run.model_id}</dd>
         </div>
+        {typeof configuredModel === "string" &&
+          configuredModel !== run.model_id && (
+            <div>
+              <dt className="text-muted">{t("chat.traceConfiguredModel")}</dt>
+              <dd className="mt-0.5 break-all">{configuredModel}</dd>
+            </div>
+          )}
         <div>
           <dt className="text-muted">{t("chat.promptVersionLabel")}</dt>
           <dd className="mt-0.5">
