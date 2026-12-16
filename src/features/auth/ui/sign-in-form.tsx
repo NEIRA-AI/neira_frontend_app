@@ -188,21 +188,12 @@ export function SignInForm({ logoutFailed }: { logoutFailed: boolean }) {
 
         <div className="space-y-4 pt-1">
           {submitError && (
-            <div
+            <p
               className="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger"
               role="alert"
             >
-              <p>{t(submitError)}</p>
-              {submitError === "login.emailUnverified" && (
-                <Link
-                  className="mt-2 inline-block font-medium underline underline-offset-2 hover:text-ink"
-                  state={{ email, invitation }}
-                  to={ROUTES.VERIFY}
-                >
-                  {t("login.verifyEmail")}
-                </Link>
-              )}
-            </div>
+              {t(submitError)}
+            </p>
           )}
           <Button
             className="w-full"

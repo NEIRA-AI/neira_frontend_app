@@ -1,7 +1,14 @@
 import axios from "axios";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import { useTranslation } from "react-i18next";
-import { Link, Navigate, useLocation } from "react-router";
+import { Link, Navigate, useLocation, useNavigate } from "react-router";
+import { toast } from "sonner";
 
 import { ROUTES } from "@/shared/config/routes";
 import { Button } from "@/shared/ui/button";
@@ -9,7 +16,10 @@ import { Button } from "@/shared/ui/button";
 import { resendEmailVerification } from "../api/auth-api";
 import { useAuth } from "../model/auth-context";
 import { emailCodeSchema, emailSchema } from "../model/auth-forms";
-import { invitationAuthDetails } from "../model/auth-return-path";
+import {
+  authReturnPath,
+  invitationAuthDetails,
+} from "../model/auth-return-path";
 import {
   emailVerificationCooldownRemaining,
   readEmailVerificationDeadline,
@@ -30,19 +40,25 @@ function verificationEmail(state: unknown) {
 export function VerifyForm() {
   const { t } = useTranslation("auth");
   const { completeEmailVerification } = useAuth();
-  const location = useLocation();
-  const invitation = invitationAuthDetails(location.state);
-  const email = verificationEmail(location.state);
+  const { state } = useLocation();
+  const navigate = useNavigate();
+  const invitation = invitationAuthDetails(state);
+  const from = authReturnPath(state);
+  const email = verificationEmail(state);
+  const resendOnEntry =
+    typeof state === "object" && state !== null && state.resendOnEntry === true;
+  const handledSignIn = useRef(false);
   const [code, setCode] = useState<string[]>([]);
   const [error, setError] = useState<
     "required" | "invalid" | "requestFailed" | "tryLater" | null
   >(null);
-  const [resendMessage, setResendMessage] = useState<
-    "resendSuccess" | "requestFailed" | "tryLater" | null
+  const [resendError, setResendError] = useState<
+    "resendFailed" | "tryLater" | null
   >(null);
   const [submitting, setSubmitting] = useState(false);
   const verificationInFlight = useRef(false);
   const [resending, setResending] = useState(false);
+  const resendInFlight = useRef(false);
   const [resendDeadline, setResendDeadline] = useState(() =>
     email ? readEmailVerificationDeadline(email) : 0,
   );
@@ -96,26 +112,50 @@ export function VerifyForm() {
     }
   }
 
-  async function resend() {
-    if (!email || resending || resendCooldown > 0) return;
+  const resend = useCallback(async () => {
+    if (
+      !email ||
+      resendInFlight.current ||
+      emailVerificationCooldownRemaining(readEmailVerificationDeadline(email)) >
+        0
+    ) {
+      return;
+    }
+
+    resendInFlight.current = true;
     setResending(true);
-    setResendMessage(null);
+    setResendError(null);
     try {
       await resendEmailVerification(email);
       const deadline = startEmailVerificationCooldown(email);
       setResendDeadline(deadline);
       setResendCooldown(emailVerificationCooldownRemaining(deadline));
-      setResendMessage("resendSuccess");
     } catch (failure) {
-      setResendMessage(
+      setResendError(
         axios.isAxiosError(failure) && failure.response?.status === 429
           ? "tryLater"
-          : "requestFailed",
+          : "resendFailed",
       );
     } finally {
       setResending(false);
+      resendInFlight.current = false;
     }
-  }
+  }, [email]);
+
+  useEffect(() => {
+    if (!email || !resendOnEntry || handledSignIn.current) return;
+    handledSignIn.current = true;
+    toast.info(t("login.emailUnverified"), {
+      description: t("verify.checkInbox", { email }),
+    });
+    // Consume this request so browser reloads or history never resend an email.
+    void Promise.resolve(
+      navigate(ROUTES.VERIFY, {
+        replace: true,
+        state: { email, from, invitation },
+      }),
+    ).then(resend);
+  }, [email, from, invitation, navigate, resend, resendOnEntry, t]);
 
   if (!email) return <Navigate replace to={ROUTES.SIGN_IN} />;
 
@@ -135,7 +175,12 @@ export function VerifyForm() {
           </p>
         )}
         <Button asChild className="w-full" size="lg">
-          <Link state={{ email }} to={ROUTES.SIGN_IN}>
+          <Link
+            state={
+              invitationUnavailable ? { email } : { email, from, invitation }
+            }
+            to={ROUTES.SIGN_IN}
+          >
             {t("resetPassword.signIn")}
           </Link>
         </Button>
@@ -185,7 +230,7 @@ export function VerifyForm() {
         <p className="text-sm text-muted">{t("verify.codeNotReceived")}</p>
         <Button
           className="w-full"
-          disabled={resending || resendCooldown > 0}
+          disabled={resendOnEntry || resending || resendCooldown > 0}
           onClick={() => void resend()}
           size="lg"
           variant="secondary"
@@ -196,24 +241,18 @@ export function VerifyForm() {
               ).padStart(2, "0")})`
             : t("verify.resend")}
         </Button>
-        {resendMessage && (
-          <p
-            className={
-              resendMessage === "resendSuccess"
-                ? "text-sm text-brand"
-                : "text-sm text-danger"
-            }
-            role={resendMessage === "resendSuccess" ? "status" : "alert"}
-          >
+        {resendError && (
+          <p className="text-sm text-danger" role="alert">
             {t(
-              resendMessage === "tryLater"
+              resendError === "tryLater"
                 ? "common.tryLater"
-                : `verify.${resendMessage}`,
+                : "verify.resendFailed",
             )}
           </p>
         )}
         <Link
           className="inline-block text-sm font-medium text-ink hover:text-brand hover:underline"
+          state={{ email, from, invitation }}
           to={ROUTES.SIGN_IN}
         >
           {t("verify.backToSignIn")}

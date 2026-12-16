@@ -1,11 +1,17 @@
 import { useState, type FormEvent } from "react";
+import { useLocation, useNavigate } from "react-router";
+
+import { ROUTES } from "@/shared/config/routes";
 
 import { authErrorKey } from "./auth-error";
 import { fieldErrors, loginSchema, type AuthFieldErrors } from "./auth-forms";
 import { useAuth } from "./auth-context";
+import { authReturnPath, invitationAuthDetails } from "./auth-return-path";
 
 export function useSignIn() {
   const { login, completeTwoFactorLogin } = useAuth();
+  const { state } = useLocation();
+  const navigate = useNavigate();
   const [errors, setErrors] = useState<AuthFieldErrors>({});
   const [submitError, setSubmitError] = useState<ReturnType<
     typeof authErrorKey
@@ -47,7 +53,20 @@ export function useSignIn() {
         setChallengeToken(response.challengeToken);
       }
     } catch (error) {
-      setSubmitError(authErrorKey(error, "login"));
+      if (!form.isConnected) return;
+      const errorKey = authErrorKey(error, "login");
+      if (errorKey === "login.emailUnverified") {
+        void navigate(ROUTES.VERIFY, {
+          state: {
+            email: result.data.email,
+            from: authReturnPath(state),
+            invitation: invitationAuthDetails(state),
+            resendOnEntry: true,
+          },
+        });
+      } else {
+        setSubmitError(errorKey);
+      }
     } finally {
       setSubmitting(false);
     }
