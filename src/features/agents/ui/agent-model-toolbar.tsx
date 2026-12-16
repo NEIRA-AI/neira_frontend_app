@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { AgentRead } from "../api/agents-api";
 import { useTestModels } from "../model/use-agent-test";
 import { useUpdateAgentModelConfiguration } from "../model/use-update-agent-model-configuration";
+import { workspaceModelParameters } from "./model-configuration";
 import { ModelConfigurationPopover } from "./model-configuration-popover";
 
 export function AgentModelToolbar({
@@ -30,18 +31,23 @@ export function AgentModelToolbar({
             className="max-w-full sm:min-w-56"
             disabled={catalog.isPending}
             models={catalog.data?.models ?? []}
-            onApply={async (value) => {
+            onApply={async (value, openedRevision) => {
               await update.mutateAsync({
                 model_id: value.modelId,
-                model_parameters: value.parameters,
-                expected_revision: agent.model_config_revision,
+                model_parameters: workspaceModelParameters(value.parameters),
+                expected_revision:
+                  openedRevision ?? agent.model_config_revision,
               });
               setSaved(true);
             }}
             readOnly={!canManage}
+            revision={agent.model_config_revision}
+            savedModelId={agent.model_id}
             scope="agent"
             value={{
               modelId: agent.model_id,
+              label: agent.model_label,
+              provider: agent.model_provider,
               parameters: agent.model_parameters,
             }}
           />

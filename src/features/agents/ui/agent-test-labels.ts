@@ -5,7 +5,10 @@ export function testRunErrorKey(code: string | null | undefined) {
     case "provider_payment_required":
       return "chat.errorModelService" as const;
     case "provider_model_unavailable":
+    case "model_unavailable":
       return "chat.errorModelUnavailable" as const;
+    case "model_tools_unsupported":
+      return "chat.errorModelTools" as const;
     case "provider_rate_limited":
       return "chat.errorRateLimited" as const;
     case "provider_timeout":

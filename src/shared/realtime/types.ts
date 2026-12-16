@@ -15,7 +15,7 @@ export type RealtimeChange = {
 };
 
 export type RealtimeEnvelope = {
-  scope: "user" | "workspace";
+  scope: "user" | "workspace" | "platform";
   workspace_id?: string;
   version: number;
   changes: RealtimeChange[];
@@ -24,6 +24,7 @@ export type RealtimeEnvelope = {
 export type RealtimeState = {
   user_version: number;
   workspace_version: number | null;
+  platform_version: number | null;
 };
 
 export function parseRealtimeState(value: unknown): RealtimeState | null {
@@ -36,12 +37,17 @@ export function parseRealtimeState(value: unknown): RealtimeState | null {
     (state.workspace_version !== null &&
       (typeof state.workspace_version !== "number" ||
         !Number.isSafeInteger(state.workspace_version) ||
-        state.workspace_version < 0))
+        state.workspace_version < 0)) ||
+    (state.platform_version !== undefined &&
+      (typeof state.platform_version !== "number" ||
+        !Number.isSafeInteger(state.platform_version) ||
+        state.platform_version < 0))
   )
     return null;
   return {
     user_version: state.user_version,
     workspace_version: state.workspace_version as number | null,
+    platform_version: (state.platform_version as number | undefined) ?? null,
   };
 }
 

@@ -262,15 +262,23 @@ export function AgentPromptEditor({
         <DropdownMenu.Root>
           <DropdownMenu.Trigger asChild>
             <Button
-              aria-label={t("detail.promptVersions.historyLabel")}
+              aria-label={
+                selectedNumber === undefined
+                  ? undefined
+                  : t("detail.promptVersions.historySelectionLabel", {
+                      number: selectedNumber,
+                    })
+              }
               disabled={!versionsQuery.data?.length || saving}
               size="sm"
               variant="outline"
             >
               <History aria-hidden="true" className="size-4" />
-              {t("detail.promptVersions.historyCount", {
-                count: versionsQuery.data?.length ?? 0,
-              })}
+              {selectedNumber === undefined
+                ? t("detail.promptVersions.historyLabel")
+                : t("detail.promptVersions.version", {
+                    number: selectedNumber,
+                  })}
               <ChevronDown aria-hidden="true" className="size-4" />
             </Button>
           </DropdownMenu.Trigger>
@@ -284,6 +292,7 @@ export function AgentPromptEditor({
                 const date = new Date(version.updated_at);
                 return (
                   <DropdownMenu.Item
+                    aria-current={selectedVersionId === version.id || undefined}
                     className="flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 outline-none data-highlighted:bg-brand-soft data-highlighted:text-brand"
                     key={version.id}
                     onSelect={() => selectVersion(version.id)}
