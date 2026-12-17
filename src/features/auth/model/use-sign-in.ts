@@ -18,9 +18,13 @@ export function useSignIn() {
   > | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [challengeToken, setChallengeToken] = useState<string | null>(null);
-  const [verificationCode, setVerificationCode] = useState("");
   const [verificationError, setVerificationError] = useState<
-    "required" | "invalid" | "requestFailed" | "tryLater" | null
+    | "totpRequired"
+    | "backupRequired"
+    | "invalid"
+    | "requestFailed"
+    | "tryLater"
+    | null
   >(null);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -72,12 +76,18 @@ export function useSignIn() {
     }
   }
 
-  async function verifyCode(event: FormEvent<HTMLFormElement>) {
+  async function verifyCode(
+    event: FormEvent<HTMLFormElement>,
+    isBackupCodeMode: boolean,
+  ) {
     event.preventDefault();
     if (submitting || !challengeToken) return;
-    const code = verificationCode.trim();
-    if (!code) {
-      setVerificationError("required");
+    const value = new FormData(event.currentTarget).get("code");
+    const code = typeof value === "string" ? value.trim() : "";
+    if (isBackupCodeMode ? !code : !/^[0-9]{6}$/.test(code)) {
+      setVerificationError(
+        isBackupCodeMode ? "backupRequired" : "totpRequired",
+      );
       return;
     }
 
@@ -101,7 +111,6 @@ export function useSignIn() {
 
   function resetChallenge() {
     setChallengeToken(null);
-    setVerificationCode("");
     setVerificationError(null);
     setSubmitError(null);
   }
@@ -121,9 +130,7 @@ export function useSignIn() {
     resetChallenge,
     submitError,
     submitting,
-    verificationCode,
     verificationError,
-    setVerificationCode,
     setVerificationError,
     verifyCode,
   };

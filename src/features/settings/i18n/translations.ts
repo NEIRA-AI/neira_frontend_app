@@ -42,7 +42,6 @@ const ru = {
     "Откройте приложение-аутентификатор, добавьте новый аккаунт и отсканируйте код. Затем введите шестизначный код из приложения.",
   twoFactorManualKey: "Не получается отсканировать? Введите ключ вручную:",
   twoFactorCodeLabel: "Код из приложения",
-  twoFactorCodePlaceholder: "Шесть цифр",
   twoFactorCodeRequired: "Введите шестизначный код.",
   twoFactorCodeInvalid:
     "Неверный или просроченный код. Проверьте время на устройстве и попробуйте снова.",
@@ -159,7 +158,6 @@ const en = {
     "Add a new account in your authenticator app and scan the code. Then enter its six-digit code.",
   twoFactorManualKey: "Can't scan? Enter this key manually:",
   twoFactorCodeLabel: "Code from app",
-  twoFactorCodePlaceholder: "Six digits",
   twoFactorCodeRequired: "Enter a six-digit code.",
   twoFactorCodeInvalid:
     "Invalid or expired code. Check your device time and try again.",
