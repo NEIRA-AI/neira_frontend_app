@@ -13,6 +13,7 @@ export type ChatNotificationContextValue = {
     patch: Partial<ChatNotificationSettings>,
   ) => Promise<void>;
   isSaving: (conversationId: string) => boolean;
+  removeConversation: (workspaceId: string, conversationId: string) => void;
   onRealtimeChange: (
     change: RealtimeChange,
     live: boolean,

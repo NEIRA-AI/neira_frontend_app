@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { useParams, useSearchParams } from "react-router";
+import { Link, useParams, useSearchParams } from "react-router";
 
 import { useAuth } from "@/features/auth";
+import { ROUTES } from "@/shared/config/routes";
+import { Button } from "@/shared/ui/button";
 
 import type { ChatMessage, Conversation } from "./api/conversations-api";
+import { useDeleteConversation } from "./model/use-delete-conversation";
 import {
   useConversation,
   useListConversations,
@@ -36,11 +39,18 @@ function ChatsPage() {
   const { conversationId } = useParams<"conversationId">();
   const workspace = workspaceId ?? "";
   const role = workspaces.find((item) => item.id === workspaceId)?.role;
+  const canDelete = role === "owner" || role === "admin";
   const canSend = role === "owner" || role === "admin" || role === "manager";
   const selectedId = conversationId ?? "";
+  const deletion = useDeleteConversation(workspace, selectedId);
   const conversationsQuery = useListConversations(workspace);
   const conversationQuery = useConversation(workspace, selectedId);
-  const messagesQuery = useListMessages(workspace, selectedId);
+  const conversationUnavailable = conversationQuery.data === null;
+  const messagesQuery = useListMessages(
+    workspace,
+    selectedId,
+    !conversationUnavailable,
+  );
   const {
     fetchNextPage: fetchNextConversationsPage,
     hasNextPage: hasNextConversationsPage,
@@ -55,8 +65,8 @@ function ChatsPage() {
     () =>
       uniqueConversations(
         conversationsQuery.data?.pages.map((page) => page.items) ?? [],
-      ),
-    [conversationsQuery.data],
+      ).filter((item) => !conversationUnavailable || item.id !== selectedId),
+    [conversationUnavailable, conversationsQuery.data, selectedId],
   );
   const messages = useMemo(
     () =>
@@ -103,11 +113,25 @@ function ChatsPage() {
             selectedId={selectedId || null}
           />
         </div>
-        {selectedId ? (
+        {conversationUnavailable ? (
+          <div className="flex min-h-0 items-center justify-center px-8 text-center">
+            <div>
+              <h2 className="text-lg font-semibold">
+                {t("conversationUnavailable")}
+              </h2>
+              <Button asChild className="mt-4" variant="outline">
+                <Link replace to={ROUTES.MESSAGES}>
+                  {t("backToConversations")}
+                </Link>
+              </Button>
+            </div>
+          </div>
+        ) : selectedId ? (
           <ActiveConversation
             canSend={canSend}
             conversation={selectedConversation}
             conversationId={selectedId}
+            deletion={canDelete && selectedConversation ? deletion : null}
             key={`${workspace}:${selectedId}`}
             hasNextPage={Boolean(messagesQuery.hasNextPage)}
             isError={messagesQuery.isError}
