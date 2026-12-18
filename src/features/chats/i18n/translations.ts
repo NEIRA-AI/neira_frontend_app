@@ -16,6 +16,7 @@ const ru = {
   conversationLoadError: "Не удалось загрузить диалоги.",
   conversationWorkspaceUnavailable:
     "У вас нет доступа к пространству этого диалога.",
+  conversationUnavailable: "Диалог недоступен.",
   emptyConversations: "Диалогов пока нет",
   emptyConversationsHelp: "Они появятся после первого входящего сообщения.",
   selectConversation: "Выберите диалог",
@@ -164,6 +165,14 @@ const ru = {
   soundDisabled: "Звук отключён",
   notificationsDisabled: "Уведомления отключены",
   conversationActions: "Действия в диалоге",
+  deleteConversation: "Удалить диалог",
+  deleteConversationTitle: "Удалить диалог?",
+  deleteConversationDescription:
+    "Диалог, все сообщения и вложения будут удалены из NEIRA для всех участников пространства. Удаление необратимо.",
+  cancelDeleteConversation: "Отмена",
+  deletingConversation: "Удаляем диалог…",
+  deleteConversationForbidden: "У вас нет прав на удаление диалога.",
+  deleteConversationError: "Не удалось удалить диалог. Попробуйте ещё раз.",
   pauseAgent: "Остановить агента",
   resumeAgent: "Возобновить работу агента",
   agentPausedInConversation: "Агент остановлен в этом диалоге.",
@@ -256,6 +265,7 @@ const en = {
   conversationLoadError: "Could not load conversations.",
   conversationWorkspaceUnavailable:
     "You do not have access to this conversation’s workspace.",
+  conversationUnavailable: "This conversation is unavailable.",
   emptyConversations: "No conversations yet",
   emptyConversationsHelp: "They will appear after the first incoming message.",
   selectConversation: "Select a conversation",
@@ -402,6 +412,15 @@ const en = {
   soundDisabled: "Sound is off",
   notificationsDisabled: "Notifications are off",
   conversationActions: "Conversation actions",
+  deleteConversation: "Delete conversation",
+  deleteConversationTitle: "Delete conversation?",
+  deleteConversationDescription:
+    "The conversation, its messages, and all attachments will be removed from NEIRA for everyone in this workspace. This action is permanent.",
+  cancelDeleteConversation: "Cancel",
+  deletingConversation: "Deleting conversation…",
+  deleteConversationForbidden:
+    "You don’t have permission to delete this conversation.",
+  deleteConversationError: "Could not delete the conversation. Try again.",
   pauseAgent: "Pause agent",
   resumeAgent: "Resume agent",
   agentPausedInConversation: "The agent is paused in this conversation.",

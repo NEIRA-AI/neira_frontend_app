@@ -32,6 +32,7 @@ import {
 import { useThreadScroll } from "../hooks/use-thread-scroll";
 import { useCancelFailedMessages } from "../model/use-cancel-failed-messages";
 import type { ConversationAgentControl } from "../model/use-conversation-agent";
+import type { ConversationDeletion } from "../model/use-delete-conversation";
 import {
   useRetryAllFailedMessages,
   type RetryAllProgress,
@@ -647,6 +648,7 @@ export function MessageThread({
   conversation,
   conversationAgent,
   conversationId,
+  deletion,
   hasNextPage,
   isError,
   isFetchingNextPage,
@@ -666,6 +668,7 @@ export function MessageThread({
   conversation: Conversation | null;
   conversationAgent: ConversationAgentControl | null;
   conversationId: string;
+  deletion: ConversationDeletion | null;
   hasNextPage: boolean;
   isError: boolean;
   isFetchingNextPage: boolean;
@@ -1115,6 +1118,7 @@ export function MessageThread({
           <ChatNotificationMenu
             conversationAgent={conversationAgent}
             conversationId={conversationId}
+            deletion={deletion}
             onOpenChange={(open) =>
               setNotificationMenuOpenFor(open ? conversationId : null)
             }

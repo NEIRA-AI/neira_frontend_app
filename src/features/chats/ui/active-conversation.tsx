@@ -6,6 +6,7 @@ import { useAuth } from "@/features/auth";
 
 import type { ChatMessage, Conversation } from "../api/conversations-api";
 import { useConversationAgent } from "../model/use-conversation-agent";
+import type { ConversationDeletion } from "../model/use-delete-conversation";
 
 import { ConversationAuthorPanel } from "./conversation-author-panel";
 import { ConversationContactPanel } from "./conversation-contact-panel";
@@ -49,6 +50,7 @@ export function ActiveConversation({
   canSend,
   conversation,
   conversationId,
+  deletion,
   hasNextPage,
   isError,
   isFetchingNextPage,
@@ -61,6 +63,7 @@ export function ActiveConversation({
   canSend: boolean;
   conversation: Conversation | null;
   conversationId: string;
+  deletion: ConversationDeletion | null;
   hasNextPage: boolean;
   isError: boolean;
   isFetchingNextPage: boolean;
@@ -278,6 +281,7 @@ export function ActiveConversation({
         conversation={currentConversation}
         conversationAgent={canSend ? conversationAgent : null}
         conversationId={conversationId}
+        deletion={deletion}
         hasNextPage={hasNextPage}
         isContactPanelOpen={panelOpen && panelTarget?.kind === "contact"}
         isNotesPanelOpen={panelOpen && panelTarget?.kind === "notes"}
