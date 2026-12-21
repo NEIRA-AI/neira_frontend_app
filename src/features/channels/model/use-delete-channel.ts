@@ -7,6 +7,7 @@ import {
   deleteChannel,
   type ChannelRead,
 } from "../api/channels-api";
+import { wazzupWorkspaceKey } from "../api/wazzup-api";
 import { channelErrorCode, channelFailureKey } from "./channel-error";
 import type { ChannelNoticeSink } from "./channel-notice";
 
@@ -21,8 +22,10 @@ export function useDeleteChannel(
     mutationFn: deleteChannel,
     onMutate: () => notify({ kind: "loading", message: t("delete") }),
     onSuccess: (_data, id) => {
+      const channelKey = channelQueryKey(workspaceId, id);
+      const channel = queryClient.getQueryData<ChannelRead>(channelKey);
       queryClient.removeQueries({
-        queryKey: channelQueryKey(workspaceId, id),
+        queryKey: channelKey,
       });
       queryClient.setQueryData<ChannelRead[]>(
         channelsQueryKey(workspaceId),
@@ -31,6 +34,11 @@ export function useDeleteChannel(
       void queryClient.invalidateQueries({
         queryKey: channelsQueryKey(workspaceId),
       });
+      if (channel?.provider === "whatsapp_wazzup") {
+        void queryClient.invalidateQueries({
+          queryKey: wazzupWorkspaceKey(workspaceId),
+        });
+      }
       notify({ kind: "success", message: t("deleteSuccess") });
       onDeleted?.();
     },

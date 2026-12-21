@@ -59,7 +59,7 @@ export function AgentChannelPicker({
         <ul className="divide-y divide-line">
           {channels.map((channel) => {
             const connected = channel.agent_id === agentId;
-            const bindingOnly = channel.provider === "telegram_premium";
+            const isTelegramPremium = channel.provider === "telegram_premium";
             const pending =
               connect.isPending && connect.variables === channel.channel_id;
             const unavailable =
@@ -85,22 +85,26 @@ export function AgentChannelPicker({
                   </p>
                   <p className="mt-1 text-xs leading-5 text-muted-strong">
                     {connected
-                      ? t(bindingOnly ? "premiumBindingHint" : "connected")
+                      ? channel.status !== "active"
+                        ? t("reconnectChannel")
+                        : t(
+                            isTelegramPremium
+                              ? "premiumBindingHint"
+                              : "connected",
+                          )
                       : channel.agent_id
                         ? t("assigned", { name: channel.agent_name ?? "—" })
                         : channel.status !== "active"
                           ? t("reconnectChannel")
                           : t(
-                              bindingOnly
+                              isTelegramPremium
                                 ? "premiumBindingHint"
                                 : "activeChannel",
                             )}
                   </p>
                 </div>
                 {connected ? (
-                  <Badge tone={bindingOnly ? "neutral" : "success"}>
-                    {t(bindingOnly ? "bindingSaved" : "connected")}
-                  </Badge>
+                  <Badge tone="success">{t("connected")}</Badge>
                 ) : (
                   <Button
                     disabled={unavailable || connect.isPending}
@@ -108,9 +112,7 @@ export function AgentChannelPicker({
                     variant="outline"
                     onClick={() => void connect.mutate(channel.channel_id)}
                   >
-                    {pending
-                      ? t(bindingOnly ? "savingBinding" : "connecting")
-                      : t(bindingOnly ? "bindChannel" : "connect")}
+                    {t(pending ? "connecting" : "connect")}
                   </Button>
                 )}
               </li>

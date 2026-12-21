@@ -31,6 +31,7 @@ import {
 } from "../api/conversations-api";
 import { useThreadScroll } from "../hooks/use-thread-scroll";
 import { useCancelFailedMessages } from "../model/use-cancel-failed-messages";
+import { wazzupDeliveryError } from "../model/wazzup-delivery-error";
 import type { ConversationAgentControl } from "../model/use-conversation-agent";
 import type { ConversationDeletion } from "../model/use-delete-conversation";
 import {
@@ -388,19 +389,29 @@ function MessageRow({
     deliveryStatus === "failed" ||
     deliveryStatus === "unknown"
       ? deliveryStatusText[deliveryStatus]
-      : null;
+      : deliveryStatus === "sent" &&
+          message.provider_delivery_status &&
+          message.provider_delivery_status !== "error"
+        ? t(`wazzupDelivery_${message.provider_delivery_status}`)
+        : null;
+  const wazzupError = wazzupDeliveryError(message.delivery_error_code);
   const deliveryDetail =
     deliveryStatus === "failed"
-      ? message.delivery_error_code === "missing_permissions"
-        ? t("messageSendPermissions")
-        : message.delivery_error_code === "connection_unavailable" ||
-            message.delivery_error_code === "channel_credentials_unavailable"
-          ? t("messageSendConnectionUnavailable")
-          : message.delivery_error_code === "photo_upload_failed"
-            ? t("messagePhotoUploadFailed")
-            : message.delivery_error_code === "file_upload_failed"
-              ? t("messageFileUploadFailed")
-              : null
+      ? wazzupError
+        ? t(wazzupError)
+        : message.delivery_error_code === "wazzup_delivery_failed"
+          ? t("wazzupDeliveryFailed")
+          : message.delivery_error_code === "missing_permissions"
+            ? t("messageSendPermissions")
+            : message.delivery_error_code === "connection_unavailable" ||
+                message.delivery_error_code ===
+                  "channel_credentials_unavailable"
+              ? t("messageSendConnectionUnavailable")
+              : message.delivery_error_code === "photo_upload_failed"
+                ? t("messagePhotoUploadFailed")
+                : message.delivery_error_code === "file_upload_failed"
+                  ? t("messageFileUploadFailed")
+                  : null
       : null;
   const visibleDeliveryDetail =
     deliveryStatus === "sent"

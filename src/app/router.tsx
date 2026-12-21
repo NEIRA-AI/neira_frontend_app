@@ -164,6 +164,11 @@ export const router = createBrowserRouter([
                       import("@/features/channels/connect-channel.page"),
                   },
                   {
+                    path: ROUTES.WAZZUP_ACCOUNT,
+                    lazy: () =>
+                      import("@/features/channels/wazzup-account.page"),
+                  },
+                  {
                     path: ROUTES.CHANNEL_DETAILS,
                     lazy: () => import("@/features/channels/channel.page"),
                   },

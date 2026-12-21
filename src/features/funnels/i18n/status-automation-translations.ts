@@ -29,6 +29,8 @@ const ru = {
     "Освободите занятые каналы или снимите их выбор, чтобы включить конфигурацию.",
   followUpTelegramBot: "Telegram-бот",
   followUpVkCommunity: "VK-сообщество",
+  followUpWhatsappWazzup: "WhatsApp (Wazzup)",
+  followUpTelegramPremium: "Telegram Premium",
   followUpChannelWindow:
     "{{channel}} · отправка доступна в течение {{duration}} с последнего сообщения клиента.",
   followUpDelayExceedsWindow:
@@ -180,6 +182,8 @@ const en = {
     "Free up the assigned channels or deselect them to enable this configuration.",
   followUpTelegramBot: "Telegram Bot",
   followUpVkCommunity: "VK Community",
+  followUpWhatsappWazzup: "WhatsApp (Wazzup)",
+  followUpTelegramPremium: "Telegram Premium",
   followUpChannelWindow:
     "{{channel}} · sending is available for {{duration}} after the client's last message.",
   followUpDelayExceedsWindow:

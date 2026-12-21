@@ -5,7 +5,10 @@ import { useLocation, useNavigate } from "react-router";
 import type { ChannelNotice } from "./channel-notice";
 
 type RouteNotice =
-  "connectSuccess" | "deleteSuccess" | "premiumReconnectSuccess";
+  | "connectSuccess"
+  | "deleteSuccess"
+  | "premiumReconnectSuccess"
+  | "wazzupDeleteSuccess";
 
 export function useChannelNotice(...routeNotices: RouteNotice[]) {
   const { t } = useTranslation("channels");

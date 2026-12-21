@@ -56,15 +56,11 @@ function profileCity(identity: Identity) {
 
 function IdentityDetails({ identity }: { identity: Identity }) {
   const { t, i18n } = useTranslation("chats");
+  const { t: tChannels } = useTranslation("channels");
   const provider = channelProviders.find(
     (item) => item.id === identity.provider,
   );
-  const providerName =
-    identity.provider === "telegram_bot"
-      ? t("telegramProvider")
-      : identity.provider === "vk_community"
-        ? t("vkProvider")
-        : identity.provider;
+  const providerName = provider ? tChannels(provider.label) : identity.provider;
   const username =
     profileString(identity, "username") ??
     profileString(identity, "screen_name");
