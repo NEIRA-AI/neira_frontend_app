@@ -40,7 +40,7 @@ const ru = {
       definitionAria: "Что считается контактом",
       definitionTerm: "Контакт",
       definition:
-        " — любой диалог, на который ответила Neira, если с ним не было взаимодействия в последние 5 календарных дней. Контакт списывается в момент первого ответа и остаётся активным 5 дней — даже если переписка продолжается. На 6-й день при продолжении общения будет списан новый контакт.",
+        " списывается, когда канал подтверждает отправку первого ответа агента. В этом диалоге следующие 120 часов можно обмениваться сообщениями без доплаты. После этого новый контакт спишется, только когда агент успешно ответит на новое сообщение клиента.",
       pricePerContact: "Цена за 1 контакт:",
       maximum: "Введите не более {{limit}} контактов",
       minimum_one: "Введите от {{count}} контакта",
@@ -269,7 +269,7 @@ const en = {
       definitionAria: "What counts as a contact",
       definitionTerm: "Contact",
       definition:
-        " — any conversation that Neira replied to if there was no interaction with it during the previous 5 calendar days. A contact is charged on the first reply and remains active for 5 days, even if the conversation continues. If the conversation continues on day 6, a new contact is charged.",
+        " is charged when the channel confirms that the agent’s first reply was sent. All messages in that conversation are covered for the next 120 hours. After that, another contact is charged only when the agent successfully replies to a new customer message.",
       pricePerContact: "Price per contact:",
       maximum: "Enter at most {{limit}} contacts",
       minimum_one: "Enter at least {{count}} contact",
