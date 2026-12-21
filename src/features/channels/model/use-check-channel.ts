@@ -28,15 +28,18 @@ export function useCheckChannel(
         message: t(
           available
             ? "checkSuccess"
-            : (channelFailureKey(channel.last_error_code) ?? "checkFailed"),
+            : (channelFailureKey(channel.last_error_code, channel.provider) ??
+                "checkFailed"),
         ),
       });
     },
-    onError: async (error, id) => {
+    onError: async (error, { id, provider }) => {
       await invalidateChannelCache(queryClient, workspaceId, id);
       notify({
         kind: "error",
-        message: t(channelFailureKey(channelErrorCode(error)) ?? "checkFailed"),
+        message: t(
+          channelFailureKey(channelErrorCode(error), provider) ?? "checkFailed",
+        ),
       });
     },
   });

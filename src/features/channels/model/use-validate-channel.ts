@@ -1,7 +1,16 @@
 import { useMutation } from "@tanstack/react-query";
 
-import { validateChannel } from "../api/channels-api";
+import {
+  validateChannel,
+  type ValidateChannelInput,
+} from "../api/channels-api";
 
-export function useValidateChannel() {
-  return useMutation({ mutationFn: validateChannel });
+export function useValidateChannel(workspaceId: string) {
+  return useMutation({
+    mutationFn: (input: ValidateChannelInput) =>
+      validateChannel(workspaceId, input),
+    networkMode: "always",
+    retry: false,
+    gcTime: 0,
+  });
 }

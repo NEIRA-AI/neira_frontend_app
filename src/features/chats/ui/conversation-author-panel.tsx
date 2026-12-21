@@ -96,7 +96,9 @@ function ChannelAuthorDetails({
       ? t("telegramProvider")
       : author.provider === "vk_community"
         ? t("vkProvider")
-        : author.provider || t("channelProvider");
+        : author.provider === "hh"
+          ? t("hhProvider")
+          : author.provider || t("channelProvider");
   const profileUrl = safeExternalUrl(author.profile_url);
   const statusKey = author.archived
     ? "channelArchived"

@@ -21,11 +21,9 @@ export function useDeleteChannel(
   return useMutation({
     mutationFn: deleteChannel,
     onMutate: () => notify({ kind: "loading", message: t("delete") }),
-    onSuccess: (_data, id) => {
-      const channelKey = channelQueryKey(workspaceId, id);
-      const channel = queryClient.getQueryData<ChannelRead>(channelKey);
+    onSuccess: (_data, { id, provider }) => {
       queryClient.removeQueries({
-        queryKey: channelKey,
+        queryKey: channelQueryKey(workspaceId, id),
       });
       queryClient.setQueryData<ChannelRead[]>(
         channelsQueryKey(workspaceId),
@@ -34,7 +32,7 @@ export function useDeleteChannel(
       void queryClient.invalidateQueries({
         queryKey: channelsQueryKey(workspaceId),
       });
-      if (channel?.provider === "whatsapp_wazzup") {
+      if (provider === "whatsapp_wazzup") {
         void queryClient.invalidateQueries({
           queryKey: wazzupWorkspaceKey(workspaceId),
         });
@@ -42,11 +40,12 @@ export function useDeleteChannel(
       notify({ kind: "success", message: t("deleteSuccess") });
       onDeleted?.();
     },
-    onError: (error) =>
+    onError: (error, { provider }) =>
       notify({
         kind: "error",
         message: t(
-          channelFailureKey(channelErrorCode(error)) ?? "deleteFailed",
+          channelFailureKey(channelErrorCode(error), provider) ??
+            "deleteFailed",
         ),
       }),
   });

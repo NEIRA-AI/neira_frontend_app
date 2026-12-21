@@ -8,7 +8,10 @@ import { Input } from "@/shared/ui/input";
 
 import type { TokenChannelProvider } from "../api/channels-api";
 import type { SetupError } from "../model/use-connect-channel-flow";
-import { providerDetails } from "../model/channel-presentation";
+import {
+  providerDetails,
+  tokenProviderFields,
+} from "../model/channel-presentation";
 
 export function SetupChannelStep({
   provider,
@@ -39,6 +42,7 @@ export function SetupChannelStep({
 }) {
   const { t } = useTranslation("channels");
   const details = providerDetails(provider);
+  const fields = tokenProviderFields[provider];
 
   return (
     <>
@@ -60,6 +64,9 @@ export function SetupChannelStep({
             </button>
           </div>
 
+          {provider === "hh" && (
+            <p className="text-sm leading-6 text-muted">{t("hhMessaging")}</p>
+          )}
           <div>
             <label
               className="mb-2 block text-sm font-medium"
@@ -75,7 +82,9 @@ export function SetupChannelStep({
               id="channel-name"
               maxLength={120}
               onChange={(event) => onNameChange(event.target.value)}
-              placeholder={t("namePlaceholder")}
+              placeholder={t(
+                provider === "hh" ? "hhNamePlaceholder" : "namePlaceholder",
+              )}
               value={name}
             />
             {error === "requiredName" && (
@@ -120,24 +129,22 @@ export function SetupChannelStep({
               className="mb-2 block text-sm font-medium"
               htmlFor="channel-token"
             >
-              {t(provider === "telegram_bot" ? "telegramToken" : "vkToken")}
+              {t(fields.label)}
             </label>
             <Input
               aria-invalid={
                 error === "requiredToken" ||
                 error === "invalidToken" ||
-                error === "missingPermissions"
+                error === "missingPermissions" ||
+                error === "vkMissingPermissions" ||
+                error === "hhMissingPermissions"
               }
               autoComplete="new-password"
               className="border-transparent bg-subtle"
               disabled={checking}
               id="channel-token"
               onChange={(event) => onTokenChange(event.target.value)}
-              placeholder={t(
-                provider === "telegram_bot"
-                  ? "telegramTokenPlaceholder"
-                  : "vkTokenPlaceholder",
-              )}
+              placeholder={t(fields.placeholder)}
               type="password"
               value={token}
             />

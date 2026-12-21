@@ -11,6 +11,7 @@ import {
   confirmTelegramPremiumRequest,
   createTelegramPremiumRequest,
   getTelegramPremiumRequest,
+  type TelegramPremiumRequestInput,
   type TelegramPremiumLink,
 } from "../api/channels-api";
 
@@ -29,7 +30,10 @@ export function useTelegramPremiumConnection(
     ids: string[];
   }>();
   const create = useMutation({
-    mutationFn: createTelegramPremiumRequest,
+    mutationFn: (input: TelegramPremiumRequestInput) =>
+      createTelegramPremiumRequest(workspaceId, input),
+    networkMode: "always",
+    retry: false,
     gcTime: 0,
     onSuccess: (link) =>
       setLinks((previous) => ({
@@ -37,7 +41,11 @@ export function useTelegramPremiumConnection(
         ids: [...(previous?.ids ?? []), link.id],
       })),
   });
-  const confirm = useMutation({ mutationFn: confirmTelegramPremiumRequest });
+  const confirm = useMutation({
+    mutationFn: (id: string) => confirmTelegramPremiumRequest(workspaceId, id),
+    networkMode: "always",
+    retry: false,
+  });
   const requestEnabled = enabled && Boolean(userId && workspaceId);
   const createRequest = create.mutate;
   useEffect(() => {
@@ -57,7 +65,8 @@ export function useTelegramPremiumConnection(
     queries: (links?.ids ?? []).map((id) =>
       queryOptions({
         queryKey: ["private", "telegram-premium", userId, workspaceId, id],
-        queryFn: ({ signal }) => getTelegramPremiumRequest(id, signal),
+        queryFn: ({ signal }) =>
+          getTelegramPremiumRequest(workspaceId, id, signal),
         enabled: requestEnabled,
         refetchOnWindowFocus: true,
         refetchInterval: ({ state }) =>

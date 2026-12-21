@@ -127,7 +127,8 @@ export function MessageComposer({
   workspaceId: string;
 }) {
   const { t, i18n } = useTranslation("chats");
-  const canAttach = true;
+  const isHeadHunter = provider === "hh";
+  const canAttach = provider !== null && !isHeadHunter;
   const [draft, setDraft] = useState("");
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [attachmentOpen, setAttachmentOpen] = useState(false);
@@ -157,9 +158,13 @@ export function MessageComposer({
   const { attachments, addAttachments, removeAttachments, clearAttachments } =
     useMediaAttachments();
   const isWazzup = provider === "whatsapp_wazzup";
-  const send = useSendMessage(workspaceId, conversationId, isWazzup);
+  const send = useSendMessage(
+    workspaceId,
+    conversationId,
+    isWazzup || isHeadHunter,
+  );
   const busy = send.isPending || sendingBatch;
-  const hasAttachments = attachments.length > 0;
+  const hasAttachments = canAttach && attachments.length > 0;
   const usesCaption = hasAttachments && !isWazzup;
   const textLimit = usesCaption ? maxAttachmentCaptionLength : maxMessageLength;
   const batchCount =
@@ -611,29 +616,29 @@ export function MessageComposer({
           </div>
         )}
         <div className="flex items-end gap-0 px-2 py-1.5">
-          <input
-            accept="image/jpeg,image/png,image/webp"
-            hidden
-            multiple
-            onChange={(event) => handleAttachmentInput(event, "photo")}
-            ref={photoInputRef}
-            tabIndex={-1}
-            type="file"
-          />
-          <input
-            hidden
-            multiple
-            onChange={(event) => handleAttachmentInput(event, "file")}
-            ref={fileInputRef}
-            tabIndex={-1}
-            type="file"
-          />
           {canAttach && (
             <DropdownMenu.Root
               modal={false}
               open={attachmentOpen}
               onOpenChange={handleAttachmentOpenChange}
             >
+              <input
+                accept="image/jpeg,image/png,image/webp"
+                hidden
+                multiple
+                onChange={(event) => handleAttachmentInput(event, "photo")}
+                ref={photoInputRef}
+                tabIndex={-1}
+                type="file"
+              />
+              <input
+                hidden
+                multiple
+                onChange={(event) => handleAttachmentInput(event, "file")}
+                ref={fileInputRef}
+                tabIndex={-1}
+                type="file"
+              />
               <DropdownMenu.Trigger asChild>
                 <button
                   aria-label={t("openAttachmentPicker")}
@@ -835,6 +840,16 @@ export function MessageComposer({
               onKeyDown={handleKeyDown}
               onSelect={rememberSelection}
               onPaste={(event) => {
+                if (isHeadHunter) {
+                  if (
+                    event.clipboardData.files.length &&
+                    !event.clipboardData.getData("text/plain")
+                  ) {
+                    event.preventDefault();
+                    setError(t("hhTextOnly"));
+                  }
+                  return;
+                }
                 const files = Array.from(event.clipboardData.files).filter(
                   (item) => allowedPhotoTypes.has(item.type),
                 );

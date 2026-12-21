@@ -6,6 +6,7 @@ import { Input } from "@/shared/ui/input";
 import { Select } from "@/shared/ui/select";
 
 import type { ChannelRead } from "../api/channels-api";
+import { funnelHint } from "../model/channel-presentation";
 
 export function ChannelSettingsForm({
   channel,
@@ -88,11 +89,7 @@ export function ChannelSettingsForm({
           value={funnelId ?? "none"}
         />
         <p className="mt-2 text-xs leading-5 text-muted">
-          {t(
-            channel.provider === "telegram_premium"
-              ? "premiumFunnelOptional"
-              : "funnelOptional",
-          )}
+          {t(funnelHint(channel.provider))}
         </p>
       </div>
       {canManage && (

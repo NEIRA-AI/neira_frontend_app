@@ -45,7 +45,7 @@ export function ChannelConnectionCard({
   const { hash } = useLocation();
   const isWazzup = channel.provider === "whatsapp_wazzup";
   const active = channel.status === "active";
-  const issue = channelFailureKey(channel.last_error_code);
+  const issue = channelFailureKey(channel.last_error_code, channel.provider);
   const wazzupAvailable =
     isWazzup &&
     channel.status === "pending" &&

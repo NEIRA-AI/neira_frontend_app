@@ -18,7 +18,8 @@ export function useRefreshChannel(
     onSuccess: (channel) => {
       updateChannelCache(queryClient, workspaceId, channel);
       if (
-        (channel.provider === "telegram_premium" &&
+        ((channel.provider === "telegram_premium" ||
+          channel.provider === "hh") &&
           channel.status !== "active") ||
         channel.last_error_code === "wazzup_invalid_key" ||
         channel.last_error_code === "wazzup_key_permissions"
@@ -26,19 +27,21 @@ export function useRefreshChannel(
         notify({
           kind: "error",
           message: t(
-            channelFailureKey(channel.last_error_code) ?? "refreshFailed",
+            channelFailureKey(channel.last_error_code, channel.provider) ??
+              "refreshFailed",
           ),
         });
         return;
       }
       notify({ kind: "success", message: t("refreshSuccess") });
     },
-    onError: async (error, id) => {
+    onError: async (error, { id, provider }) => {
       await invalidateChannelCache(queryClient, workspaceId, id);
       notify({
         kind: "error",
         message: t(
-          channelFailureKey(channelErrorCode(error)) ?? "refreshFailed",
+          channelFailureKey(channelErrorCode(error), provider) ??
+            "refreshFailed",
         ),
       });
     },

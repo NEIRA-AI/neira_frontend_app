@@ -12,6 +12,7 @@ export function updateChannelCache(
   workspaceId: string,
   channel: ChannelRead,
 ) {
+  if (channel.workspace_id !== workspaceId) return;
   queryClient.setQueryData(channelQueryKey(workspaceId, channel.id), channel);
   void queryClient.invalidateQueries({
     queryKey: channelsQueryKey(workspaceId),

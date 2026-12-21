@@ -31,6 +31,7 @@ const ru = {
   followUpVkCommunity: "VK-сообщество",
   followUpWhatsappWazzup: "WhatsApp (Wazzup)",
   followUpTelegramPremium: "Telegram Premium",
+  followUpHeadHunter: "HeadHunter",
   followUpChannelWindow:
     "{{channel}} · отправка доступна в течение {{duration}} с последнего сообщения клиента.",
   followUpDelayExceedsWindow:
@@ -184,6 +185,7 @@ const en = {
   followUpVkCommunity: "VK Community",
   followUpWhatsappWazzup: "WhatsApp (Wazzup)",
   followUpTelegramPremium: "Telegram Premium",
+  followUpHeadHunter: "HeadHunter",
   followUpChannelWindow:
     "{{channel}} · sending is available for {{duration}} after the client's last message.",
   followUpDelayExceedsWindow:

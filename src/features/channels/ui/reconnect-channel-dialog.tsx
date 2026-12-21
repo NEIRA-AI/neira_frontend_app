@@ -6,17 +6,20 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 
-import type { ChannelRead } from "../api/channels-api";
+import type { TokenChannelProvider } from "../api/channels-api";
+import { tokenProviderFields } from "../model/channel-presentation";
 
 export function ReconnectChannelDialog({
-  channel,
+  name,
+  provider,
   busy,
   error,
   onClose,
   onSubmit,
   onGuideOpen,
 }: {
-  channel: ChannelRead;
+  name: string;
+  provider: TokenChannelProvider;
   busy: boolean;
   error: string | null;
   onClose: () => void;
@@ -50,7 +53,12 @@ export function ReconnectChannelDialog({
             {t("reconnectTitle")}
           </Dialog.Title>
           <Dialog.Description className="mt-2 text-sm leading-6 text-muted">
-            {channel.name}. {t("reconnectDescription")}
+            {name}.{" "}
+            {t(
+              provider === "hh"
+                ? "hhReconnectDescription"
+                : "reconnectDescription",
+            )}
           </Dialog.Description>
           <form autoComplete="off" className="mt-6 space-y-5" onSubmit={submit}>
             <div>
@@ -59,11 +67,7 @@ export function ReconnectChannelDialog({
                   className="block text-sm font-medium"
                   htmlFor="reconnect-token"
                 >
-                  {t(
-                    channel.provider === "telegram_bot"
-                      ? "telegramToken"
-                      : "vkToken",
-                  )}
+                  {t(tokenProviderFields[provider].label)}
                 </label>
                 <button
                   className="inline-flex items-center gap-1 text-sm text-brand hover:underline focus-visible:rounded focus-visible:outline-2 focus-visible:outline-brand"
@@ -81,6 +85,7 @@ export function ReconnectChannelDialog({
                 disabled={busy}
                 id="reconnect-token"
                 onChange={(event) => setToken(event.target.value)}
+                placeholder={t(tokenProviderFields[provider].placeholder)}
                 type="password"
                 value={token}
               />

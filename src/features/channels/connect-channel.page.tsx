@@ -12,7 +12,10 @@ import {
 } from "@/shared/config/routes";
 import { Button } from "@/shared/ui/button";
 
-import { providerDetails } from "./model/channel-presentation";
+import {
+  getTokenProvider,
+  providerDetails,
+} from "./model/channel-presentation";
 import { useChannelNotice } from "./model/use-channel-notice";
 import { useChannel } from "./model/use-channel";
 import { useConnectChannelFlow } from "./model/use-connect-channel-flow";
@@ -59,10 +62,7 @@ function ConnectChannelPage({
   const wazzupEnabled =
     canManage && !reconnectId && flow.step === 2 && isWazzup;
   const wazzup = useWazzupConnectFlow(workspace, user?.id ?? "", wazzupEnabled);
-  const tokenProvider =
-    flow.provider === "telegram_bot" || flow.provider === "vk_community"
-      ? flow.provider
-      : null;
+  const tokenProvider = getTokenProvider(flow.provider);
   const premiumReconnectChannel =
     reconnectChannel?.provider === "telegram_premium"
       ? reconnectChannel
@@ -190,7 +190,10 @@ function ConnectChannelPage({
             <button
               className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-ink focus-visible:rounded focus-visible:outline-2 focus-visible:outline-brand"
               disabled={
-                savePremium.isPending || (wazzupEnabled && wazzup.checking)
+                flow.checking ||
+                flow.connecting ||
+                savePremium.isPending ||
+                (wazzupEnabled && wazzup.checking)
               }
               onClick={back}
               type="button"
@@ -281,7 +284,7 @@ function ConnectChannelPage({
                 onGroupIdChange={flow.changeGroupId}
                 onGuideOpen={() => setGuideOpen(true)}
                 onNameChange={flow.setName}
-                onSubmit={(event) => void flow.checkCredentials(event)}
+                onSubmit={flow.checkCredentials}
                 onTokenChange={flow.changeToken}
                 provider={tokenProvider}
                 token={flow.token}
@@ -302,9 +305,7 @@ function ConnectChannelPage({
                   loadingFunnels={funnelsQuery.isPending}
                   onBack={back}
                   onCreateFunnel={() => setCreateFunnelOpen(true)}
-                  onFinish={
-                    isPremium ? finishPremium : () => void flow.finish()
-                  }
+                  onFinish={isPremium ? finishPremium : flow.finish}
                   onFunnelChange={flow.setFunnelId}
                   onRetryFunnels={() => void funnelsQuery.refetch()}
                   provider={funnelProvider}
