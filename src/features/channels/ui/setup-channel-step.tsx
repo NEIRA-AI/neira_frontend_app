@@ -65,7 +65,7 @@ export function SetupChannelStep({
           </div>
 
           {provider === "hh" && (
-            <p className="text-sm leading-6 text-muted">{t("hhEventsOnly")}</p>
+            <p className="text-sm leading-6 text-muted">{t("hhMessaging")}</p>
           )}
           <div>
             <label

@@ -4426,6 +4426,7 @@ export interface components {
       provider:
         | "telegram_bot"
         | "vk_community"
+        | "hh"
         | "whatsapp_wazzup"
         | "telegram_premium";
       /** Reply Window Seconds */
@@ -4442,7 +4443,11 @@ export interface components {
       enabled: boolean;
       /** Channels */
       channels: (
-        "telegram_bot" | "vk_community" | "whatsapp_wazzup" | "telegram_premium"
+        | "telegram_bot"
+        | "vk_community"
+        | "hh"
+        | "whatsapp_wazzup"
+        | "telegram_premium"
       )[];
       /** Steps */
       steps: components["schemas"]["FollowUpStep"][];

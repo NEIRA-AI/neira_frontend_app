@@ -821,10 +821,9 @@ export function MessageThread({
     failed: t("deliveryFailed"),
     unknown: t("deliveryUnknown"),
   };
-  const channelProvider = channelProviders.find(
-    ({ id }) =>
-      id === (channelQuery.data?.provider ?? conversation?.channel_provider),
-  );
+  const providerId =
+    channelQuery.data?.provider ?? conversation?.channel_provider ?? null;
+  const channelProvider = channelProviders.find(({ id }) => id === providerId);
   const channelType = channelProvider ? tChannels(channelProvider.label) : null;
 
   function openReply(messageId: string) {
@@ -1385,7 +1384,7 @@ export function MessageThread({
       {canSend ? (
         <MessageComposer
           conversationId={conversationId}
-          provider={conversation?.channel_provider ?? null}
+          provider={providerId}
           workspaceId={workspaceId}
         />
       ) : (

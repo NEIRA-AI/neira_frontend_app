@@ -80,20 +80,20 @@ const ru = {
   hhEmployer: "Работодатель на HeadHunter",
   hhUserId: "ID пользователя HH",
   hhEmployerId: "ID работодателя",
-  hhEventsOnly:
-    "NEIRA сохраняет события о новых откликах, чатах и сообщениях. Их видит администратор платформы во вкладке «Трейс событий». Переписка и ответы агента пока недоступны.",
+  hhMessaging:
+    "Переписка с соискателями появится в разделе «Сообщения». Отвечайте сами или подключите агента. Через NEIRA в HeadHunter можно отправить только текст.",
   hhNamePlaceholder: "Например, Подбор персонала",
   hhToken: "OAuth-токен менеджера HH",
   hhTokenPlaceholder: "Вставьте access_token без Bearer",
   hhReconnectDescription:
     "Вставьте новый токен того же пользователя HH и работодателя. ID канала и история событий сохранятся.",
   hhFunnelOptional:
-    "Воронка необязательна. События HeadHunter пока не создают обращений.",
+    "Выберите воронку, чтобы вести обращения соискателей по этапам и настроить досылки. Можно продолжить без воронки.",
   hhKeepFunnel: "Оставить как есть",
   hhKeepFunnelHint:
     "По умолчанию новый канал подключится без воронки, а у существующего сохранится прежняя привязка.",
   hhMissingPermissions:
-    "Нужен токен менеджера с доступом к событиям работодателя. Проверьте права пользователя и приложения в HH.",
+    "Проверьте, что менеджеру и приложению в HeadHunter доступны чаты и события работодателя.",
   hhWebhookConflict:
     "Не удалось подключить события HH. Проверьте, есть ли у этого пользователя другая подписка в том же приложении.",
   hhRequestTimeout:
@@ -417,20 +417,20 @@ const en = {
   hhEmployer: "Employer on HeadHunter",
   hhUserId: "HH user ID",
   hhEmployerId: "Employer ID",
-  hhEventsOnly:
-    "NEIRA saves events for new job applications, chats and messages. Platform administrators can view them in the Event trace tab. Messaging and agent replies are not available yet.",
+  hhMessaging:
+    "New text messages from candidates appear in Messages. Reply yourself or connect an agent. NEIRA can only send text to HeadHunter.",
   hhNamePlaceholder: "For example, Recruiting",
   hhToken: "HH manager OAuth token",
   hhTokenPlaceholder: "Paste access_token without Bearer",
   hhReconnectDescription:
     "Paste a new token for the same HH user and employer. The channel ID and event history will stay the same.",
   hhFunnelOptional:
-    "The funnel is optional. HeadHunter events do not create inquiries yet.",
+    "Choose a funnel to track candidate inquiries by stage and set up follow-ups. You can continue without a funnel.",
   hhKeepFunnel: "Leave unchanged",
   hhKeepFunnelHint:
     "By default, a new channel starts without a funnel and an existing channel keeps its previous funnel.",
   hhMissingPermissions:
-    "Use a manager token with access to employer events. Check the user and app permissions in HH.",
+    "Check that the manager and the HeadHunter app have access to employer chats and events.",
   hhWebhookConflict:
     "Could not subscribe to HH events. Check whether this user already has another subscription in the same app.",
   hhRequestTimeout:

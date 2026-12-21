@@ -72,7 +72,7 @@ export function ChannelInfoCard({ channel }: { channel: ChannelRead }) {
         )}
       </dl>
       {isHh && (
-        <p className="mt-4 text-sm leading-6 text-muted">{t("hhEventsOnly")}</p>
+        <p className="mt-4 text-sm leading-6 text-muted">{t("hhMessaging")}</p>
       )}
     </Card>
   );
