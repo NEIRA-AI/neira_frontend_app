@@ -7,7 +7,7 @@ import type { ChannelNotice } from "./channel-notice";
 type RouteNotice =
   | "connectSuccess"
   | "deleteSuccess"
-  | "premiumReconnectSuccess"
+  | "reconnectSuccess"
   | "wazzupDeleteSuccess";
 
 export function useChannelNotice(...routeNotices: RouteNotice[]) {

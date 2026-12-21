@@ -98,3 +98,25 @@ export function wazzupFailureKey(error: unknown) {
       return channelFailureKey(code);
   }
 }
+
+export function hhOAuthFailureKey(code: string | null) {
+  switch (code) {
+    case "oauth_not_configured":
+    case "invalid_client":
+      return "hhOAuthUnavailable" as const;
+    case "invalid_oauth_request":
+    case "oauth_request_expired":
+    case "invalid_grant":
+    case "invalid_token":
+      return "hhOAuthExpired" as const;
+    case "channel_identity_changed":
+      return "hhOAuthIdentityChanged" as const;
+    case "channel_not_found":
+      return "missingChannel" as const;
+    case "provider_timeout":
+    case "provider_rate_limited":
+      return "providerUnavailable" as const;
+    default:
+      return channelFailureKey(code, "hh") ?? ("hhOAuthFailed" as const);
+  }
+}

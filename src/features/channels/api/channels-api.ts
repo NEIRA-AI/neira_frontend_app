@@ -103,6 +103,54 @@ export async function reconnectChannel({
   return data;
 }
 
+const hhOAuthPath = "/channels/hh/oauth";
+export type HhOAuthStarted = components["schemas"]["HHOAuthStarted"];
+export type HhOAuthConfirm = components["schemas"]["HHOAuthConfirm"];
+
+export async function getHhOAuthStatus(workspaceId: string) {
+  const { data } = await api.get<components["schemas"]["HHOAuthStatus"]>(
+    `${hhOAuthPath}/status`,
+    channelRequestConfig(workspaceId),
+  );
+  return data;
+}
+
+export async function startHhOAuth(
+  workspaceId: string,
+  input: components["schemas"]["HHOAuthStart"],
+) {
+  const { data } = await api.post<HhOAuthStarted>(
+    `${hhOAuthPath}/start`,
+    input,
+    channelRequestConfig(workspaceId),
+  );
+  return data;
+}
+
+export async function completeHhOAuth(
+  workspaceId: string,
+  input: components["schemas"]["HHOAuthComplete"],
+) {
+  const { data } = await api.post<components["schemas"]["HHOAuthCompleted"]>(
+    `${hhOAuthPath}/complete`,
+    input,
+    channelRequestConfig(workspaceId, "hh"),
+  );
+  return data;
+}
+
+export async function confirmHhOAuth(
+  workspaceId: string,
+  input: HhOAuthConfirm,
+) {
+  const { data } = await api.post<ChannelRead>(
+    `${hhOAuthPath}/confirm`,
+    input,
+    channelRequestConfig(workspaceId, "hh"),
+  );
+  return data;
+}
+
 const telegramPremiumRequestsPath = "/channels/telegram-premium/requests";
 
 export async function createTelegramPremiumRequest(

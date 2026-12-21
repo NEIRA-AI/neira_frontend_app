@@ -53,7 +53,7 @@ function ChannelPage() {
     user?.platform_role === "admin" || Boolean(user?.impersonation);
   const { notice, notify, dismiss } = useChannelNotice(
     "connectSuccess",
-    "premiumReconnectSuccess",
+    "reconnectSuccess",
   );
   const [dialog, setDialog] = useState<"disconnect" | "delete" | null>(null);
   const [reconnectOpen, setReconnectOpen] = useState(false);
@@ -309,8 +309,10 @@ function ChannelPage() {
           onConfirm={confirmAction}
         />
       )}
-      {reconnectOpen && tokenProvider && (
+      {canManage && reconnectOpen && tokenProvider && (
         <ReconnectChannelDialog
+          channelId={channel.id}
+          key={channel.id}
           busy={reconnect.isPending}
           name={channel.name}
           provider={tokenProvider}

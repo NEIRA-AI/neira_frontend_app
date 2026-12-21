@@ -34,10 +34,10 @@ import { WazzupSetupStep } from "./ui/wazzup-setup-step";
 
 function ConnectChannelPage({
   reconnectId,
-  openWazzupAccounts,
+  initialProvider,
 }: {
   reconnectId: string;
-  openWazzupAccounts: boolean;
+  initialProvider: "whatsapp_wazzup" | "hh" | null;
 }) {
   const { t } = useTranslation("channels");
   const navigate = useNavigate();
@@ -51,11 +51,7 @@ function ConnectChannelPage({
   const { notice, notify, dismiss } = useChannelNotice();
   const [guideOpen, setGuideOpen] = useState(false);
   const [createFunnelOpen, setCreateFunnelOpen] = useState(false);
-  const flow = useConnectChannelFlow(
-    workspace,
-    notify,
-    openWazzupAccounts ? "whatsapp_wazzup" : null,
-  );
+  const flow = useConnectChannelFlow(workspace, notify, initialProvider);
   const { advanceToFunnel, completePremiumSetup, premiumChannelId } = flow;
   const isPremium = flow.provider === "telegram_premium";
   const isWazzup = flow.provider === "whatsapp_wazzup";
@@ -103,7 +99,7 @@ function ConnectChannelPage({
     if (reconnectId) {
       void navigate(channelDetailsPath(completedId), {
         replace: true,
-        state: { channelNotice: "premiumReconnectSuccess" },
+        state: { channelNotice: "reconnectSuccess" },
       });
     } else {
       completePremiumSetup(completedId);
@@ -125,7 +121,7 @@ function ConnectChannelPage({
         reconnectChannel ? channelDetailsPath(reconnectId) : ROUTES.CHANNELS,
       );
     } else if (flow.step === 1) void navigate(ROUTES.CHANNELS);
-    else if (openWazzupAccounts) {
+    else if (initialProvider && flow.step === 2) {
       void navigate(ROUTES.CHANNELS_CONNECT, { replace: true });
     } else flow.back();
   }
@@ -358,12 +354,15 @@ export function Component() {
   const { user, workspaceId } = useAuth();
   const [params] = useSearchParams();
   const reconnectId = params.get("reconnect") ?? "";
-  const openWazzupAccounts =
-    !reconnectId && params.get("provider") === "whatsapp_wazzup";
+  const provider = params.get("provider");
+  const initialProvider =
+    !reconnectId && (provider === "whatsapp_wazzup" || provider === "hh")
+      ? provider
+      : null;
   return (
     <ConnectChannelPage
-      key={`${user?.id}:${workspaceId}:${reconnectId}:${openWazzupAccounts}`}
-      openWazzupAccounts={openWazzupAccounts}
+      key={`${user?.id}:${workspaceId}:${reconnectId}:${initialProvider}`}
+      initialProvider={initialProvider}
       reconnectId={reconnectId}
     />
   );
