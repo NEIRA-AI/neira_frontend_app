@@ -68,7 +68,7 @@ const ru = {
   premiumRetryVerification: "Повторить проверку",
   premiumReconnectAccount:
     "Откройте ссылку с тем же аккаунтом Telegram для канала «{{name}}».",
-  premiumReconnectSuccess: "Канал переподключён",
+  reconnectSuccess: "Канал переподключён",
   accountAlreadyConnected:
     "Этот аккаунт уже подключён в другом пространстве. Сначала отключите его там.",
   premiumChannelExists:
@@ -86,7 +86,34 @@ const ru = {
   hhToken: "OAuth-токен менеджера HH",
   hhTokenPlaceholder: "Вставьте access_token без Bearer",
   hhReconnectDescription:
-    "Вставьте новый токен того же пользователя HH и работодателя. ID канала и история событий сохранятся.",
+    "Войдите под прежним аккаунтом менеджера и выберите того же работодателя. ID канала, воронка и история сохранятся.",
+  hhOAuthChecking: "Проверяем доступность входа через hh.ru…",
+  hhOAuthDescription:
+    "Войдите на hh.ru как менеджер работодателя и разрешите NEIRA доступ к чатам. После возврата проверьте компанию и подтвердите подключение.",
+  hhOAuthSignIn: "Войти через hh.ru",
+  hhOAuthReview: "Подтвердите подключение HeadHunter",
+  hhOAuthReconnect:
+    "Проверьте компанию и аккаунт менеджера. Название канала и воронка останутся прежними.",
+  hhOAuthManual: "Ввести токен вручную",
+  hhOAuthHideManual: "Скрыть ввод токена",
+  hhOAuthUnavailable:
+    "Вход через hh.ru не настроен. Можно подключить канал по токену менеджера.",
+  hhOAuthStatusError:
+    "Не удалось проверить доступность входа через hh.ru. Можно ввести токен вручную.",
+  hhOAuthStorage:
+    "Браузер не разрешает сохранить данные входа в этой вкладке. Разрешите хранение данных сайта или введите токен вручную.",
+  hhOAuthFailed:
+    "Не удалось завершить вход через hh.ru. Начните подключение заново.",
+  hhOAuthExpired:
+    "Ссылка уже использована, устарела или открыта в другой вкладке. Начните подключение заново.",
+  hhOAuthDenied:
+    "Вы не разрешили NEIRA доступ к HeadHunter. Канал остался без изменений.",
+  hhOAuthContextChanged:
+    "Аккаунт или рабочее пространство изменились. Вернитесь в исходное пространство и начните подключение заново.",
+  hhOAuthIdentityChanged:
+    "Вы вошли под другим аккаунтом или выбрали другую компанию. Переподключите канал с исходным аккаунтом менеджера.",
+  hhOAuthRestart: "Начать заново",
+  hhOAuthReturn: "Вернуться к каналу",
   hhFunnelOptional:
     "Выберите воронку, чтобы вести обращения соискателей по этапам и настроить досылки. Можно продолжить без воронки.",
   hhKeepFunnel: "Оставить как есть",
@@ -405,7 +432,7 @@ const en = {
   premiumRetryVerification: "Retry verification",
   premiumReconnectAccount:
     "Open the link with the same Telegram account for “{{name}}”.",
-  premiumReconnectSuccess: "Channel reconnected",
+  reconnectSuccess: "Channel reconnected",
   accountAlreadyConnected:
     "This account is already connected in another workspace. Disconnect it there first.",
   premiumChannelExists:
@@ -423,7 +450,34 @@ const en = {
   hhToken: "HH manager OAuth token",
   hhTokenPlaceholder: "Paste access_token without Bearer",
   hhReconnectDescription:
-    "Paste a new token for the same HH user and employer. The channel ID and event history will stay the same.",
+    "Sign in as the same manager for the same employer. Your channel ID, funnel and history will stay the same.",
+  hhOAuthChecking: "Checking whether hh.ru sign-in is available…",
+  hhOAuthDescription:
+    "Sign in to hh.ru as the employer’s manager and allow NEIRA to access chats. When you return, check the company and confirm the connection.",
+  hhOAuthSignIn: "Sign in with hh.ru",
+  hhOAuthReview: "Confirm the HeadHunter connection",
+  hhOAuthReconnect:
+    "Check the company and manager account. The channel name and funnel will stay the same.",
+  hhOAuthManual: "Enter a token manually",
+  hhOAuthHideManual: "Hide token entry",
+  hhOAuthUnavailable:
+    "Sign-in with hh.ru is not configured. You can connect with a manager’s token.",
+  hhOAuthStatusError:
+    "Could not check whether hh.ru sign-in is available. You can enter a token manually.",
+  hhOAuthStorage:
+    "Your browser blocked storage for this tab. Enable site storage or enter a token manually.",
+  hhOAuthFailed:
+    "Could not complete sign-in with hh.ru. Start the connection again.",
+  hhOAuthExpired:
+    "This link expired, was already used, or was opened in a different tab. Start the connection again.",
+  hhOAuthDenied:
+    "You declined access to HeadHunter. The channel was left unchanged.",
+  hhOAuthContextChanged:
+    "The account or workspace changed. Return to the original workspace and start again.",
+  hhOAuthIdentityChanged:
+    "You signed in with a different account or chose another employer. Reconnect with the original manager account.",
+  hhOAuthRestart: "Start again",
+  hhOAuthReturn: "Back to channel",
   hhFunnelOptional:
     "Choose a funnel to track candidate inquiries by stage and set up follow-ups. You can continue without a funnel.",
   hhKeepFunnel: "Leave unchanged",

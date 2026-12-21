@@ -1538,6 +1538,74 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/channels/hh/oauth/status": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Hh Oauth Status */
+    get: operations["hh_oauth_status_api_v1_channels_hh_oauth_status_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/channels/hh/oauth/start": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Start Hh Oauth */
+    post: operations["start_hh_oauth_api_v1_channels_hh_oauth_start_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/channels/hh/oauth/complete": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Complete Hh Oauth */
+    post: operations["complete_hh_oauth_api_v1_channels_hh_oauth_complete_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/channels/hh/oauth/confirm": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Confirm Hh Oauth */
+    post: operations["confirm_hh_oauth_api_v1_channels_hh_oauth_confirm_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/channels/wazzup/accounts": {
     parameters: {
       query?: never;
@@ -4672,6 +4740,51 @@ export interface components {
       name: string;
       /** Timezone */
       timezone?: string | null;
+    };
+    /** HHOAuthComplete */
+    HHOAuthComplete: {
+      /** State */
+      state: string;
+      /** Code */
+      code: string;
+    };
+    /** HHOAuthCompleted */
+    HHOAuthCompleted: {
+      /**
+       * Request Id
+       * Format: uuid
+       */
+      request_id: string;
+      profile: components["schemas"]["ChannelValidationRead"];
+    };
+    /** HHOAuthConfirm */
+    HHOAuthConfirm: {
+      /**
+       * Request Id
+       * Format: uuid
+       */
+      request_id: string;
+      /** Name */
+      name?: string | null;
+      /** Funnel Id */
+      funnel_id?: string | null;
+    };
+    /** HHOAuthStart */
+    HHOAuthStart: {
+      /** Channel Id */
+      channel_id?: string | null;
+    };
+    /** HHOAuthStarted */
+    HHOAuthStarted: {
+      /** Authorization Url */
+      authorization_url: string;
+      /** State */
+      state: string;
+    };
+    /** HHOAuthStatus */
+    HHOAuthStatus: {
+      /** Enabled */
+      enabled: boolean;
     };
     /** HTTPValidationError */
     HTTPValidationError: {
@@ -9904,6 +10017,142 @@ export interface operations {
     responses: {
       /** @description Successful Response */
       201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ChannelRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  hh_oauth_status_api_v1_channels_hh_oauth_status_get: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HHOAuthStatus"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  start_hh_oauth_api_v1_channels_hh_oauth_start_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["HHOAuthStart"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HHOAuthStarted"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  complete_hh_oauth_api_v1_channels_hh_oauth_complete_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["HHOAuthComplete"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HHOAuthCompleted"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  confirm_hh_oauth_api_v1_channels_hh_oauth_confirm_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["HHOAuthConfirm"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
         headers: {
           [name: string]: unknown;
         };
