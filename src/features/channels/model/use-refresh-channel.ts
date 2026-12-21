@@ -18,8 +18,10 @@ export function useRefreshChannel(
     onSuccess: (channel) => {
       updateChannelCache(queryClient, workspaceId, channel);
       if (
-        channel.provider === "telegram_premium" &&
-        channel.status !== "active"
+        (channel.provider === "telegram_premium" &&
+          channel.status !== "active") ||
+        channel.last_error_code === "wazzup_invalid_key" ||
+        channel.last_error_code === "wazzup_key_permissions"
       ) {
         notify({
           kind: "error",

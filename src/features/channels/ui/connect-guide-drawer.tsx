@@ -9,16 +9,30 @@ export function ConnectGuideDrawer({
   open,
   onOpenChange,
 }: {
-  provider: TokenChannelProvider;
+  provider: TokenChannelProvider | "whatsapp_wazzup";
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
   const { t } = useTranslation("channels");
-  const telegram = provider === "telegram_bot";
-  const steps = telegram
-    ? [t("guideTelegram1"), t("guideTelegram2"), t("guideTelegram3")]
-    : [t("guideVk1"), t("guideVk2"), t("guideVk3")];
-  const title = t(telegram ? "guideTitleTelegram" : "guideTitleVk");
+  const { title, steps } = {
+    telegram_bot: {
+      title: t("guideTitleTelegram"),
+      steps: [t("guideTelegram1"), t("guideTelegram2"), t("guideTelegram3")],
+    },
+    vk_community: {
+      title: t("guideTitleVk"),
+      steps: [t("guideVk1"), t("guideVk2"), t("guideVk3")],
+    },
+    whatsapp_wazzup: {
+      title: t("guideTitleWazzup"),
+      steps: [
+        t("guideWazzup1"),
+        t("guideWazzup2"),
+        t("guideWazzup3"),
+        t("guideWazzup4"),
+      ],
+    },
+  }[provider];
 
   return (
     <Dialog.Root onOpenChange={onOpenChange} open={open}>
@@ -40,18 +54,28 @@ export function ConnectGuideDrawer({
             </Dialog.Close>
           </div>
           <Dialog.Description className="sr-only">{title}</Dialog.Description>
-          <ol className="min-h-0 flex-1 space-y-6 overflow-y-auto px-5 py-6 sm:px-6">
-            {steps.map((step, index) => (
-              <li className="flex gap-4" key={step}>
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-semibold text-brand">
-                  {index + 1}
-                </span>
-                <p className="min-w-0 pt-1 text-sm leading-relaxed text-muted">
-                  {step}
+          <div className="min-h-0 flex-1 overflow-y-auto px-5 py-6 sm:px-6">
+            <ol className="space-y-6">
+              {steps.map((step, index) => (
+                <li className="flex gap-4" key={step}>
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-semibold text-brand">
+                    {index + 1}
+                  </span>
+                  <p className="min-w-0 pt-1 text-sm leading-relaxed text-muted">
+                    {step}
+                  </p>
+                </li>
+              ))}
+            </ol>
+            {provider === "whatsapp_wazzup" && (
+              <div className="mt-6 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-ink">
+                <p className="font-semibold">{t("guideWazzupImportant")}</p>
+                <p className="mt-1 leading-relaxed">
+                  {t("guideWazzupWarning")}
                 </p>
-              </li>
-            ))}
-          </ol>
+              </div>
+            )}
+          </div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

@@ -2,9 +2,8 @@ import { Check, LockKeyhole, Plus, Trash2 } from "lucide-react";
 import { useId, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
+import { channelProviders } from "@/features/channels";
 import { TimezoneSelect } from "@/features/workspaces";
-import telegramIcon from "@/shared/assets/channel-logos/telegram.png";
-import vkIcon from "@/shared/assets/channel-logos/vk.svg";
 import { cn } from "@/shared/lib/cn";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
@@ -23,11 +22,6 @@ import {
   type FollowUpConfigurationDraft,
 } from "../../model/follow-up-draft";
 import { FollowUpStep } from "./follow-up-step";
-
-const channelIcons: Record<FollowUpChannel, string> = {
-  telegram_bot: telegramIcon,
-  vk_community: vkIcon,
-};
 
 function FollowUpSetting({
   checked,
@@ -204,7 +198,9 @@ export function FollowUpConfiguration({
                     alt=""
                     className="size-4 shrink-0 object-contain"
                     height={16}
-                    src={channelIcons[channel]}
+                    src={
+                      channelProviders.find(({ id }) => id === channel)?.icon
+                    }
                     width={16}
                   />
                   <span>{t(followUpChannelLabels[channel])}</span>

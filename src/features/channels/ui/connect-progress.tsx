@@ -4,19 +4,9 @@ import { Card } from "@/shared/ui/card";
 
 import type { ConnectStep } from "../model/use-connect-channel-flow";
 
-export function ConnectProgress({
-  step,
-  includesFunnel,
-}: {
-  step: ConnectStep;
-  includesFunnel: boolean;
-}) {
+export function ConnectProgress({ step }: { step: ConnectStep }) {
   const { t } = useTranslation("channels");
-  const labels = [
-    t("choose"),
-    t("setup"),
-    ...(includesFunnel ? [t("connectFunnel")] : []),
-  ];
+  const labels = [t("choose"), t("setup"), t("connectFunnel")];
 
   return (
     <Card className="border-0 p-4 sm:p-5 xl:p-4">
@@ -35,9 +25,7 @@ export function ConnectProgress({
           style={{ width: `${(step / labels.length) * 100}%` }}
         />
       </div>
-      <ol
-        className={`mt-5 grid gap-2 xl:flex xl:flex-col xl:gap-3 ${includesFunnel ? "grid-cols-3" : "grid-cols-2"}`}
-      >
+      <ol className="mt-5 grid grid-cols-3 gap-2 xl:flex xl:flex-col xl:gap-3">
         {labels.map((label, index) => (
           <li
             aria-current={step === index + 1 ? "step" : undefined}

@@ -12,7 +12,11 @@ export function ChannelInfoCard({ channel }: { channel: ChannelRead }) {
   const { t } = useTranslation("channels");
   const provider = providerDetails(channel.provider);
   const avatarUrl = channelProfileField(channel.profile, "avatar_url");
-  const providerName = channelProfileField(channel.profile, "name");
+  const isWazzup = channel.provider === "whatsapp_wazzup";
+  const providerName = channelProfileField(
+    channel.profile,
+    isWazzup ? "plain_id" : "name",
+  );
   const username = channelProfileField(channel.profile, "username");
 
   return (
@@ -37,7 +41,9 @@ export function ChannelInfoCard({ channel }: { channel: ChannelRead }) {
             {t(
               channel.provider === "telegram_premium"
                 ? "premiumAccount"
-                : "providerName",
+                : isWazzup
+                  ? "whatsappWazzup"
+                  : "providerName",
             )}
           </p>
           <p className="truncate text-base font-semibold text-ink">

@@ -5,10 +5,7 @@ import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
 import { Select } from "@/shared/ui/select";
 
-import type {
-  TokenChannelProvider,
-  ValidatedChannel,
-} from "../api/channels-api";
+import type { ChannelProvider, ValidatedChannel } from "../api/channels-api";
 import {
   channelProfileField,
   providerDetails,
@@ -29,8 +26,8 @@ export function ConnectFunnelStep({
   onBack,
   onFinish,
 }: {
-  provider: TokenChannelProvider;
-  verified: ValidatedChannel;
+  provider: ChannelProvider;
+  verified: Pick<ValidatedChannel, "profile" | "external_id">;
   funnels: ReadonlyArray<{ id: string; name: string }>;
   funnelId: string | null;
   loadingFunnels: boolean;
@@ -59,7 +56,11 @@ export function ConnectFunnelStep({
           <div>
             <h2 className="text-base font-semibold">{t("funnelTitle")}</h2>
             <p className="mt-2 max-w-xl text-sm leading-6 text-muted">
-              {t("funnelOptional")}
+              {t(
+                provider === "telegram_premium"
+                  ? "premiumFunnelOptional"
+                  : "funnelOptional",
+              )}
             </p>
           </div>
           <div className="rounded-xl bg-brand-soft px-4 py-3">

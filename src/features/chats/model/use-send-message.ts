@@ -4,6 +4,7 @@ import axios from "axios";
 import {
   conversationQueryKey,
   conversationsQueryKey,
+  getMessage,
   messagesQueryKey,
   sendFile,
   sendMedia,
@@ -23,7 +24,9 @@ type SendInput =
       clientMessageId: string;
     };
 
-function sendErrorDetail(error: unknown): Record<string, unknown> | null {
+export function sendErrorDetail(
+  error: unknown,
+): Record<string, unknown> | null {
   if (!axios.isAxiosError(error)) return null;
   const body: unknown = error.response?.data;
   const detail =
@@ -114,21 +117,43 @@ export function sendFailureKind(
   return "general";
 }
 
-export function useSendMessage(workspaceId: string, conversationId: string) {
+export function useSendMessage(
+  workspaceId: string,
+  conversationId: string,
+  reconcileTransportErrors = false,
+) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (input: SendInput) =>
-      input.kind === "photo"
-        ? sendPhoto(conversationId, input)
-        : input.kind === "file"
-          ? sendFile(conversationId, input)
-          : input.kind === "media"
-            ? sendMedia(conversationId, input)
-            : sendMessage(conversationId, {
-                text: input.text,
-                client_message_id: input.clientMessageId,
-              }),
+    mutationFn: async (input: SendInput) => {
+      const request =
+        input.kind === "photo"
+          ? sendPhoto(conversationId, input)
+          : input.kind === "file"
+            ? sendFile(conversationId, input)
+            : input.kind === "media"
+              ? sendMedia(conversationId, input)
+              : sendMessage(conversationId, {
+                  text: input.text,
+                  client_message_id: input.clientMessageId,
+                });
+      try {
+        return await request;
+      } catch (error) {
+        if (
+          reconcileTransportErrors &&
+          axios.isAxiosError(error) &&
+          !error.response
+        ) {
+          try {
+            return await getMessage(conversationId, input.clientMessageId);
+          } catch {
+            // Keep the original failure when the saved message cannot be verified.
+          }
+        }
+        throw error;
+      }
+    },
     onSettled: () => {
       void queryClient.invalidateQueries({
         queryKey: conversationsQueryKey(workspaceId),

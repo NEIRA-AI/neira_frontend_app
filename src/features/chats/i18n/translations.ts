@@ -104,6 +104,8 @@ const ru = {
   photoTooLarge: "Фото не должно превышать 10 МБ.",
   photoInvalidType: "Выберите фото в формате JPEG, PNG или WebP.",
   photoCaptionTooLong: "Подпись к фото не должна превышать 1024 символа.",
+  wazzupTextBatchStopped:
+    "Отправка остановлена на тексте. Его статус виден в диалоге. Вложения остались в поле ввода.",
   attachmentCaptionTooLong:
     "Подпись к вложению не должна превышать 1024 символа.",
   fileEmpty: "Выбранный файл пустой. Выберите другой файл.",
@@ -124,6 +126,11 @@ const ru = {
   sendingMessage: "Отправляем сообщение…",
   messageSent: "Сообщение отправлено.",
   messageSendFailed: "Не удалось отправить сообщение. Попробуйте ещё раз.",
+  wazzupContentDownloadError:
+    "Wazzup не смог скачать вложение из хранилища NEIRA.",
+  wazzupContentTypeError: "Wazzup не распознал тип вложения.",
+  wazzupContentSizeError: "Вложение Wazzup не должно превышать 10 МБ.",
+  wazzupTransportError: "Тип канала Wazzup не соответствует типу диалога.",
   messageSendForbidden:
     "У вас нет прав на отправку сообщений в этом пространстве.",
   messageSendUnavailable: "Отправка в этот диалог недоступна.",
@@ -136,6 +143,11 @@ const ru = {
     "Не удалось подтвердить доставку сообщения. Проверьте историю переписки перед повторной отправкой.",
   messageTooLong: "Сообщение не должно превышать 4096 символов.",
   deliveryPending: "Ожидает отправки",
+  wazzupDelivery_accepted: "Принято Wazzup",
+  wazzupDelivery_sent: "Отправлено",
+  wazzupDelivery_delivered: "Доставлено",
+  wazzupDelivery_read: "Прочитано",
+  wazzupDeliveryFailed: "Wazzup не доставил сообщение.",
   deliveryFailed: "Не отправлено",
   deliveryUnknown: "Доставка не подтверждена",
   failedMessagesSection: "Неотправленные сообщения",
@@ -352,6 +364,8 @@ const en = {
   photoTooLarge: "Photos cannot exceed 10 MB.",
   photoInvalidType: "Choose a JPEG, PNG, or WebP photo.",
   photoCaptionTooLong: "Photo captions cannot exceed 1024 characters.",
+  wazzupTextBatchStopped:
+    "Sending stopped at the text message. Check its status in the conversation. Attachments are still in the composer.",
   attachmentCaptionTooLong:
     "Attachment captions cannot exceed 1024 characters.",
   fileEmpty: "The selected file is empty. Choose another file.",
@@ -372,6 +386,12 @@ const en = {
   sendingMessage: "Sending message…",
   messageSent: "Message sent.",
   messageSendFailed: "Could not send the message. Please try again.",
+  wazzupContentDownloadError:
+    "Wazzup could not download the attachment from NEIRA storage.",
+  wazzupContentTypeError: "Wazzup could not recognize the attachment type.",
+  wazzupContentSizeError: "Wazzup attachments cannot exceed 10 MB.",
+  wazzupTransportError:
+    "The Wazzup channel type does not match the conversation.",
   messageSendForbidden:
     "You do not have permission to send messages in this workspace.",
   messageSendUnavailable: "Sending to this conversation is unavailable.",
@@ -384,6 +404,11 @@ const en = {
     "Message delivery could not be confirmed. Check the conversation history before trying again.",
   messageTooLong: "Messages cannot exceed 4096 characters.",
   deliveryPending: "Waiting to send",
+  wazzupDelivery_accepted: "Accepted by Wazzup",
+  wazzupDelivery_sent: "Sent",
+  wazzupDelivery_delivered: "Delivered",
+  wazzupDelivery_read: "Read",
+  wazzupDeliveryFailed: "Wazzup could not deliver the message.",
   deliveryFailed: "Not sent",
   deliveryUnknown: "Delivery unconfirmed",
   failedMessagesSection: "Unsent messages",
