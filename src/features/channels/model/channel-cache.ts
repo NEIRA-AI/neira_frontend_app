@@ -5,6 +5,7 @@ import {
   channelsQueryKey,
   type ChannelRead,
 } from "../api/channels-api";
+import { wazzupWorkspaceKey } from "../api/wazzup-api";
 
 export function updateChannelCache(
   queryClient: QueryClient,
@@ -16,6 +17,11 @@ export function updateChannelCache(
   void queryClient.invalidateQueries({
     queryKey: channelsQueryKey(workspaceId),
   });
+  if (channel.provider === "whatsapp_wazzup") {
+    void queryClient.invalidateQueries({
+      queryKey: wazzupWorkspaceKey(workspaceId),
+    });
+  }
 }
 
 export async function invalidateChannelCache(

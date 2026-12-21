@@ -1,11 +1,22 @@
 import * as ContextMenu from "@radix-ui/react-context-menu";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import { Bell, BellOff, Pause, Play, Volume2, VolumeX } from "lucide-react";
+import {
+  Bell,
+  BellOff,
+  Pause,
+  Play,
+  Trash2,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import { useEffect, useRef, useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useChatNotificationSettings } from "../model/chat-notification-context";
 import type { ConversationAgentControl } from "../model/use-conversation-agent";
+import type { ConversationDeletion } from "../model/use-delete-conversation";
+
+import { DeleteConversationDialog } from "./delete-conversation-dialog";
 
 const itemClass =
   "flex min-h-9 cursor-pointer items-center gap-2.5 rounded-lg px-3 outline-none data-disabled:cursor-not-allowed data-disabled:opacity-50 data-highlighted:bg-brand-soft";
@@ -93,12 +104,14 @@ function ChatNotificationActions({
 export function ChatNotificationMenu({
   conversationAgent,
   conversationId,
+  deletion,
   onOpenChange,
   open,
   trigger,
 }: {
   conversationAgent: ConversationAgentControl | null;
   conversationId: string;
+  deletion: ConversationDeletion | null;
   onOpenChange: (open: boolean) => void;
   open: boolean;
   trigger: ReactElement;
@@ -109,7 +122,9 @@ export function ChatNotificationMenu({
   const contentRef = useRef<HTMLDivElement>(null);
   const closedByPointerRef = useRef(false);
   const openedByMouseRef = useRef(false);
+  const openingDeletionRef = useRef(false);
   const onOpenChangeRef = useRef(onOpenChange);
+  const [confirmingDeletion, setConfirmingDeletion] = useState(false);
 
   useEffect(() => {
     onOpenChangeRef.current = onOpenChange;
@@ -182,77 +197,108 @@ export function ChatNotificationMenu({
   }, [open]);
 
   return (
-    <DropdownMenu.Root
-      onOpenChange={(nextOpen) => {
-        if (nextOpen) closedByPointerRef.current = false;
-        else openedByMouseRef.current = false;
-        onOpenChange(nextOpen);
-      }}
-      open={open}
-    >
-      <DropdownMenu.Trigger
-        asChild
-        onKeyDown={() => {
-          openedByMouseRef.current = false;
+    <>
+      <DropdownMenu.Root
+        onOpenChange={(nextOpen) => {
+          if (nextOpen) closedByPointerRef.current = false;
+          else openedByMouseRef.current = false;
+          onOpenChange(nextOpen);
         }}
-        onPointerDown={(event) => {
-          openedByMouseRef.current = event.pointerType === "mouse";
-        }}
-        ref={triggerRef}
+        open={open}
       >
-        {trigger}
-      </DropdownMenu.Trigger>
-      <DropdownMenu.Portal>
-        <DropdownMenu.Content
-          align="end"
-          className="z-50 min-w-56 rounded-xl border border-line bg-surface p-1 text-sm text-ink shadow-xl"
-          collisionPadding={8}
-          onCloseAutoFocus={(event) => {
-            if (closedByPointerRef.current) event.preventDefault();
-            closedByPointerRef.current = false;
+        <DropdownMenu.Trigger
+          asChild
+          onKeyDown={() => {
+            openedByMouseRef.current = false;
           }}
-          ref={contentRef}
-          sideOffset={6}
+          onPointerDown={(event) => {
+            openedByMouseRef.current = event.pointerType === "mouse";
+          }}
+          ref={triggerRef}
         >
-          <ChatNotificationActions
-            conversationId={conversationId}
-            Item={DropdownMenu.Item}
-            onSaved={() => onOpenChange(false)}
-          />
-          {conversationAgent && (
-            <>
-              <DropdownMenu.Separator className="mx-2 my-1 h-px bg-line" />
-              <DropdownMenu.Item
-                className={itemClass}
-                disabled={conversationAgent.isSaving}
-                onSelect={(event) => {
-                  event.preventDefault();
-                  void conversationAgent.togglePause().then((saved) => {
-                    if (saved) onOpenChange(false);
-                  });
-                }}
-              >
-                <AgentActionIcon
-                  aria-hidden="true"
-                  className="size-4 shrink-0"
-                />
-                {t(
-                  conversationAgent.agent.paused ? "resumeAgent" : "pauseAgent",
-                )}
-              </DropdownMenu.Item>
-              {conversationAgent.hasError && (
-                <p
-                  className="max-w-64 px-3 py-2 text-xs text-danger"
-                  role="alert"
+          {trigger}
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Portal>
+          <DropdownMenu.Content
+            align="end"
+            className="z-50 min-w-56 rounded-xl border border-line bg-surface p-1 text-sm text-ink shadow-xl"
+            collisionPadding={8}
+            onCloseAutoFocus={(event) => {
+              if (closedByPointerRef.current || openingDeletionRef.current)
+                event.preventDefault();
+              closedByPointerRef.current = false;
+              openingDeletionRef.current = false;
+            }}
+            ref={contentRef}
+            sideOffset={6}
+          >
+            <ChatNotificationActions
+              conversationId={conversationId}
+              Item={DropdownMenu.Item}
+              onSaved={() => onOpenChange(false)}
+            />
+            {conversationAgent && (
+              <>
+                <DropdownMenu.Separator className="mx-2 my-1 h-px bg-line" />
+                <DropdownMenu.Item
+                  className={itemClass}
+                  disabled={conversationAgent.isSaving}
+                  onSelect={(event) => {
+                    event.preventDefault();
+                    void conversationAgent.togglePause().then((saved) => {
+                      if (saved) onOpenChange(false);
+                    });
+                  }}
                 >
-                  {t("agentPauseError")}
-                </p>
-              )}
-            </>
-          )}
-        </DropdownMenu.Content>
-      </DropdownMenu.Portal>
-    </DropdownMenu.Root>
+                  <AgentActionIcon
+                    aria-hidden="true"
+                    className="size-4 shrink-0"
+                  />
+                  {t(
+                    conversationAgent.agent.paused
+                      ? "resumeAgent"
+                      : "pauseAgent",
+                  )}
+                </DropdownMenu.Item>
+                {conversationAgent.hasError && (
+                  <p
+                    className="max-w-64 px-3 py-2 text-xs text-danger"
+                    role="alert"
+                  >
+                    {t("agentPauseError")}
+                  </p>
+                )}
+              </>
+            )}
+            {deletion && (
+              <>
+                <DropdownMenu.Separator className="mx-2 my-1 h-px bg-line" />
+                <DropdownMenu.Item
+                  className="flex min-h-9 cursor-pointer items-center gap-2.5 rounded-lg px-3 text-danger outline-none data-highlighted:bg-danger-soft"
+                  onSelect={() => {
+                    openingDeletionRef.current = true;
+                    deletion.reset();
+                    setConfirmingDeletion(true);
+                  }}
+                >
+                  <Trash2 aria-hidden="true" className="size-4 shrink-0" />
+                  {t("deleteConversation")}
+                </DropdownMenu.Item>
+              </>
+            )}
+          </DropdownMenu.Content>
+        </DropdownMenu.Portal>
+      </DropdownMenu.Root>
+      {deletion && confirmingDeletion && (
+        <DeleteConversationDialog
+          busy={deletion.busy}
+          error={deletion.error}
+          onClose={() => setConfirmingDeletion(false)}
+          onConfirm={deletion.confirm}
+          restoreFocus={() => triggerRef.current?.focus()}
+        />
+      )}
+    </>
   );
 }
 

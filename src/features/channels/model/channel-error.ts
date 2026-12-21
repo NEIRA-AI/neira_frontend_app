@@ -59,9 +59,42 @@ export function channelFailureKey(
       return "webhookRemovalFailed" as const;
     case "funnel_deleted":
       return "funnelDeleted" as const;
+    case "wazzup_channel_missing":
+      return "wazzupChannelMissing" as const;
+    case "wazzup_channel_inactive":
+      return "wazzupChannelInactive" as const;
+    case "wazzup_invalid_key":
+      return "wazzupInvalidKey" as const;
+    case "wazzup_key_permissions":
+      return "wazzupKeyPermissions" as const;
     case "channel_identity_changed":
       return "channelIdentityChanged" as const;
     default:
       return null;
+  }
+}
+
+export function wazzupFailureKey(error: unknown) {
+  const code = channelErrorCode(error);
+  switch (code) {
+    case "invalid_token":
+      return "wazzupInvalidKey" as const;
+    case "missing_permissions":
+      return "wazzupKeyPermissions" as const;
+    case "wazzup_account_not_found":
+      return "wazzupMissingAccount" as const;
+    case "wazzup_key_missing_channels":
+      return "wazzupKeyMissingChannels" as const;
+    case "wazzup_account_identity_unverified":
+      return "wazzupIdentityUnverified" as const;
+    case "invalid_wazzup_channel_selection":
+    case "wazzup_account_changed":
+      return "wazzupStaleSelection" as const;
+    case "wazzup_channel_already_selected":
+      return "wazzupChannelAlreadySelected" as const;
+    case "wazzup_webhook_test_failed":
+      return "wazzupWebhookTestFailed" as const;
+    default:
+      return channelFailureKey(code);
   }
 }

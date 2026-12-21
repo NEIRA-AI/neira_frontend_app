@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useCallback, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
@@ -25,13 +25,14 @@ export type SetupError =
 export function useConnectChannelFlow(
   workspaceId: string,
   onNotice: (notice: ChannelNotice) => void,
+  initialProvider: ChannelProvider | null,
 ) {
   const { t } = useTranslation("channels");
   const navigate = useNavigate();
   const validate = useValidateChannel(workspaceId);
   const connect = useConnectChannel(workspaceId);
-  const [step, setStep] = useState<ConnectStep>(1);
-  const [provider, setProvider] = useState<ChannelProvider | null>(null);
+  const [step, setStep] = useState<ConnectStep>(initialProvider ? 2 : 1);
+  const [provider, setProvider] = useState(initialProvider);
   const [name, setName] = useState("");
   const [token, setToken] = useState("");
   const [groupId, setGroupId] = useState("");
@@ -39,6 +40,12 @@ export function useConnectChannelFlow(
   const [funnelId, setFunnelId] = useState<string | null>();
   const [verified, setVerified] = useState<ValidatedChannel | null>(null);
   const [error, setError] = useState<SetupError>(null);
+  const [premiumChannelId, setPremiumChannelId] = useState<string>();
+  const advanceToFunnel = useCallback(() => setStep(3), []);
+  const completePremiumSetup = useCallback((channelId: string) => {
+    setPremiumChannelId(channelId);
+    setStep(3);
+  }, []);
 
   function chooseProvider(next: ChannelProvider) {
     setProvider(next);
@@ -68,10 +75,10 @@ export function useConnectChannelFlow(
   }
 
   function credentialInput(): ValidateChannelInput | null {
-    if (!provider || provider === "telegram_premium") return null;
-    if (provider !== "vk_community") {
+    if (provider === "telegram_bot" || provider === "hh") {
       return { provider, token: token.trim() };
     }
+    if (provider !== "vk_community") return null;
     const group_id = Number(groupId.trim());
     if (!Number.isSafeInteger(group_id) || group_id <= 0) return null;
     return { provider, token: token.trim(), group_id };
@@ -100,7 +107,7 @@ export function useConnectChannelFlow(
     validate.mutate(input, {
       onSuccess: (result) => {
         setVerified(result);
-        setStep(3);
+        advanceToFunnel();
         onNotice({ kind: "success", message: t("validated") });
       },
       onError: (requestError) => {
@@ -153,6 +160,7 @@ export function useConnectChannelFlow(
     groupId,
     funnelId,
     verified,
+    premiumChannelId,
     error,
     checking: validate.isPending,
     connecting: connect.isPending,
@@ -162,6 +170,8 @@ export function useConnectChannelFlow(
     changeGroupId,
     setFunnelId,
     next: () => provider && setStep(2),
+    advanceToFunnel,
+    completePremiumSetup,
     back,
     checkCredentials,
     finish,

@@ -136,9 +136,7 @@ export function AgentConnectionsPanel({
         )}
         {publication &&
           agent.is_active &&
-          connected.some(
-            (channel) => channel.provider !== "telegram_premium",
-          ) &&
+          connected.length > 0 &&
           !data.worker_online && (
             <div
               className="mt-4 flex items-start gap-2 rounded-xl bg-warning-soft p-3 text-warning-ink"
@@ -184,11 +182,8 @@ export function AgentConnectionsPanel({
         ) : (
           <ul className="mt-4 divide-y divide-line">
             {connected.map((channel) => {
-              const bindingOnly = channel.provider === "telegram_premium";
+              const isTelegramPremium = channel.provider === "telegram_premium";
               const available = channel.status === "active";
-              const connectionLabel = bindingOnly
-                ? "bindingSaved"
-                : "connected";
               const provider = channelProviders.find(
                 (row) => row.id === channel.provider,
               );
@@ -213,23 +208,15 @@ export function AgentConnectionsPanel({
                       <span className="block text-sm font-medium hover:text-brand">
                         {channel.name}
                       </span>
-                      {bindingOnly && (
+                      {isTelegramPremium && available && (
                         <span className="mt-1 block text-xs text-muted-strong">
                           {t("premiumBindingHint")}
                         </span>
                       )}
                     </span>
                   </Link>
-                  <Badge
-                    tone={
-                      available
-                        ? bindingOnly
-                          ? "neutral"
-                          : "success"
-                        : "warning"
-                    }
-                  >
-                    {t(available ? connectionLabel : "channelUnavailable")}
+                  <Badge tone={available ? "success" : "warning"}>
+                    {t(available ? "connected" : "channelUnavailable")}
                   </Badge>
                   {canManage && (
                     <AgentChannelMenu

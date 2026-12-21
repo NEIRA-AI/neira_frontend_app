@@ -17,6 +17,7 @@ import { AuthField } from "./auth-field";
 import { AuthInvitationContext } from "./auth-invitation-context";
 import { AuthPageHeading } from "./auth-page-heading";
 import { PasswordField } from "./password-field";
+import { VerificationCodeInput } from "./verification-code-input";
 
 export function SignInForm({ logoutFailed }: { logoutFailed: boolean }) {
   const { t } = useTranslation("auth");
@@ -30,63 +31,107 @@ export function SignInForm({ logoutFailed }: { logoutFailed: boolean }) {
       ? location.state.email
       : "";
   const [email, setEmail] = useState(invitation?.email ?? stateEmail);
+  const [isBackupCodeMode, setIsBackupCodeMode] = useState(false);
+  const [totpCode, setTotpCode] = useState<string[]>([]);
   const {
     challengeToken,
     clearFieldError,
     errors,
     handleSubmit,
     resetChallenge,
-    setVerificationCode,
     setVerificationError,
     submitError,
     submitting,
-    verificationCode,
     verificationError,
     verifyCode,
   } = useSignIn();
 
   if (challengeToken) {
+    const codeId = "two-factor-code";
+    const codeError = verificationError
+      ? t(`twoFactor.${verificationError}`)
+      : undefined;
+
     return (
       <div className="w-full max-w-md space-y-6">
         <AuthPageHeading
-          description={t("twoFactor.description")}
+          description={t(
+            isBackupCodeMode
+              ? "twoFactor.backupDescription"
+              : "twoFactor.description",
+          )}
           title={t("twoFactor.title")}
         />
         {invitation && <AuthInvitationContext invitation={invitation} />}
-        <form className="space-y-5" noValidate onSubmit={verifyCode}>
-          <AuthField
-            error={
-              verificationError
-                ? t(`twoFactor.${verificationError}`)
-                : undefined
-            }
-            id="two-factor-code"
-            label={t("twoFactor.codeLabel")}
-          >
-            <Input
-              aria-describedby={
-                verificationError ? "two-factor-code-error" : undefined
-              }
-              aria-invalid={Boolean(verificationError)}
-              autoCapitalize="off"
-              autoComplete="one-time-code"
-              autoCorrect="off"
-              autoFocus
-              id="two-factor-code"
-              inputMode="text"
-              maxLength={64}
-              onChange={(event) => {
-                setVerificationCode(event.target.value);
+        <form
+          className="space-y-5"
+          noValidate
+          onSubmit={(event) => void verifyCode(event, isBackupCodeMode)}
+        >
+          {isBackupCodeMode ? (
+            <AuthField
+              error={codeError}
+              id={codeId}
+              label={t("twoFactor.backupCodeLabel")}
+            >
+              <Input
+                aria-describedby={codeError ? `${codeId}-error` : undefined}
+                aria-invalid={Boolean(codeError)}
+                autoCapitalize="off"
+                autoComplete="off"
+                autoCorrect="off"
+                autoFocus
+                id={codeId}
+                maxLength={64}
+                name="code"
+                onChange={() => setVerificationError(null)}
+                readOnly={submitting}
+                required
+              />
+            </AuthField>
+          ) : (
+            <div className="space-y-2">
+              <VerificationCodeInput
+                autoFocus
+                id={codeId}
+                invalid={Boolean(codeError)}
+                label={t("twoFactor.codeLabel")}
+                onChange={(code) => {
+                  setTotpCode(code);
+                  setVerificationError(null);
+                }}
+                readOnly={submitting}
+                value={totpCode}
+              />
+              {codeError && (
+                <p
+                  className="text-center text-sm text-danger"
+                  id={`${codeId}-error`}
+                  role="alert"
+                >
+                  {codeError}
+                </p>
+              )}
+            </div>
+          )}
+          <div className="text-center">
+            <button
+              className="text-sm font-medium text-muted underline underline-offset-4 hover:text-brand focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-brand"
+              disabled={submitting}
+              onClick={() => {
+                setIsBackupCodeMode(!isBackupCodeMode);
+                setTotpCode([]);
                 setVerificationError(null);
               }}
-              placeholder={t("twoFactor.codePlaceholder")}
-              required
-              value={verificationCode}
-            />
-          </AuthField>
-          <p className="text-sm leading-5 text-muted">
-            {t("twoFactor.backupHint")}
-          </p>
+              type="button"
+            >
+              {t(
+                isBackupCodeMode
+                  ? "twoFactor.useAuthenticatorCode"
+                  : "twoFactor.useBackupCode",
+              )}
+            </button>
+          </div>
           <Button
             className="w-full"
             disabled={submitting}
@@ -98,7 +143,11 @@ export function SignInForm({ logoutFailed }: { logoutFailed: boolean }) {
           <button
             className="w-full text-sm font-medium text-muted hover:text-brand focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-brand"
             disabled={submitting}
-            onClick={resetChallenge}
+            onClick={() => {
+              setIsBackupCodeMode(false);
+              setTotpCode([]);
+              resetChallenge();
+            }}
             type="button"
           >
             {t("twoFactor.startAgain")}

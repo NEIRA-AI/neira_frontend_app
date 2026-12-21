@@ -12,7 +12,11 @@ export function ChannelInfoCard({ channel }: { channel: ChannelRead }) {
   const { t } = useTranslation("channels");
   const provider = providerDetails(channel.provider);
   const avatarUrl = channelProfileField(channel.profile, "avatar_url");
-  const providerName = channelProfileField(channel.profile, "name");
+  const isWazzup = channel.provider === "whatsapp_wazzup";
+  const providerName = channelProfileField(
+    channel.profile,
+    isWazzup ? "plain_id" : "name",
+  );
   const username = channelProfileField(channel.profile, "username");
   const isHh = channel.provider === "hh";
   const employerId =
@@ -42,7 +46,9 @@ export function ChannelInfoCard({ channel }: { channel: ChannelRead }) {
                 ? "premiumAccount"
                 : isHh
                   ? "hhEmployer"
-                  : "providerName",
+                  : isWazzup
+                    ? "whatsappWazzup"
+                    : "providerName",
             )}
           </p>
           <p className="truncate text-base font-semibold text-ink">

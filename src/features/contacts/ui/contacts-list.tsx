@@ -20,14 +20,9 @@ type ContactConversation = {
 
 type ContactListItem = ContactSummary;
 
-function providerLabel(provider: string, telegram: string, vk: string) {
-  if (provider === "telegram_bot") return telegram;
-  if (provider === "vk_community") return vk;
-  return provider;
-}
-
 function ContactChannelIcons({ contact }: { contact: ContactListItem }) {
   const { t } = useTranslation("contacts");
+  const { t: tChannels } = useTranslation("channels");
   const channels: ContactConversation[] = contact.conversations.length
     ? contact.conversations
     : contact.providers.map((provider) => ({
@@ -45,11 +40,7 @@ function ContactChannelIcons({ contact }: { contact: ContactListItem }) {
         const provider = channelProviders.find(
           (item) => item.id === channel.provider,
         );
-        const label = providerLabel(
-          channel.provider,
-          t("telegramProvider"),
-          t("vkProvider"),
-        );
+        const label = provider ? tChannels(provider.label) : channel.provider;
         const icon = provider ? (
           <img alt="" className="size-5 object-contain" src={provider.icon} />
         ) : (

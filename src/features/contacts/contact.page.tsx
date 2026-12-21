@@ -103,12 +103,7 @@ function IdentityCard({
   dateTimeFormat: Intl.DateTimeFormat;
 }) {
   const { t } = useTranslation("contacts");
-  const providerName =
-    identity.provider === "telegram_bot"
-      ? t("telegramProvider")
-      : identity.provider === "vk_community"
-        ? t("vkProvider")
-        : identity.provider;
+  const { t: tChannels } = useTranslation("channels");
   const username =
     typeof identity.profile_data?.username === "string"
       ? identity.profile_data.username
@@ -121,6 +116,7 @@ function IdentityCard({
   const provider = channelProviders.find(
     (item) => item.id === identity.provider,
   );
+  const providerName = provider ? tChannels(provider.label) : identity.provider;
   const icon = provider ? (
     <img alt="" className="size-5 object-contain" src={provider.icon} />
   ) : (

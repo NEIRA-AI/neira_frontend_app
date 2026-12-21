@@ -1538,6 +1538,111 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/channels/wazzup/accounts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Wazzup Accounts */
+    get: operations["list_wazzup_accounts_api_v1_channels_wazzup_accounts_get"];
+    put?: never;
+    /** Create Wazzup Account */
+    post: operations["create_wazzup_account_api_v1_channels_wazzup_accounts_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/channels/wazzup/accounts/{account_id}/check": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Check Wazzup Account */
+    post: operations["check_wazzup_account_api_v1_channels_wazzup_accounts__account_id__check_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/channels/wazzup/accounts/{account_id}/channels": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Wazzup Channels */
+    get: operations["list_wazzup_channels_api_v1_channels_wazzup_accounts__account_id__channels_get"];
+    /** Save Wazzup Channels */
+    put: operations["save_wazzup_channels_api_v1_channels_wazzup_accounts__account_id__channels_put"];
+    /** Add Wazzup Channel */
+    post: operations["add_wazzup_channel_api_v1_channels_wazzup_accounts__account_id__channels_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/channels/wazzup/accounts/{account_id}/api-key": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Replace Wazzup Api Key */
+    put: operations["replace_wazzup_api_key_api_v1_channels_wazzup_accounts__account_id__api_key_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/channels/wazzup/accounts/{account_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete Wazzup Account */
+    delete: operations["delete_wazzup_account_api_v1_channels_wazzup_accounts__account_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/channels/wazzup/accounts/{account_id}/webhook": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Install Wazzup Webhook */
+    put: operations["install_wazzup_webhook_api_v1_channels_wazzup_accounts__account_id__webhook_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/channels/telegram-premium/requests": {
     parameters: {
       query?: never;
@@ -1704,6 +1809,23 @@ export interface paths {
     put?: never;
     /** Reconnect Channel */
     post: operations["reconnect_channel_api_v1_channels__channel_id__reconnect_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/channels/{channel_id}/wazzup/reconnect": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Reconnect Wazzup Channel */
+    post: operations["reconnect_wazzup_channel_api_v1_channels__channel_id__wazzup_reconnect_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -2052,7 +2174,8 @@ export interface paths {
     get: operations["get_conversation_api_v1_conversations__conversation_id__get"];
     put?: never;
     post?: never;
-    delete?: never;
+    /** Remove Conversation */
+    delete: operations["remove_conversation_api_v1_conversations__conversation_id__delete"];
     options?: never;
     head?: never;
     patch?: never;
@@ -3649,7 +3772,12 @@ export interface components {
        * Provider
        * @enum {string}
        */
-      provider: "telegram_bot" | "vk_community" | "hh" | "telegram_premium";
+      provider:
+        | "telegram_bot"
+        | "vk_community"
+        | "hh"
+        | "telegram_premium"
+        | "whatsapp_wazzup";
       /** External Id */
       external_id: string;
       /** Name */
@@ -3674,6 +3802,8 @@ export interface components {
        * Format: date-time
        */
       created_at: string;
+      /** Wazzup Account Id */
+      wazzup_account_id?: string | null;
     };
     /** ChannelReconnect */
     ChannelReconnect: {
@@ -3949,6 +4079,9 @@ export interface components {
       delivery_status: string | null;
       /** Delivery Error Code */
       delivery_error_code: string | null;
+      /** Provider Delivery Status */
+      provider_delivery_status?:
+        ("accepted" | "sent" | "delivered" | "read" | "error") | null;
       /**
        * Occurred At
        * Format: date-time
@@ -4290,7 +4423,11 @@ export interface components {
        * Provider
        * @enum {string}
        */
-      provider: "telegram_bot" | "vk_community";
+      provider:
+        | "telegram_bot"
+        | "vk_community"
+        | "whatsapp_wazzup"
+        | "telegram_premium";
       /** Reply Window Seconds */
       reply_window_seconds: number | null;
     };
@@ -4304,7 +4441,9 @@ export interface components {
       /** Enabled */
       enabled: boolean;
       /** Channels */
-      channels: ("telegram_bot" | "vk_community")[];
+      channels: (
+        "telegram_bot" | "vk_community" | "whatsapp_wazzup" | "telegram_premium"
+      )[];
       /** Steps */
       steps: components["schemas"]["FollowUpStep"][];
       sending_window: components["schemas"]["FollowUpSendingWindow"];
@@ -6051,6 +6190,81 @@ export interface components {
       input?: unknown;
       /** Context */
       ctx?: Record<string, never>;
+    };
+    /** WazzupAccountChannelsRead */
+    WazzupAccountChannelsRead: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Is Active */
+      is_active: boolean;
+      /** Channels */
+      channels: components["schemas"]["WazzupChannelRead"][];
+    };
+    /** WazzupAccountCreate */
+    WazzupAccountCreate: {
+      /**
+       * Api Key
+       * Format: password
+       */
+      api_key: string;
+      /** Name */
+      name: string;
+    };
+    /** WazzupAccountRead */
+    WazzupAccountRead: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Is Active */
+      is_active: boolean;
+    };
+    /** WazzupApiKey */
+    WazzupApiKey: {
+      /**
+       * Api Key
+       * Format: password
+       */
+      api_key: string;
+    };
+    /** WazzupChannelAdd */
+    WazzupChannelAdd: {
+      /** Channel Id */
+      channel_id: string;
+    };
+    /** WazzupChannelRead */
+    WazzupChannelRead: {
+      /** Channel Id */
+      channel_id: string;
+      /** Plain Id */
+      plain_id: string | null;
+      /** State */
+      state: string;
+      /** Neira Channel Id */
+      neira_channel_id: string | null;
+    };
+    /** WazzupChannelSelection */
+    WazzupChannelSelection: {
+      /** Channel Ids */
+      channel_ids: string[];
     };
     /** WeeklyWorkingDay */
     WeeklyWorkingDay: {
@@ -9703,6 +9917,311 @@ export interface operations {
       };
     };
   };
+  list_wazzup_accounts_api_v1_channels_wazzup_accounts_get: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WazzupAccountRead"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_wazzup_account_api_v1_channels_wazzup_accounts_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["WazzupAccountCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WazzupAccountChannelsRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  check_wazzup_account_api_v1_channels_wazzup_accounts__account_id__check_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        account_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WazzupAccountRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_wazzup_channels_api_v1_channels_wazzup_accounts__account_id__channels_get: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        account_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WazzupAccountChannelsRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  save_wazzup_channels_api_v1_channels_wazzup_accounts__account_id__channels_put: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        account_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["WazzupChannelSelection"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WazzupAccountChannelsRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  add_wazzup_channel_api_v1_channels_wazzup_accounts__account_id__channels_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        account_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["WazzupChannelAdd"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WazzupAccountChannelsRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  replace_wazzup_api_key_api_v1_channels_wazzup_accounts__account_id__api_key_put: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        account_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["WazzupApiKey"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WazzupAccountChannelsRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_wazzup_account_api_v1_channels_wazzup_accounts__account_id__delete: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        account_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  install_wazzup_webhook_api_v1_channels_wazzup_accounts__account_id__webhook_put: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        account_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   create_telegram_premium_request_api_v1_channels_telegram_premium_requests_post: {
     parameters: {
       query?: never;
@@ -10090,6 +10609,39 @@ export interface operations {
         "application/json": components["schemas"]["ChannelReconnect"];
       };
     };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ChannelRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  reconnect_wazzup_channel_api_v1_channels__channel_id__wazzup_reconnect_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        channel_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
     responses: {
       /** @description Successful Response */
       200: {
@@ -11063,6 +11615,37 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["ConversationSummary"];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  remove_conversation_api_v1_conversations__conversation_id__delete: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        conversation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Validation Error */
       422: {

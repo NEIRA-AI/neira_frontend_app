@@ -38,7 +38,11 @@ function ChannelsPage() {
   const canManage =
     currentWorkspace?.role === "owner" || currentWorkspace?.role === "admin";
   const workspace = workspaceId ?? "";
-  const { notice, notify, dismiss } = useChannelNotice("deleteSuccess");
+  const { notice, notify, dismiss } = useChannelNotice(
+    "connectSuccess",
+    "deleteSuccess",
+    "wazzupDeleteSuccess",
+  );
   const [dialog, setDialog] = useState<DialogState>(null);
   const channelsQuery = useListChannels(workspace);
   const funnelsQuery = useListFunnels(workspace);
