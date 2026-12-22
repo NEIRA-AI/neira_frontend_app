@@ -40,7 +40,6 @@ export function SignUpForm() {
 
   return (
     <AuthScreen
-      back={{ to: ROUTES.SIGN_IN, state: signInState }}
       description={
         invitation
           ? t("invitation.signUpDescription", {
