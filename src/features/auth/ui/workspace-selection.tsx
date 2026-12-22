@@ -9,7 +9,7 @@ import { Input } from "@/shared/ui/input";
 import { workspaceDisplayName } from "@/shared/lib/workspace-display-name";
 
 import type { WorkspaceMembership } from "../api/auth-api";
-import { AuthPageHeading } from "./auth-page-heading";
+import { AuthScreen } from "./auth-screen";
 
 interface WorkspaceSelectionProps {
   workspaces: WorkspaceMembership[];
@@ -53,20 +53,18 @@ export function WorkspaceSelection({
   }
 
   return (
-    <div className="w-full max-w-md space-y-8">
-      <AuthPageHeading
-        description={
-          workspaces.length
-            ? t("workspaceSelect.description")
-            : t("workspaceSelect.emptyDescription")
-        }
-        title={
-          workspaces.length
-            ? t("workspaceSelect.title")
-            : t("workspaceSelect.emptyTitle")
-        }
-      />
-
+    <AuthScreen
+      description={
+        workspaces.length
+          ? t("workspaceSelect.description")
+          : t("workspaceSelect.emptyDescription")
+      }
+      title={
+        workspaces.length
+          ? t("workspaceSelect.title")
+          : t("workspaceSelect.emptyTitle")
+      }
+    >
       {workspaces.length > 0 ? (
         <ul className="space-y-3" aria-label={t("workspaceSelect.listLabel")}>
           {workspaces.map((workspace) => (
@@ -183,6 +181,6 @@ export function WorkspaceSelection({
       >
         {t("workspaceSelect.signOut")}
       </Button>
-    </div>
+    </AuthScreen>
   );
 }
