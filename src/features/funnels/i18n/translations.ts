@@ -2,6 +2,34 @@ import { statusAutomationTranslations } from "./status-automation-translations";
 
 const ru = {
   ...statusAutomationTranslations.ru,
+  amocrm: {
+    tab: "amoCRM",
+    loading: "Загружаем настройки amoCRM…",
+    loadError: "Не удалось загрузить настройки amoCRM.",
+    hint: "При переходе обращения на этот этап NEIRA переместит связанную сделку в выбранный этап amoCRM.",
+    tools: "Открыть инструменты",
+    notConnected: "Подключите аккаунт amoCRM в разделе «Инструменты».",
+    reconnect: "Переподключите аккаунт amoCRM в разделе «Инструменты».",
+    readOnly:
+      "Правило amoCRM можно менять из личного сеанса владельца рабочего пространства.",
+    pipelinesError: "Не удалось получить воронки amoCRM.",
+    pipelinesLoading: "Загружаем воронки amoCRM…",
+    pipeline: "Воронка amoCRM",
+    stage: "Этап amoCRM",
+    choosePipeline: "Выберите воронку",
+    chooseStage: "Выберите этап",
+    createOnEntry: "Создавать сделку для новых обращений",
+    createOnEntryHint:
+      "NEIRA создаёт сделку на выбранном этапе amoCRM и привязывает её к обращению. Для повторных обращений используется тот же контакт amoCRM.",
+    emptyPipelines: "В аккаунте amoCRM нет доступных воронок.",
+    destinationMissing: "Сохранённый этап недоступен. Выберите другой этап.",
+    remove: "Удалить правило",
+    removeConfirm: "Прекратить обновление сделок при переходе на этот этап?",
+    removeCreateConfirm:
+      "Прекратить создание сделок для новых обращений и обновление сделок при переходе на этот этап?",
+    saveError:
+      "Не удалось изменить правило amoCRM. Проверьте подключение и повторите попытку.",
+  },
   classificationInstructions: "Когда назначать этот статус (для AI)",
   classificationPlaceholder:
     "Например: клиент подтвердил интерес и спросил о стоимости или условиях покупки",
@@ -144,6 +172,34 @@ const ru = {
 
 const en = {
   ...statusAutomationTranslations.en,
+  amocrm: {
+    tab: "amoCRM",
+    loading: "Loading amoCRM settings…",
+    loadError: "Could not load amoCRM settings.",
+    hint: "When an inquiry moves to this stage, NEIRA moves its linked deal to the selected amoCRM stage.",
+    tools: "Open Tools",
+    notConnected: "Connect your amoCRM account in Tools.",
+    reconnect: "Reconnect your amoCRM account in Tools.",
+    readOnly: "Edit the amoCRM rule from the workspace owner’s own session.",
+    pipelinesError: "Could not load amoCRM pipelines.",
+    pipelinesLoading: "Loading amoCRM pipelines…",
+    pipeline: "amoCRM pipeline",
+    stage: "amoCRM stage",
+    choosePipeline: "Choose a pipeline",
+    chooseStage: "Choose a stage",
+    createOnEntry: "Create a deal for new inquiries",
+    createOnEntryHint:
+      "NEIRA creates a deal in the selected amoCRM stage and links it to the inquiry. Later inquiries reuse the same amoCRM contact.",
+    emptyPipelines: "There are no available pipelines in this amoCRM account.",
+    destinationMissing:
+      "The saved stage is unavailable. Choose a different stage.",
+    remove: "Remove rule",
+    removeConfirm: "Stop updating deals when inquiries move to this stage?",
+    removeCreateConfirm:
+      "Stop creating deals for new inquiries and updating deals when inquiries move to this stage?",
+    saveError:
+      "Could not change the amoCRM rule. Check the connection and try again.",
+  },
   classificationInstructions: "When to assign this status (for AI)",
   classificationPlaceholder:
     "For example: the client confirmed interest and asked about pricing or purchase terms",
@@ -281,6 +337,8 @@ const en = {
   close: "Close",
   readOnly: "Workspace owner permissions are required to edit funnels.",
   reorderError: "Could not reorder statuses.",
-} satisfies Record<keyof typeof ru, string>;
+} satisfies Record<Exclude<keyof typeof ru, "amocrm">, string> & {
+  amocrm: Record<keyof typeof ru.amocrm, string>;
+};
 
 export const funnelsTranslations = { ru, en } as const;

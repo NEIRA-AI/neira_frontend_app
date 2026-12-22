@@ -49,6 +49,7 @@ export const FUNNEL_STATUS_SECTIONS = [
   "general",
   "follow-up",
   "handoff",
+  "amocrm",
 ] as const;
 export type FunnelStatusSection = (typeof FUNNEL_STATUS_SECTIONS)[number];
 
