@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 
+import { AuthFieldError } from "./auth-message";
 import { VerificationCodeInput } from "./verification-code-input";
 
 const emailCodeId = "email-verification-code";
@@ -24,6 +25,7 @@ export function EmailCodeField({
   return (
     <div className="space-y-2">
       <VerificationCodeInput
+        appearance="filled"
         autoFocus={autoFocus}
         id={emailCodeId}
         invalid={Boolean(error)}
@@ -33,13 +35,7 @@ export function EmailCodeField({
         value={code}
       />
       {error && (
-        <p
-          className="text-center text-sm text-danger"
-          id={`${emailCodeId}-error`}
-          role="alert"
-        >
-          {error}
-        </p>
+        <AuthFieldError id={`${emailCodeId}-error`}>{error}</AuthFieldError>
       )}
     </div>
   );

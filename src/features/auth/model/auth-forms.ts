@@ -8,7 +8,12 @@ const email = z
   .max(254, "emailInvalid")
   .transform((value) => value.toLowerCase());
 
-const password = z.string().min(8, "passwordLength").max(128, "passwordLength");
+const password = z
+  .string()
+  .min(8, "passwordRules")
+  .max(128, "passwordRules")
+  .regex(/\p{L}/u, "passwordRules")
+  .regex(/\d/, "passwordRules");
 
 export const emailSchema = email;
 export const newPasswordSchema = password;
@@ -20,7 +25,6 @@ export const loginSchema = z.object({
 });
 
 export const registerSchema = z.object({
-  name: z.string().trim().min(2, "nameLength").max(120, "nameLength"),
   email,
   telegram: z
     .string()
@@ -40,8 +44,7 @@ const validationKeys = {
   emailRequired: "validation.emailRequired",
   emailInvalid: "validation.emailInvalid",
   passwordRequired: "validation.passwordRequired",
-  passwordLength: "validation.passwordLength",
-  nameLength: "validation.nameLength",
+  passwordRules: "validation.passwordRules",
   telegramInvalid: "validation.telegramInvalid",
   consentRequired: "validation.consentRequired",
 } as const;
