@@ -6,8 +6,10 @@ import { useSearchParams } from "react-router";
 import { useAuth } from "@/features/auth";
 import { Button } from "@/shared/ui/button";
 
+import { amoCrmToolId } from "./api/amocrm-api";
 import { googleCalendarOAuthOutcome } from "./api/tools-api";
 import { useToolCatalog } from "./model/use-tool-catalog";
+import { AmoCrmConnectionPanel } from "./ui/amocrm-connection-panel";
 import { GoogleCalendarConnectionPanel } from "./ui/google-calendar-connection-panel";
 import { ToolDetailsDrawer } from "./ui/tool-details-drawer";
 import { ToolIcon } from "./ui/tool-icon";
@@ -22,8 +24,16 @@ export function Component() {
   const [selectedToolId, setSelectedToolId] = useState<string | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const oauthOutcome = googleCalendarOAuthOutcome(searchParams, workspaceId);
+  const amoCrmStatus = searchParams.get("amocrm_oauth");
+  const returnedWorkspaceId = searchParams.get("workspace_id");
+  const amoCrmOutcome =
+    (amoCrmStatus === "connected" || amoCrmStatus === "error") &&
+    (!returnedWorkspaceId || returnedWorkspaceId === workspaceId)
+      ? amoCrmStatus
+      : undefined;
   const activeToolId =
-    selectedToolId ?? (oauthOutcome ? googleCalendarId : null);
+    selectedToolId ??
+    (amoCrmOutcome ? amoCrmToolId : oauthOutcome ? googleCalendarId : null);
   const selectedTool = catalog.data?.find((tool) => tool.id === activeToolId);
   const role = workspaces.find(
     (workspace) => workspace.id === workspaceId,
@@ -33,9 +43,13 @@ export function Component() {
 
   function closeTool() {
     setSelectedToolId(null);
-    if (searchParams.has("google_calendar")) {
+    if (
+      searchParams.has("google_calendar") ||
+      searchParams.has("amocrm_oauth")
+    ) {
       const params = new URLSearchParams(searchParams);
       params.delete("google_calendar");
+      params.delete("amocrm_oauth");
       params.delete("workspace_id");
       setSearchParams(params, { replace: true });
     }
@@ -104,6 +118,18 @@ export function Component() {
       </div>
       {selectedTool && (
         <ToolDetailsDrawer onClose={closeTool} tool={selectedTool}>
+          {selectedTool.id === amoCrmToolId &&
+            (canManage && workspaceId ? (
+              <AmoCrmConnectionPanel
+                key={`${workspaceId}:${amoCrmOutcome ?? ""}`}
+                oauthOutcome={amoCrmOutcome}
+                workspaceId={workspaceId}
+              />
+            ) : (
+              <p className="text-sm leading-6 text-muted-strong">
+                {t(user?.impersonation ? "amocrm.impersonation" : "readOnly")}
+              </p>
+            ))}
           {selectedTool.id === googleCalendarId &&
             (canManage && workspaceId ? (
               <GoogleCalendarConnectionPanel

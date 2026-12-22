@@ -23,6 +23,7 @@ import { useContact } from "./model/use-contact";
 import { useContactInquiries } from "./model/use-contact-inquiries";
 import { useTargetedContactInquiry } from "./model/use-targeted-contact-inquiry";
 import { ContactAvatar } from "./ui/contact-avatar";
+import { InquiryAmoCrmPanel } from "./ui/inquiry-amocrm-panel";
 
 type IdentityView = ContactDetail["identities"][number];
 
@@ -225,7 +226,7 @@ function ContactPage() {
   const { contactId } = useParams<"contactId">();
   const location = useLocation();
   const scrolledToInquiryRef = useRef<string | null>(null);
-  const { workspaceId, workspaces } = useAuth();
+  const { user, workspaceId, workspaces } = useAuth();
   const workspace = workspaceId ?? "";
   const role = workspaces.find((item) => item.id === workspaceId)?.role;
   const canWriteNotes =
@@ -549,6 +550,12 @@ function ContactPage() {
                     <InquiryNotes
                       canWrite={canWriteNotes}
                       inquiryId={inquiry.id}
+                      workspaceId={workspace}
+                    />
+                    <InquiryAmoCrmPanel
+                      canWrite={canWriteNotes && !user?.impersonation}
+                      inquiryId={inquiry.id}
+                      key={`${workspace}:${inquiry.id}:amocrm`}
                       workspaceId={workspace}
                     />
                   </li>

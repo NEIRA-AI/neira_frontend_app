@@ -29,6 +29,7 @@ import type {
   StatusRead,
   UpdateStatusInput,
 } from "../api/funnels-api";
+import { useAmoCrmRule } from "../model/use-amocrm-rule";
 import { useCreateStatus } from "../model/use-create-status";
 import { useMakeEntryStatus } from "../model/use-make-entry-status";
 import { useReorderStatuses } from "../model/use-reorder-statuses";
@@ -39,6 +40,7 @@ import { useUpdateStatus } from "../model/use-update-status";
 import { DeleteStatusDialog } from "./delete-status-dialog";
 import { FunnelDialog } from "./funnel-dialog";
 import { FunnelStatusList } from "./funnel-status-list";
+import { StatusAmoCrmForm } from "./status-amocrm-form";
 import { StatusFollowUpForm } from "./status-follow-up-form";
 import { StatusGeneralForm } from "./status-general-form";
 import { StatusHandoffForm } from "./status-handoff-form";
@@ -47,6 +49,7 @@ const sectionLabels = {
   general: "statusGeneralTab",
   "follow-up": "statusFollowUpTab",
   handoff: "statusHandoffTab",
+  amocrm: "amocrm.tab",
 } as const satisfies Record<FunnelStatusSection, string>;
 
 const editableStatusFields = [
@@ -57,12 +60,14 @@ const editableStatusFields = [
 ] as const satisfies readonly (keyof UpdateStatusInput)[];
 
 export function FunnelSettingsEditor({
+  canConfigureAmoCrm,
   funnel,
   status,
   section,
   workspaceId,
   workspaceTimezone,
 }: {
+  canConfigureAmoCrm: boolean;
   funnel: FunnelRead;
   status: StatusRead;
   section: FunnelStatusSection;
@@ -96,6 +101,13 @@ export function FunnelSettingsEditor({
     statusId: status.id,
     workspaceId,
   });
+  const crm = useAmoCrmRule({
+    active: section === "amocrm" && canConfigureAmoCrm,
+    funnelId: funnel.id,
+    isEntry: status.is_entry,
+    statusId: status.id,
+    workspaceId,
+  });
   const busy =
     saveStatus.isPending ||
     create.isPending ||
@@ -119,13 +131,19 @@ export function FunnelSettingsEditor({
       sameFunnel && (next?.statusId ?? funnel.statuses[0]?.id) === status.id;
     return (
       (nameDirty && !sameFunnel) ||
-      ((statusDirty || handoff.dirty || followUp.dirty) &&
+      ((statusDirty || handoff.dirty || followUp.dirty || crm.dirty) &&
         !sameStatus &&
         removedStatusId.current !== status.id)
     );
   });
   useBeforeUnload((event) => {
-    if (nameDirty || statusDirty || handoff.dirty || followUp.dirty)
+    if (
+      nameDirty ||
+      statusDirty ||
+      handoff.dirty ||
+      followUp.dirty ||
+      crm.dirty
+    )
       event.preventDefault();
   });
 
@@ -410,6 +428,15 @@ export function FunnelSettingsEditor({
             <div hidden={section !== "handoff"}>
               <StatusHandoffForm handoff={handoff} stageName={status.name} />
             </div>
+            <div hidden={section !== "amocrm"}>
+              {canConfigureAmoCrm ? (
+                <StatusAmoCrmForm isEntry={status.is_entry} mapping={crm} />
+              ) : (
+                <p className="px-4 py-5 text-sm text-ink-70 sm:px-6">
+                  {t("amocrm.readOnly")}
+                </p>
+              )}
+            </div>
           </Card>
         </div>
       </div>
@@ -431,6 +458,7 @@ export function FunnelSettingsEditor({
               setStatusDraft(undefined);
               followUp.reset();
               handoff.reset();
+              crm.reset();
               void navigate(settingsPath, { replace: true });
             }
           }}
@@ -454,6 +482,7 @@ export function FunnelSettingsEditor({
                 setStatusDraft(undefined);
                 followUp.reset();
                 handoff.reset();
+                crm.reset();
                 blocker.proceed();
               }}
               variant="danger"

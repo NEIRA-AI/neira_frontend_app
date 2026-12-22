@@ -1152,6 +1152,96 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/tools/amocrm/connection": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Connection */
+    get: operations["read_connection_api_v1_tools_amocrm_connection_get"];
+    put?: never;
+    post?: never;
+    /** Disconnect */
+    delete: operations["disconnect_api_v1_tools_amocrm_connection_delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/tools/amocrm/pipelines": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Pipelines */
+    get: operations["read_pipelines_api_v1_tools_amocrm_pipelines_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/tools/amocrm/oauth/start": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Start Oauth */
+    post: operations["start_oauth_api_v1_tools_amocrm_oauth_start_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/tools/amocrm/rules/{funnel_id}/{status_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Rule */
+    get: operations["get_rule_api_v1_tools_amocrm_rules__funnel_id___status_id__get"];
+    /** Put Rule */
+    put: operations["put_rule_api_v1_tools_amocrm_rules__funnel_id___status_id__put"];
+    post?: never;
+    /** Delete Rule */
+    delete: operations["delete_rule_api_v1_tools_amocrm_rules__funnel_id___status_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/tools/amocrm/links/{inquiry_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Link */
+    get: operations["get_link_api_v1_tools_amocrm_links__inquiry_id__get"];
+    /** Put Link */
+    put: operations["put_link_api_v1_tools_amocrm_links__inquiry_id__put"];
+    post?: never;
+    /** Delete Link */
+    delete: operations["delete_link_api_v1_tools_amocrm_links__inquiry_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/tools/google-calendar": {
     parameters: {
       query?: never;
@@ -3372,6 +3462,92 @@ export interface components {
       special_dates?: components["schemas"]["SpecialWorkingDates"][];
       /** Expected Revision */
       expected_revision: number;
+    };
+    /** AmoCRMAccountRead */
+    AmoCRMAccountRead: {
+      /** Id */
+      id: number;
+      /** Name */
+      name: string;
+      /** Subdomain */
+      subdomain: string;
+    };
+    /** AmoCRMConnectionRead */
+    AmoCRMConnectionRead: {
+      /** Configured */
+      configured: boolean;
+      account?: components["schemas"]["AmoCRMAccountRead"] | null;
+      /**
+       * Reconnect Required
+       * @default false
+       */
+      reconnect_required: boolean;
+    };
+    /** AmoCRMLeadRead */
+    AmoCRMLeadRead: {
+      /** Lead Id */
+      lead_id: number;
+      /** Url */
+      url: string;
+      /** Last Delivery Status */
+      last_delivery_status: ("pending" | "sent" | "failed") | null;
+    };
+    /** AmoCRMLeadTarget */
+    AmoCRMLeadTarget: {
+      /** Lead Id */
+      lead_id: number;
+    };
+    /** AmoCRMLinkRead */
+    AmoCRMLinkRead: {
+      link: components["schemas"]["AmoCRMLeadRead"] | null;
+      /** Creation Status */
+      creation_status?: ("pending" | "failed" | "uncertain") | null;
+    };
+    /** AmoCRMOAuthStartRead */
+    AmoCRMOAuthStartRead: {
+      /** State */
+      state: string;
+      /** Redirect Uri */
+      redirect_uri: string;
+      /** Secrets Uri */
+      secrets_uri: string;
+    };
+    /** AmoCRMPipelineRead */
+    AmoCRMPipelineRead: {
+      /** Id */
+      id: number;
+      /** Name */
+      name: string;
+      /** Statuses */
+      statuses: components["schemas"]["AmoCRMStatusRead"][];
+    };
+    /** AmoCRMPipelinesRead */
+    AmoCRMPipelinesRead: {
+      /** Pipelines */
+      pipelines: components["schemas"]["AmoCRMPipelineRead"][];
+    };
+    /** AmoCRMRuleRead */
+    AmoCRMRuleRead: {
+      rule: components["schemas"]["AmoCRMStageTarget"] | null;
+    };
+    /** AmoCRMStageTarget */
+    AmoCRMStageTarget: {
+      /** Pipeline Id */
+      pipeline_id: number;
+      /** Status Id */
+      status_id: number;
+      /**
+       * Create On Entry
+       * @default false
+       */
+      create_on_entry: boolean;
+    };
+    /** AmoCRMStatusRead */
+    AmoCRMStatusRead: {
+      /** Id */
+      id: number;
+      /** Name */
+      name: string;
     };
     /** AvatarResponse */
     AvatarResponse: {
@@ -8892,6 +9068,333 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["ToolCatalogRead"][];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  read_connection_api_v1_tools_amocrm_connection_get: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AmoCRMConnectionRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  disconnect_api_v1_tools_amocrm_connection_delete: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  read_pipelines_api_v1_tools_amocrm_pipelines_get: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AmoCRMPipelinesRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  start_oauth_api_v1_tools_amocrm_oauth_start_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AmoCRMOAuthStartRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_rule_api_v1_tools_amocrm_rules__funnel_id___status_id__get: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        funnel_id: string;
+        status_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AmoCRMRuleRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  put_rule_api_v1_tools_amocrm_rules__funnel_id___status_id__put: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        funnel_id: string;
+        status_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AmoCRMStageTarget"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AmoCRMRuleRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_rule_api_v1_tools_amocrm_rules__funnel_id___status_id__delete: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        funnel_id: string;
+        status_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_link_api_v1_tools_amocrm_links__inquiry_id__get: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        inquiry_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AmoCRMLinkRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  put_link_api_v1_tools_amocrm_links__inquiry_id__put: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        inquiry_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AmoCRMLeadTarget"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AmoCRMLinkRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_link_api_v1_tools_amocrm_links__inquiry_id__delete: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        inquiry_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Validation Error */
       422: {

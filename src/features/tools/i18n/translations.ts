@@ -1,6 +1,6 @@
 const ru = {
   title: "Инструменты",
-  description: "Возможности и интеграции, которые можно подключить к агентам.",
+  description: "Интеграции рабочего пространства и возможности для агентов.",
   actionsCount: "Действий: {{count}}",
   viewDetails: "Подробнее об инструменте «{{name}}»",
   loading: "Загружаем инструменты…",
@@ -45,6 +45,50 @@ const ru = {
     "Этот инструмент пока нельзя подключить. Проверьте его подключение в разделе «Инструменты».",
   catalog: "Открыть каталог инструментов",
   readOnly: "Настраивать инструменты могут владелец и администратор аккаунта.",
+  amocrm: {
+    account: "Аккаунт amoCRM",
+    cancel: "Отмена",
+    connect: "Подключить amoCRM",
+    connectHint: "Подключите аккаунт с правами администратора amoCRM.",
+    connected: "Подключён",
+    disconnected: "Не подключён",
+    disconnect: "Отключить",
+    disconnectConfirm:
+      "Отключить обновление сделок для этого рабочего пространства?",
+    disconnectError: "Не удалось отключить amoCRM. Попробуйте ещё раз.",
+    disconnecting: "Отключаем…",
+    impersonation:
+      "Подключение amoCRM доступно из личного сеанса владельца или администратора.",
+    loadError: "Не удалось проверить подключение amoCRM.",
+    loading: "Проверяем подключение…",
+    linkDeal: "Привяжите сделку к обращению",
+    linkDealHint: "Откройте карточку обращения и укажите ID сделки.",
+    mapStages: "Сопоставьте этапы воронки",
+    mapStagesHint:
+      "Откройте настройки этапа NEIRA и выберите воронку и этап amoCRM.",
+    needsReconnect: "Нужно переподключить",
+    notConfigured: "Не настроено",
+    oauth_blocked:
+      "Разрешите всплывающие окна для кабинета и нажмите «Подключить» ещё раз.",
+    oauth_cancelled: "Окно авторизации закрыто. Подключение можно повторить.",
+    oauth_denied: "Доступ к amoCRM отклонён. Подключение можно повторить.",
+    oauth_failed: "Не удалось открыть авторизацию amoCRM. Попробуйте ещё раз.",
+    oauth_starting: "Готовим подключение…",
+    oauth_waiting:
+      "Выберите аккаунт и подтвердите доступ в открывшемся окне amoCRM.",
+    oauthError:
+      "Не удалось завершить подключение. Проверьте права администратора amoCRM и попробуйте ещё раз.",
+    oauthSuccess: "Подключение к amoCRM выполнено.",
+    openAccount: "Открыть amoCRM",
+    opening: "Подключаем…",
+    reconnect: "Переподключить amoCRM",
+    reconnectHint: "Выберите тот же аккаунт amoCRM, чтобы восстановить доступ.",
+    setup: "Настройка передачи сделок",
+    statusUnknown: "Статус неизвестен",
+    subdomain: "{{subdomain}}.amocrm.ru",
+    unavailable:
+      "Для подключения нужен публичный HTTPS-адрес кабинета. Интеграция включается в настройках сервера NEIRA.",
+  },
   googleCalendar: {
     instructionReason:
       "Если вы называете здесь конкретную причину, почему времени нет, — не забудьте обновить текст при изменении расписания.",
@@ -203,7 +247,7 @@ const ru = {
 
 const en = {
   title: "Tools",
-  description: "Capabilities and integrations you can connect to your agents.",
+  description: "Workspace integrations and capabilities for your agents.",
   actionsCount: "Actions: {{count}}",
   viewDetails: "View details about {{name}}",
   loading: "Loading tools…",
@@ -248,6 +292,48 @@ const en = {
     "This tool is not ready to connect. Check its connection on the Tools page.",
   catalog: "Open the tool catalog",
   readOnly: "Only the account owner and administrators can configure tools.",
+  amocrm: {
+    account: "amoCRM account",
+    cancel: "Cancel",
+    connect: "Connect amoCRM",
+    connectHint: "Connect as an amoCRM account administrator.",
+    connected: "Connected",
+    disconnected: "Not connected",
+    disconnect: "Disconnect",
+    disconnectConfirm: "Stop updating deals for this workspace?",
+    disconnectError: "Could not disconnect amoCRM. Try again.",
+    disconnecting: "Disconnecting…",
+    impersonation:
+      "Connect amoCRM from a workspace owner or administrator’s own session.",
+    loadError: "Could not check the amoCRM connection.",
+    loading: "Checking the connection…",
+    linkDeal: "Link a deal to an inquiry",
+    linkDealHint: "Open the inquiry and enter the deal ID.",
+    mapStages: "Map pipeline stages",
+    mapStagesHint:
+      "Open a NEIRA stage's settings and choose its amoCRM pipeline and stage.",
+    needsReconnect: "Reconnect required",
+    notConfigured: "Not configured",
+    oauth_blocked: "Allow pop-ups for this site and select Connect again.",
+    oauth_cancelled:
+      "The authorization window was closed. You can try connecting again.",
+    oauth_denied: "Access to amoCRM was denied. You can try connecting again.",
+    oauth_failed: "Could not open amoCRM authorization. Try again.",
+    oauth_starting: "Preparing the connection…",
+    oauth_waiting: "Choose your account and grant access in the amoCRM window.",
+    oauthError:
+      "Could not complete the connection. Check your amoCRM administrator permissions and try again.",
+    oauthSuccess: "amoCRM is connected.",
+    openAccount: "Open amoCRM",
+    opening: "Connecting…",
+    reconnect: "Reconnect amoCRM",
+    reconnectHint: "Select the same amoCRM account to restore access.",
+    setup: "Deal synchronization setup",
+    statusUnknown: "Status unknown",
+    subdomain: "{{subdomain}}.amocrm.ru",
+    unavailable:
+      "Connecting requires a public HTTPS address for the dashboard. Enable the integration in NEIRA server settings.",
+  },
   googleCalendar: {
     instructionReason:
       "If you state a specific reason why no time is available, remember to update the text when the schedule changes.",
