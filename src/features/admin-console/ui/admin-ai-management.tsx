@@ -1,7 +1,5 @@
-import { Boxes, GitPullRequest } from "lucide-react";
 import { useEffect, useRef, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useSearchParams } from "react-router";
 
 import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui/button";
@@ -15,11 +13,6 @@ import { AIDefaultsForm } from "./ai-defaults-form";
 import { AIModelCatalog } from "./ai-model-catalog";
 import { AIModelReplacement } from "./ai-model-replacement";
 
-const sections = [
-  { name: "replies", label: "agentSettingsNavigation", icon: Boxes },
-  { name: "classification", label: "judgeNavigation", icon: GitPullRequest },
-] as const;
-
 const agentTabs = [
   { name: "replies", label: "agentParametersTab" },
   { name: "replacement", label: "replacement" },
@@ -28,20 +21,23 @@ const agentTabs = [
 type AgentTab = (typeof agentTabs)[number]["name"];
 
 export function AdminAIManagement({
+  active,
+  section,
   userId,
   onLock,
+  onSelectTab,
 }: {
+  active: boolean;
+  section: string | null;
   userId: string;
   onLock: () => void;
+  onSelectTab: (tab: AgentTab) => void;
 }) {
   const { t } = useTranslation("adminConsole");
-  const settings = useAISettings(userId);
-  const catalog = useAICatalog(userId);
-  const [search, setSearch] = useSearchParams();
-  const sectionName = search.get("section");
-  const isClassification = sectionName === "classification";
-  const activeSection = isClassification ? "classification" : "replies";
-  const activeTab = sectionName === "replacement" ? "replacement" : "replies";
+  const settings = useAISettings(userId, active);
+  const catalog = useAICatalog(userId, active);
+  const isClassification = section === "classification";
+  const activeTab = section === "replacement" ? "replacement" : "replies";
   const repliesTab = useRef<HTMLButtonElement>(null);
   const replacementTab = useRef<HTMLButtonElement>(null);
   const catalogSection = useRef<HTMLDivElement>(null);
@@ -53,21 +49,13 @@ export function AdminAIManagement({
   }, [lock, onLock]);
 
   useEffect(() => {
-    if (ready && !lock && sectionName === "catalog") {
+    if (ready && !lock && section === "catalog") {
       catalogSection.current?.scrollIntoView();
     }
-  }, [lock, ready, sectionName]);
-
-  function sectionSearch(name: AgentTab | "classification") {
-    const next = new URLSearchParams(search);
-    if (name === "replies") next.delete("section");
-    else next.set("section", name);
-    return next;
-  }
+  }, [lock, ready, section]);
 
   function selectTab(tab: AgentTab) {
-    if (tab !== activeTab)
-      setSearch(sectionSearch(tab), { preventScrollReset: true });
+    if (tab !== activeTab) onSelectTab(tab);
   }
 
   function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
@@ -96,6 +84,7 @@ export function AdminAIManagement({
   if (lock) return null;
 
   if (!settings.data || !catalog.data) {
+    if (!active) return null;
     const failed = settings.isError || catalog.isError;
     return (
       <Card className="space-y-3 p-5 sm:p-6">
@@ -124,29 +113,8 @@ export function AdminAIManagement({
   const replyModels = models.filter(isReplyCatalogModel);
 
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-6">
-      <nav
-        aria-label={t("ai.section")}
-        className="grid grid-cols-2 gap-1 rounded-xl bg-subtle p-1.5 lg:sticky lg:top-5 lg:grid-cols-1"
-      >
-        {sections.map(({ name, label, icon: Icon }) => (
-          <Link
-            aria-current={activeSection === name ? "page" : undefined}
-            className={cn(
-              "flex min-h-11 items-center gap-2 rounded-lg px-2.5 py-2 text-sm leading-5 outline-none focus-visible:ring-2 focus-visible:ring-brand lg:px-3",
-              activeSection === name
-                ? "bg-surface font-semibold text-brand-strong"
-                : "text-ink hover:bg-surface/75",
-            )}
-            key={name}
-            to={{ search: sectionSearch(name).toString() }}
-          >
-            <Icon aria-hidden="true" className="size-4 shrink-0" />
-            {t(`ai.${label}`)}
-          </Link>
-        ))}
-      </nav>
-      <div className="min-w-0 space-y-4">
+    <div className="min-w-0" hidden={!active}>
+      <div className="space-y-4">
         {(settings.isError || catalog.isError) && (
           <div
             className="flex flex-wrap items-center gap-2 text-sm text-danger"
