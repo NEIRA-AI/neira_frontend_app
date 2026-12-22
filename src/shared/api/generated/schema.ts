@@ -1473,23 +1473,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/api/v1/billing/trial": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Activate Trial */
-    post: operations["activate_trial_api_v1_billing_trial_post"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/api/v1/billing/quote": {
     parameters: {
       query?: never;
@@ -2771,6 +2754,108 @@ export interface paths {
     patch: operations["update_note_api_v1_notes__note_id__patch"];
     trace?: never;
   };
+  "/api/v1/onboarding/current": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Current */
+    get: operations["read_current_api_v1_onboarding_current_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/onboarding": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Start Onboarding */
+    post: operations["start_onboarding_api_v1_onboarding_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/onboarding/{onboarding_id}/source": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update Source */
+    patch: operations["update_source_api_v1_onboarding__onboarding_id__source_patch"];
+    trace?: never;
+  };
+  "/api/v1/onboarding/{onboarding_id}/business": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Save Business */
+    patch: operations["save_business_api_v1_onboarding__onboarding_id__business_patch"];
+    trace?: never;
+  };
+  "/api/v1/onboarding/{onboarding_id}/complete": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Complete Onboarding */
+    post: operations["complete_onboarding_api_v1_onboarding__onboarding_id__complete_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/onboarding/cancel": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Cancel Onboarding */
+    post: operations["cancel_onboarding_api_v1_onboarding_cancel_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/events/state": {
     parameters: {
       query?: never;
@@ -3356,6 +3441,12 @@ export interface components {
       /** Completed At */
       completed_at: string | null;
     };
+    /**
+     * AgentSpecification
+     * @enum {string}
+     */
+    AgentSpecification:
+      "bid_collector" | "booking" | "seller" | "consultant" | "estimator";
     /** AgentTimelineEvent */
     AgentTimelineEvent: {
       /**
@@ -3574,12 +3665,6 @@ export interface components {
       contacts_expires_at: string | null;
       /** Trial Granted At */
       trial_granted_at: string | null;
-      /** Trial Available */
-      trial_available: boolean;
-      /** Trial Contacts */
-      trial_contacts: number;
-      /** Trial Days */
-      trial_days: number;
       /** Yookassa Available */
       yookassa_available: boolean;
       /** Robokassa Available */
@@ -3755,6 +3840,54 @@ export interface components {
     Body_upload_avatar_api_v1_auth_me_avatar_post: {
       /** File */
       file: string;
+    };
+    /** BusinessMetadata */
+    BusinessMetadata: {
+      stage_1?: components["schemas"]["BusinessStage1"] | null;
+      stage_2?: components["schemas"]["BusinessStage2"] | null;
+      stage_3?: components["schemas"]["OnboardingCompleteRequest"] | null;
+    };
+    /** BusinessProfile */
+    BusinessProfile: {
+      /**
+       * About Company
+       * @default
+       */
+      about_company: string;
+      /**
+       * Goods And Services
+       * @default
+       */
+      goods_and_services: string;
+      /**
+       * Benefits
+       * @default
+       */
+      benefits: string;
+    };
+    /** BusinessStage1 */
+    BusinessStage1: {
+      /** Agent Specifications */
+      agent_specifications?: components["schemas"]["AgentSpecification"][];
+    };
+    /** BusinessStage2 */
+    BusinessStage2: {
+      /** About Company */
+      about_company: string;
+      /** Goods And Services */
+      goods_and_services: string;
+      /**
+       * Benefits
+       * @default
+       */
+      benefits: string;
+      /**
+       * Number Of Employees
+       * @default not_specified
+       */
+      number_of_employees: string;
+      /** Questions And Answers */
+      questions_and_answers?: string | null;
     };
     /** CatalogModelRead */
     CatalogModelRead: {
@@ -4096,6 +4229,16 @@ export interface components {
       /** Probability */
       probability: number;
     };
+    /**
+     * ClientAddressing
+     * @enum {string}
+     */
+    ClientAddressing: "informal" | "formal";
+    /**
+     * CommunicationTone
+     * @enum {string}
+     */
+    CommunicationTone: "friendly" | "business";
     /** ContactConversationRead */
     ContactConversationRead: {
       /** Provider */
@@ -5654,6 +5797,106 @@ export interface components {
       display_name: string | null;
       pending: components["schemas"]["NotificationTelegramPending"] | null;
     };
+    /** OnboardingAgentRead */
+    OnboardingAgentRead: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+    };
+    /** OnboardingBusinessRequest */
+    OnboardingBusinessRequest: {
+      /** About Company */
+      about_company: string;
+      /** Goods And Services */
+      goods_and_services: string;
+      /**
+       * Benefits
+       * @default
+       */
+      benefits: string;
+      /**
+       * Number Of Employees
+       * @default not_specified
+       */
+      number_of_employees: string;
+      /** Questions And Answers */
+      questions_and_answers?: string | null;
+    };
+    /** OnboardingCompleteRequest */
+    OnboardingCompleteRequest: {
+      /** Agent Name */
+      agent_name: string;
+      /** Agent Aim */
+      agent_aim: string;
+      client_addressing: components["schemas"]["ClientAddressing"];
+      communication_tone: components["schemas"]["CommunicationTone"];
+      /** Communication Language */
+      communication_language: string;
+    };
+    /** OnboardingCompletionRead */
+    OnboardingCompletionRead: {
+      onboarding: components["schemas"]["OnboardingSnapshot"];
+      agent: components["schemas"]["OnboardingAgentRead"];
+    };
+    /** OnboardingCurrentRead */
+    OnboardingCurrentRead: {
+      onboarding: components["schemas"]["OnboardingSnapshot"] | null;
+      /** Dismissed */
+      dismissed: boolean;
+      /** Offered */
+      offered: boolean;
+    };
+    /**
+     * OnboardingSnapshot
+     * @description Public state; never includes page bodies, prompts or generation state.
+     */
+    OnboardingSnapshot: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      stage: components["schemas"]["OnboardingStage"];
+      /** Site Url */
+      site_url: string | null;
+      site_profile: components["schemas"]["BusinessProfile"];
+      business_metadata: components["schemas"]["BusinessMetadata"];
+      /** Warnings */
+      warnings: string[];
+      /** Agent Id */
+      agent_id: string | null;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
+    /** OnboardingSourceRequest */
+    OnboardingSourceRequest: {
+      /** Site Url */
+      site_url: string | null;
+    };
+    /**
+     * OnboardingStage
+     * @enum {string}
+     */
+    OnboardingStage:
+      | "started"
+      | "site_profile_completed"
+      | "business_profile_completed"
+      | "agent_settings_completed"
+      | "completed";
+    /** OnboardingStartRequest */
+    OnboardingStartRequest: {
+      /** Site Url */
+      site_url?: string | null;
+      /** Agent Specifications */
+      agent_specifications: components["schemas"]["AgentSpecification"][];
+    };
     /** PasswordResetConfirmRequest */
     PasswordResetConfirmRequest: {
       /**
@@ -5771,6 +6014,32 @@ export interface components {
        * @default Europe/Moscow
        */
       timezone: string;
+      attribution?:
+        components["schemas"]["RegistrationAttributionInput"] | null;
+    };
+    /**
+     * RegistrationAttributionInput
+     * @description Marketing labels are best-effort: malformed values never block sign-up.
+     */
+    RegistrationAttributionInput: {
+      /** Referrer */
+      referrer?: string | null;
+      /** Site Referrer */
+      site_referrer?: string | null;
+      /** Utm Source */
+      utm_source?: string | null;
+      /** Utm Medium */
+      utm_medium?: string | null;
+      /** Utm Campaign */
+      utm_campaign?: string | null;
+      /** Utm Term */
+      utm_term?: string | null;
+      /** Utm Content */
+      utm_content?: string | null;
+      /** Ref */
+      ref?: string | null;
+      /** Yclid */
+      yclid?: string | null;
     };
     /** RegistrationPendingResponse */
     RegistrationPendingResponse: {
@@ -10197,37 +10466,6 @@ export interface operations {
       };
     };
   };
-  activate_trial_api_v1_billing_trial_post: {
-    parameters: {
-      query?: never;
-      header: {
-        "X-Neira-Workspace-Id": string;
-      };
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["BillingBalanceRead"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
   read_quote_api_v1_billing_quote_get: {
     parameters: {
       query: {
@@ -13465,6 +13703,214 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["NoteRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  read_current_api_v1_onboarding_current_get: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OnboardingCurrentRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  start_onboarding_api_v1_onboarding_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["OnboardingStartRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OnboardingSnapshot"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_source_api_v1_onboarding__onboarding_id__source_patch: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        onboarding_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["OnboardingSourceRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OnboardingSnapshot"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  save_business_api_v1_onboarding__onboarding_id__business_patch: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        onboarding_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["OnboardingBusinessRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OnboardingSnapshot"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  complete_onboarding_api_v1_onboarding__onboarding_id__complete_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        onboarding_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["OnboardingCompleteRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OnboardingCompletionRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  cancel_onboarding_api_v1_onboarding_cancel_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OnboardingCurrentRead"];
         };
       };
       /** @description Validation Error */

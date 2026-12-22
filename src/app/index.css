@@ -278,3 +278,161 @@ body {
     animation: none;
   }
 }
+
+/* Onboarding wizard: the dark palette of its design, independent of the app theme. */
+@theme {
+  --color-ob-surface: #1c1e2c;
+  --color-ob-field: #363848;
+  --color-ob-field-hover: #40424f;
+  --color-ob-disabled: #272836;
+  --color-ob-track: #313340;
+  --color-ob-line: #252634;
+  --color-ob-text: #f6f6f9;
+  --color-ob-muted: #acadb9;
+  --color-ob-subtle: #848590;
+  --color-ob-placeholder: #b4b5c2;
+  --color-ob-chat: #141119;
+}
+
+.ob-animate-fade-in {
+  animation: ob-fade-in 0.3s ease-in-out;
+}
+
+.ob-animate-scale-in {
+  animation: ob-scale-in 0.2s ease-out;
+}
+
+.ob-animate-gradient-shift {
+  background-size: 300% 300%;
+  animation: ob-gradient-shift 10s ease-in-out infinite;
+}
+
+.ob-animate-text-shimmer {
+  background: linear-gradient(
+      90deg,
+      rgb(255 255 255 / 0.5) 0%,
+      rgb(255 255 255 / 0.5) 40%,
+      #fff 50%,
+      rgb(255 255 255 / 0.5) 60%,
+      rgb(255 255 255 / 0.5) 100%
+    )
+    0 0 / 200% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: ob-text-shimmer 2s linear infinite;
+}
+
+.ob-animate-step-forward {
+  animation: ob-step-forward 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ob-animate-step-back {
+  animation: ob-step-back 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ob-animate-pop-in {
+  animation: ob-pop-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ob-animate-fade-up {
+  animation: ob-fade-up 300ms ease-out both;
+}
+
+.ob-animate-overlay-in {
+  animation: ob-fade-in 300ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ob-animate-gradient-shift,
+  .ob-animate-text-shimmer,
+  .ob-animate-step-forward,
+  .ob-animate-step-back,
+  .ob-animate-pop-in,
+  .ob-animate-fade-up,
+  .ob-animate-overlay-in {
+    animation: none;
+  }
+}
+
+@keyframes ob-step-forward {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes ob-step-back {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes ob-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ob-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ob-text-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@keyframes ob-gradient-shift {
+  0%,
+  100% {
+    background-position: 0% 0%;
+  }
+  50% {
+    background-position: 100% 100%;
+  }
+}
+
+@keyframes ob-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ob-scale-in {
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
