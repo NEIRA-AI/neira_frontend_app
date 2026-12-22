@@ -1,28 +1,45 @@
 const cooldownSeconds = 60;
 const storageKey = "neira.emailVerificationResend";
+const hourlyLimitPrefix = "hourly:";
 
-let lastCooldown: { email: string; deadline: number } | undefined;
+type ResendCooldown = { deadline: number; hourlyLimit: boolean };
 
-export function startEmailVerificationCooldown(email: string) {
-  const deadline = Date.now() + cooldownSeconds * 1000;
-  lastCooldown = { email, deadline };
+let lastCooldown: { email: string; cooldown: ResendCooldown } | undefined;
+
+export function startEmailVerificationCooldown(
+  email: string,
+  retryAfterSeconds = cooldownSeconds,
+  hourlyLimit = false,
+) {
+  const deadline = Date.now() + retryAfterSeconds * 1000;
+  const cooldown = { deadline, hourlyLimit };
+  lastCooldown = { email, cooldown };
   try {
-    sessionStorage.setItem(`${storageKey}:${email}`, String(deadline));
+    const stored = hourlyLimit
+      ? `${hourlyLimitPrefix}${deadline}`
+      : String(deadline);
+    sessionStorage.setItem(`${storageKey}:${email}`, stored);
   } catch {
-    // Keep the cooldown in memory if this tab cannot use session storage.
+    // The timer is still available in memory when storage is disabled.
   }
-  return deadline;
+  return cooldown;
 }
 
-export function readEmailVerificationDeadline(email: string) {
+export function readEmailVerificationCooldown(email: string) {
+  if (lastCooldown?.email === email) return lastCooldown.cooldown;
   try {
-    const deadline = Number(sessionStorage.getItem(`${storageKey}:${email}`));
-    return Number.isFinite(deadline) ? deadline : 0;
+    const stored = sessionStorage.getItem(`${storageKey}:${email}`);
+    if (!stored) return;
+    const hourlyLimit = stored.startsWith(hourlyLimitPrefix);
+    const deadline = Number(
+      hourlyLimit ? stored.slice(hourlyLimitPrefix.length) : stored,
+    );
+    if (Number.isFinite(deadline)) return { deadline, hourlyLimit };
   } catch {
-    return lastCooldown?.email === email ? lastCooldown.deadline : 0;
+    // Storage can be disabled or inaccessible in this tab.
   }
 }
 
-export function emailVerificationCooldownRemaining(deadline: number) {
+export function emailVerificationCooldownRemaining(deadline = 0) {
   return Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
 }

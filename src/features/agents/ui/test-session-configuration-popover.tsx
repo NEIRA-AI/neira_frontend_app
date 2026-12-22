@@ -16,7 +16,11 @@ import { MessageBufferingFields } from "./message-buffering-fields";
 import { TestToolSettings } from "./test-tool-settings";
 import { TestVariableValues } from "./test-variable-values";
 import { testPromptVariableValues } from "./test-prompt-variables";
-import type { ModelConfiguration } from "./model-configuration";
+import {
+  editableModelParameters,
+  type ModelConfiguration,
+  type ModelOption,
+} from "./model-configuration";
 import { testSessionError, testSessionErrorCode } from "./test-session-error";
 
 export type TestSandboxConfiguration = {
@@ -37,6 +41,7 @@ type SettingsProps = {
   };
   model: ModelConfiguration;
   modelLabel: string;
+  modelOption: ModelOption | undefined;
   disabled: boolean;
   onApply: (
     value: TestSandboxConfiguration,
@@ -55,6 +60,7 @@ function SettingsForm({
   prompt,
   model,
   modelLabel,
+  modelOption,
   workspaceId,
   revision,
   onApply,
@@ -91,9 +97,31 @@ function SettingsForm({
   const [error, setError] = useState<string | null>(null);
   const template = refreshPrompt ? prompt.savedTemplate : prompt.template;
   const variables = testPromptVariableValues(template, draft.variables);
+  const modelOverrides = editableModelParameters(modelOption).flatMap(
+    ({ name }) => {
+      const value = model.parameters[name];
+      return value == null
+        ? []
+        : [
+            t("modelConfiguration.parameterSummary", {
+              name: t(`modelConfiguration.parameters.${name}`),
+              value,
+            }),
+          ];
+    },
+  );
+  const reasoning = model.parameters.reasoning_effort;
+  if (reasoning && modelOption?.reasoning_efforts?.includes(reasoning))
+    modelOverrides.push(
+      t("modelConfiguration.reasoningSummary", {
+        name: t("modelConfiguration.parameters.reasoning_effort"),
+        value: t(`modelConfiguration.reasoningEfforts.${reasoning}`),
+      }),
+    );
   const available = (catalog.data ?? []).filter(
     (tool) =>
       tool.ready &&
+      tool.actions.length > 0 &&
       (!tool.requires_connection ||
         (tool.id === "google_calendar" && agentCalendar?.google_calendar)) &&
       !draft.tools.some((selection) => selection.tool_id === tool.id),
@@ -160,23 +188,11 @@ function SettingsForm({
             </span>
             <span>{modelLabel}</span>
           </div>
-          <p className="mt-1 break-words text-muted-strong">
-            {(
-              [
-                "temperature",
-                "top_p",
-                "frequency_penalty",
-                "presence_penalty",
-                "max_tokens",
-              ] as const
-            )
-              .filter((name) => model.parameters[name] != null)
-              .map(
-                (name) =>
-                  `${t(`modelConfiguration.parameters.${name}`)}: ${model.parameters[name]}`,
-              )
-              .join(" · ") || t("modelConfiguration.defaultsUsed")}
-          </p>
+          {!!modelOverrides.length && (
+            <p className="mt-1 break-words text-muted-strong">
+              {modelOverrides.join(" · ")}
+            </p>
+          )}
           <details className="group/prompt mt-2">
             <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between gap-3 rounded-lg text-muted-strong hover:text-brand focus-visible:outline-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden">
               <span>{t("testSessions.promptPreview")}</span>

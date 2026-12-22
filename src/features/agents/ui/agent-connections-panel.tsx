@@ -18,6 +18,7 @@ import { AgentChannelPicker } from "./agent-channel-picker";
 import { AgentChannelMenu } from "./agent-channel-menu";
 import { AgentLiveConfirmDialog } from "./agent-live-confirm-dialog";
 import { liveDate, liveErrorKey } from "./agent-live-labels";
+import { modelDisplayTitle } from "./model-configuration";
 
 export function AgentConnectionsPanel({
   agent,
@@ -65,11 +66,16 @@ export function AgentConnectionsPanel({
   const data = connections.data;
   const connected = data.channels.filter((row) => row.agent_id === agent.id);
   const publication = data.publication;
-  const model =
-    models.data?.models.find((row) => row.id === publication?.model_id)
-      ?.label ??
-    publication?.model_id ??
-    "—";
+  const effectiveModelId =
+    publication?.effective_model_id ?? publication?.model_id;
+  const effectiveModel = models.data?.models.find(
+    (row) => row.id === effectiveModelId,
+  );
+  const model = modelDisplayTitle(
+    publication?.model_label ?? effectiveModel?.label,
+    publication?.model_provider ?? effectiveModel?.provider,
+    effectiveModelId ?? "—",
+  );
   return (
     <div className="space-y-4">
       <section className="rounded-2xl border border-line bg-surface p-4 sm:p-6">
@@ -96,9 +102,16 @@ export function AgentConnectionsPanel({
                 : t("notPublished")}
             </p>
             {publication && (
-              <p className="mt-1 text-sm text-muted-strong">
-                {t("publicationModel", { model })}
-              </p>
+              <div className="mt-1 text-sm text-muted-strong">
+                <p>{t("publicationModel", { model })}</p>
+                {effectiveModelId !== publication.model_id && (
+                  <p className="mt-1 text-xs break-all text-muted">
+                    {t("publicationModelOriginal", {
+                      model: publication.model_id,
+                    })}
+                  </p>
+                )}
+              </div>
             )}
           </div>
         </div>
@@ -169,6 +182,8 @@ export function AgentConnectionsPanel({
         ) : (
           <ul className="mt-4 divide-y divide-line">
             {connected.map((channel) => {
+              const isTelegramPremium = channel.provider === "telegram_premium";
+              const available = channel.status === "active";
               const provider = channelProviders.find(
                 (row) => row.id === channel.provider,
               );
@@ -189,18 +204,19 @@ export function AgentConnectionsPanel({
                         src={provider.icon}
                       />
                     )}
-                    <span className="min-w-0 break-words text-sm font-medium hover:text-brand">
-                      {channel.name}
+                    <span className="min-w-0 break-words">
+                      <span className="block text-sm font-medium hover:text-brand">
+                        {channel.name}
+                      </span>
+                      {isTelegramPremium && available && (
+                        <span className="mt-1 block text-xs text-muted-strong">
+                          {t("premiumBindingHint")}
+                        </span>
+                      )}
                     </span>
                   </Link>
-                  <Badge
-                    tone={channel.status === "active" ? "success" : "warning"}
-                  >
-                    {t(
-                      channel.status === "active"
-                        ? "connected"
-                        : "channelUnavailable",
-                    )}
+                  <Badge tone={available ? "success" : "warning"}>
+                    {t(available ? "connected" : "channelUnavailable")}
                   </Badge>
                   {canManage && (
                     <AgentChannelMenu
@@ -233,7 +249,12 @@ export function AgentConnectionsPanel({
       {disconnectTarget && (
         <AgentLiveConfirmDialog
           title={t("disconnectTitle")}
-          description={t("disconnectHint", { name: disconnectTarget.name })}
+          description={t(
+            disconnectTarget.provider === "telegram_premium"
+              ? "premiumDisconnectHint"
+              : "disconnectHint",
+            { name: disconnectTarget.name },
+          )}
           confirmLabel={t("disconnect")}
           danger
           pending={disconnect.isPending}

@@ -7,6 +7,7 @@ export function Switch({
   disabled,
   label,
   onCheckedChange,
+  size = "default",
 }: {
   "aria-describedby"?: string;
   checked: boolean;
@@ -14,6 +15,7 @@ export function Switch({
   disabled?: boolean;
   label: string;
   onCheckedChange: (checked: boolean) => void;
+  size?: "default" | "sm";
 }) {
   return (
     <button
@@ -21,8 +23,11 @@ export function Switch({
       aria-describedby={describedBy}
       aria-label={label}
       className={cn(
-        "inline-flex h-6 w-10 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50",
-        checked ? "bg-brand-fill" : "bg-muted/35",
+        "inline-flex shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed",
+        size === "sm"
+          ? "h-5 w-8 disabled:opacity-40"
+          : "h-6 w-10 disabled:opacity-50",
+        checked ? "bg-brand-fill" : size === "sm" ? "bg-line" : "bg-muted/35",
         className,
       )}
       disabled={disabled}
@@ -33,8 +38,9 @@ export function Switch({
       <span
         aria-hidden="true"
         className={cn(
-          "size-5 rounded-full bg-on-brand transition-transform motion-reduce:transition-none",
-          checked ? "translate-x-4" : "translate-x-0",
+          "rounded-full transition-transform motion-reduce:transition-none",
+          size === "sm" ? "size-4 bg-surface" : "size-5 bg-on-brand",
+          checked && (size === "sm" ? "translate-x-3" : "translate-x-4"),
         )}
       />
     </button>

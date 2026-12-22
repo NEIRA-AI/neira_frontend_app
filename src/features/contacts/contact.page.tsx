@@ -23,6 +23,7 @@ import { useContact } from "./model/use-contact";
 import { useContactInquiries } from "./model/use-contact-inquiries";
 import { useTargetedContactInquiry } from "./model/use-targeted-contact-inquiry";
 import { ContactAvatar } from "./ui/contact-avatar";
+import { InquiryAmoCrmPanel } from "./ui/inquiry-amocrm-panel";
 
 type IdentityView = ContactDetail["identities"][number];
 
@@ -103,12 +104,7 @@ function IdentityCard({
   dateTimeFormat: Intl.DateTimeFormat;
 }) {
   const { t } = useTranslation("contacts");
-  const providerName =
-    identity.provider === "telegram_bot"
-      ? t("telegramProvider")
-      : identity.provider === "vk_community"
-        ? t("vkProvider")
-        : identity.provider;
+  const { t: tChannels } = useTranslation("channels");
   const username =
     typeof identity.profile_data?.username === "string"
       ? identity.profile_data.username
@@ -121,6 +117,7 @@ function IdentityCard({
   const provider = channelProviders.find(
     (item) => item.id === identity.provider,
   );
+  const providerName = provider ? tChannels(provider.label) : identity.provider;
   const icon = provider ? (
     <img alt="" className="size-5 object-contain" src={provider.icon} />
   ) : (
@@ -229,7 +226,7 @@ function ContactPage() {
   const { contactId } = useParams<"contactId">();
   const location = useLocation();
   const scrolledToInquiryRef = useRef<string | null>(null);
-  const { workspaceId, workspaces } = useAuth();
+  const { user, workspaceId, workspaces } = useAuth();
   const workspace = workspaceId ?? "";
   const role = workspaces.find((item) => item.id === workspaceId)?.role;
   const canWriteNotes =
@@ -553,6 +550,12 @@ function ContactPage() {
                     <InquiryNotes
                       canWrite={canWriteNotes}
                       inquiryId={inquiry.id}
+                      workspaceId={workspace}
+                    />
+                    <InquiryAmoCrmPanel
+                      canWrite={canWriteNotes && !user?.impersonation}
+                      inquiryId={inquiry.id}
+                      key={`${workspace}:${inquiry.id}:amocrm`}
                       workspaceId={workspace}
                     />
                   </li>

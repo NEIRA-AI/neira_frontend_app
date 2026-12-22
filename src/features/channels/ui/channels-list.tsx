@@ -15,10 +15,12 @@ import { channelDetailsPath } from "@/shared/config/routes";
 
 import type { ChannelRead } from "../api/channels-api";
 import {
+  channelProfileField,
   formatCheckTime,
+  isWazzupChannelStopped,
   providerDetails,
 } from "../model/channel-presentation";
-import { ChannelStatusBadge } from "./channel-presentation";
+import { ChannelRecordStatusBadge } from "./channel-presentation";
 
 export type ChannelAction =
   "check" | "refresh" | "reconnect" | "disconnect" | "delete";
@@ -31,19 +33,25 @@ function ChannelMenu({
   onAction: (action: ChannelAction, channel: ChannelRead) => void;
 }) {
   const { t } = useTranslation("channels");
+  const isWazzup = channel.provider === "whatsapp_wazzup";
+  const active = channel.status === "active";
+  const canCheck = isWazzup
+    ? !isWazzupChannelStopped(channel)
+    : active || channel.status === "pending";
+  const canDisconnect = isWazzup ? canCheck : active;
   const actions: ReadonlyArray<{
     id: ChannelAction;
     label: string;
     icon: typeof Wifi;
   }> = [
-    ...(channel.status === "active" || channel.status === "pending"
-      ? [
-          { id: "check" as const, label: t("check"), icon: Wifi },
-          { id: "refresh" as const, label: t("refresh"), icon: RotateCcw },
-        ]
+    ...(canCheck
+      ? [{ id: "check" as const, label: t("check"), icon: Wifi }]
+      : []),
+    ...(canCheck || isWazzup
+      ? [{ id: "refresh" as const, label: t("refresh"), icon: RotateCcw }]
       : []),
     { id: "reconnect", label: t("reconnect"), icon: RefreshCw },
-    ...(channel.status === "active"
+    ...(canDisconnect
       ? [{ id: "disconnect" as const, label: t("disconnect"), icon: Pause }]
       : []),
   ];
@@ -101,6 +109,19 @@ function ChannelMenu({
 function ChannelIdentity({ channel }: { channel: ChannelRead }) {
   const { t } = useTranslation("channels");
   const provider = providerDetails(channel.provider);
+  const username =
+    channel.provider === "telegram_premium"
+      ? channelProfileField(channel.profile, "username")
+      : null;
+  const number =
+    channel.provider === "whatsapp_wazzup"
+      ? channelProfileField(channel.profile, "plain_id")
+      : null;
+  const identifier = username
+    ? `@${username}`
+    : number === channel.name
+      ? null
+      : number;
   return (
     <Link
       className="flex min-w-0 items-center gap-3 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-brand"
@@ -116,7 +137,9 @@ function ChannelIdentity({ channel }: { channel: ChannelRead }) {
           {channel.name}
         </span>
         <span className="block truncate text-xs text-muted">
-          {t(provider.label)}
+          {identifier
+            ? `${t(provider.label)} · ${identifier}`
+            : t(provider.label)}
         </span>
       </span>
     </Link>
@@ -150,7 +173,7 @@ export function ChannelsList({
             <dl className="mt-4 grid grid-cols-[1fr_auto] gap-2 border-t border-line pt-4 text-xs">
               <dt className="text-muted">{t("status")}</dt>
               <dd>
-                <ChannelStatusBadge status={channel.status} />
+                <ChannelRecordStatusBadge channel={channel} />
               </dd>
               <dt className="text-muted">{t("funnel")}</dt>
               <dd className="max-w-44 truncate text-right text-ink">
@@ -208,7 +231,7 @@ export function ChannelsList({
                   <ChannelIdentity channel={channel} />
                 </td>
                 <td className="px-4 py-3">
-                  <ChannelStatusBadge status={channel.status} />
+                  <ChannelRecordStatusBadge channel={channel} />
                 </td>
                 <td className="max-w-48 truncate px-4 py-3 text-sm text-ink">
                   {channel.funnel_id

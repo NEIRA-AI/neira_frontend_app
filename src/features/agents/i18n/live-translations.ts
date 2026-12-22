@@ -49,9 +49,12 @@ const ru = {
     "Сохраните промпт и опубликуйте настройки. Затем агент сможет отвечать в подключённых каналах.",
   publicationTitle: "Работа в каналах",
   publicationModel: "Модель: {{model}}",
+  publishModelChanged:
+    "Текущая модель изменилась на «{{model}}». Откройте подтверждение заново.",
+  publicationModelOriginal: "Исходная модель публикации {{model}}",
   prompt: "Перейти к промпту",
   activeHint:
-    "Агент отвечает на новые сообщения в подключённых каналах по опубликованным настройкам.",
+    "Агент отвечает на новые сообщения по опубликованным настройкам в каналах, где доступна обработка сообщений.",
   inactiveHint:
     "Агент выключен. Новые ответы не запускаются; сохранённые задания продолжатся после включения.",
   servicePaused: "Ответы временно приостановлены",
@@ -59,14 +62,16 @@ const ru = {
     "Сообщения сохраняются. Обработка продолжится после восстановления сервиса.",
   channelsTitle: "Подключённые каналы",
   channelsHint:
-    "Один агент может отвечать в нескольких каналах. Для каждого канала используется его подключение к Telegram или VK.",
+    "Один агент может работать в нескольких каналах. Он ответит там, куда написал клиент.",
   addChannel: "Добавить канал",
   chooseChannels: "Выберите каналы",
   chooseChannelsHint:
-    "Добавьте подключённые каналы аккаунта, в которых этот агент будет отвечать клиентам.",
+    "Выберите подключённые каналы рабочего пространства для этого агента.",
   connected: "Подключён",
   connect: "Подключить",
   connecting: "Подключаем…",
+  premiumBindingHint:
+    "Агент может ответить в течение 24 часов после последнего сообщения клиента.",
   assigned: "Связан с агентом «{{name}}»",
   reconnectChannel: "Переподключите канал в его настройках",
   activeChannel: "Канал подключён",
@@ -84,6 +89,7 @@ const ru = {
   disconnectTitle: "Отключить агента от канала?",
   disconnectHint:
     "В канале «{{name}}» агент перестанет отвечать. Неотправленные ответы будут отменены; уже начатая отправка может завершиться.",
+  premiumDisconnectHint: "Привязка к каналу «{{name}}» будет удалена.",
   repliesTitle: "Ответы в каналах",
   repliesHint:
     "Здесь видны обработка сообщений, доставка ответов и ошибки, которые требуют внимания.",
@@ -142,7 +148,15 @@ const ru = {
     missing_prompt_variables:
       "В промпте есть переменные без значений. Добавьте их перед публикацией.",
     context_too_large:
-      "Промпт и сообщение превышают доступный объём контекста модели. Сократите промпт или значения переменных.",
+      "Запрос превышает лимит контекста. Опубликуйте модель с большим окном или сократите промпт и повторите обработку.",
+    model_unavailable:
+      "Модель недоступна. Опубликуйте другую модель и повторите обработку.",
+    provider_model_unavailable:
+      "Модель недоступна. Опубликуйте другую модель и повторите обработку.",
+    model_tools_unsupported:
+      "Модель не поддерживает инструменты этого агента. Опубликуйте другую модель и повторите обработку.",
+    tool_context_too_large:
+      "Результаты инструментов превышают лимит контекста модели. Опубликуйте модель с большим окном и повторите обработку.",
     model_service:
       "Сервис моделей временно недоступен. Обратитесь в поддержку.",
     provider_timeout: "Модель не успела ответить. Обработку можно повторить.",
@@ -222,9 +236,12 @@ const en = {
     "Save your prompt and publish the settings so the agent can reply in connected channels.",
   publicationTitle: "Replies in channels",
   publicationModel: "Model: {{model}}",
+  publishModelChanged:
+    "The current model changed to {{model}}. Reopen the confirmation to review it.",
+  publicationModelOriginal: "Originally published with {{model}}",
   prompt: "Go to prompt",
   activeHint:
-    "The agent replies to new messages in connected channels using its published settings.",
+    "The agent uses its published settings to reply to new messages in channels that support replies.",
   inactiveHint:
     "The agent is off. New replies will not start; saved work resumes when it is turned on.",
   servicePaused: "Replies are temporarily paused",
@@ -232,14 +249,15 @@ const en = {
     "Messages are saved. Processing will continue when the service recovers.",
   channelsTitle: "Connected channels",
   channelsHint:
-    "One agent can reply in several channels, using each channel’s Telegram or VK connection.",
+    "One agent can reply in several channels. Each reply goes through the channel the customer used.",
   addChannel: "Add a channel",
   chooseChannels: "Choose channels",
-  chooseChannelsHint:
-    "Add connected account channels where this agent should reply to customers.",
+  chooseChannelsHint: "Choose connected workspace channels for this agent.",
   connected: "Connected",
   connect: "Connect",
   connecting: "Connecting…",
+  premiumBindingHint:
+    "The agent can reply within 24 hours of the customer's last message.",
   assigned: "Assigned to {{name}}",
   reconnectChannel: "Reconnect this channel in its settings",
   activeChannel: "Channel connected",
@@ -257,6 +275,7 @@ const en = {
   disconnectTitle: "Disconnect the agent from this channel?",
   disconnectHint:
     "The agent will stop replying in {{name}}. Unsent replies will be cancelled; a send already in progress may still finish.",
+  premiumDisconnectHint: "The assignment to {{name}} will be removed.",
   repliesTitle: "Channel replies",
   repliesHint:
     "Check message processing, reply delivery, and errors that need attention.",
@@ -315,7 +334,15 @@ const en = {
     missing_prompt_variables:
       "Some prompt variables have no values. Add them before publishing.",
     context_too_large:
-      "The prompt and message exceed the model’s available context. Shorten the prompt or variable values.",
+      "The request exceeds the context limit. Publish a model with a larger window or shorten the prompt, then retry processing.",
+    model_unavailable:
+      "The model is unavailable. Publish a different model and retry processing.",
+    provider_model_unavailable:
+      "The model is unavailable. Publish a different model and retry processing.",
+    model_tools_unsupported:
+      "The model does not support this agent’s tools. Publish a different model and retry processing.",
+    tool_context_too_large:
+      "Tool results exceed the context limit. Publish a model with a larger window and retry processing.",
     model_service:
       "The model service is temporarily unavailable. Contact support.",
     provider_timeout:

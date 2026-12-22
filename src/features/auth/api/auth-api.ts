@@ -34,6 +34,18 @@ const emailVerificationSchema = z.object({
   session: tokenSchema.nullish(),
 }) satisfies z.ZodType<components["schemas"]["EmailVerificationResponse"]>;
 
+const emailVerificationResendSchema = z.object({
+  detail: z.string(),
+  resend: z
+    .object({
+      retry_after_seconds: z.number().int().positive(),
+      hourly_limit: z.boolean(),
+    })
+    .nullish(),
+}) satisfies z.ZodType<
+  components["schemas"]["EmailVerificationResendResponse"]
+>;
+
 const workspaceSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -120,9 +132,13 @@ export async function verifyEmail(input: EmailVerificationInput) {
   });
 }
 
-export async function resendEmailVerification(email: string): Promise<void> {
+export async function resendEmailVerification(email: string) {
   const input: components["schemas"]["EmailRequest"] = { email };
-  await publicApi.post("/auth/verify-email/resend", input);
+  const { data } = await publicApi.post<unknown>(
+    "/auth/verify-email/resend",
+    input,
+  );
+  return emailVerificationResendSchema.parse(data).resend;
 }
 
 export async function requestPasswordReset(email: string): Promise<void> {

@@ -117,6 +117,16 @@ export async function getConversation(id: string): Promise<Conversation> {
   return data;
 }
 
+export async function deleteConversation(
+  workspaceId: string,
+  id: string,
+): Promise<void> {
+  await api.delete(`/conversations/${encodeURIComponent(id)}`, {
+    workspace: true,
+    workspaceScopeId: workspaceId,
+  });
+}
+
 export async function getConversationAgent(
   workspaceId: string,
   conversationId: string,

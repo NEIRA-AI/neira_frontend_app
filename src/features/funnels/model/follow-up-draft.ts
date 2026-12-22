@@ -8,6 +8,9 @@ export type FollowUpChannel = FollowUpChannelPolicy["provider"];
 export const followUpChannelLabels = {
   telegram_bot: "followUpTelegramBot",
   vk_community: "followUpVkCommunity",
+  whatsapp_wazzup: "followUpWhatsappWazzup",
+  telegram_premium: "followUpTelegramPremium",
+  hh: "followUpHeadHunter",
 } as const satisfies Record<FollowUpChannel, string>;
 
 export const followUpDelayUnits = [

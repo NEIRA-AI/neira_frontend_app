@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 
 import { useAuth } from "@/features/auth";
 import { contactQueryKey } from "@/features/contacts";
+import { notesQueryKey } from "@/features/notes";
 import type {
   QueueRealtimeInvalidation,
   RealtimeChange,
@@ -239,6 +240,9 @@ export function ChatNotifications({ children }: PropsWithChildren) {
   const realtimeReconcileRef = useRef<
     (invalidate: QueueRealtimeInvalidation) => void
   >(() => {});
+  const discardConversationNotifications = useRef<
+    (workspaceId: string, conversationId: string) => void
+  >(() => {});
   const onRealtimeChange = useCallback(
     (
       change: RealtimeChange,
@@ -253,6 +257,48 @@ export function ChatNotifications({ children }: PropsWithChildren) {
     [],
   );
   const userId = status === "authenticated" ? user?.id : null;
+  const removeConversation = useCallback(
+    (targetWorkspaceId: string, conversationId: string) => {
+      discardConversationNotifications.current(
+        targetWorkspaceId,
+        conversationId,
+      );
+      const listKey = conversationsQueryKey(targetWorkspaceId);
+      const detailKey = conversationQueryKey(targetWorkspaceId, conversationId);
+      const list = { queryKey: listKey, exact: true };
+      const detail = { queryKey: detailKey, exact: true };
+      void queryClient.cancelQueries(list);
+      void queryClient.cancelQueries(detail);
+      queryClient.setQueryData<InfiniteData<ConversationPage>>(
+        listKey,
+        (current) =>
+          current && {
+            ...current,
+            pages: current.pages.map((page) => ({
+              ...page,
+              items: page.items.filter((item) => item.id !== conversationId),
+            })),
+          },
+      );
+      queryClient.setQueryData(detailKey, null);
+      for (const queryKey of [
+        messagesQueryKey(targetWorkspaceId, conversationId),
+        messageAuthorsQueryKey(targetWorkspaceId, conversationId),
+        messageRevisionsQueryKey(targetWorkspaceId, conversationId),
+        conversationAgentQueryKey(targetWorkspaceId, conversationId),
+        notesQueryKey(targetWorkspaceId, "conversation", conversationId),
+      ]) {
+        queryClient.removeQueries({ queryKey });
+      }
+      void queryClient.invalidateQueries(list);
+      void queryClient.invalidateQueries(detail);
+      void queryClient.invalidateQueries({
+        queryKey: unreadChatCountQueryKey(targetWorkspaceId),
+        exact: true,
+      });
+    },
+    [queryClient],
+  );
   const settingsKey = notificationSettingsQueryKey(
     workspaceId ?? "",
     userId ?? "",
@@ -433,8 +479,26 @@ export function ChatNotifications({ children }: PropsWithChildren) {
       { promise: Promise<Conversation>; expiresAt: number | null }
     >();
     const conversationRefreshVersions = new Map<string, number>();
+    const conversationDeletionVersions = new Map<string, number>();
     let conversationRefreshSerial = 0;
     let active = true;
+
+    discardConversationNotifications.current = (targetWorkspaceId, id) => {
+      if (!active || targetWorkspaceId !== activeWorkspaceId) return;
+      conversationDeletionVersions.set(
+        id,
+        (conversationDeletionVersions.get(id) ?? 0) + 1,
+      );
+      conversationRefreshVersions.delete(id);
+      pendingConversationRefreshes.delete(id);
+      toastConversationLookups.delete(id);
+      const queued = queuedMessageSummaries.get(id);
+      if (queued?.timer != null) window.clearTimeout(queued.timer);
+      queuedMessageSummaries.delete(id);
+      setToasts((current) =>
+        current.filter((toast) => toast.conversationId !== id),
+      );
+    };
     function invalidateConversation(
       invalidate: QueueRealtimeInvalidation,
       conversationId?: string,
@@ -502,10 +566,10 @@ export function ChatNotifications({ children }: PropsWithChildren) {
     }
 
     function cachedConversation(conversationId: string) {
-      const detail = queryClient.getQueryData<Conversation>(
+      const detail = queryClient.getQueryData<Conversation | null>(
         conversationQueryKey(activeWorkspaceId!, conversationId),
       );
-      if (detail) return detail;
+      if (detail !== undefined) return detail;
       const list = queryClient.getQueryData<InfiniteData<ConversationPage>>(
         conversationsQueryKey(activeWorkspaceId!),
       );
@@ -708,7 +772,11 @@ export function ChatNotifications({ children }: PropsWithChildren) {
           }
           void refresh.then(
             () => {
-              if (!active) return;
+              if (
+                !active ||
+                queuedMessageSummaries.get(conversationId) !== queued
+              )
+                return;
               queued.running = false;
               // A later event can change the delivery state of this same
               // message ID, so an in-flight read needs one trailing read.
@@ -719,7 +787,11 @@ export function ChatNotifications({ children }: PropsWithChildren) {
               }
             },
             () => {
-              if (!active) return;
+              if (
+                !active ||
+                queuedMessageSummaries.get(conversationId) !== queued
+              )
+                return;
               queued.invalidate(
                 conversationsQueryKey(activeWorkspaceId!),
                 true,
@@ -746,6 +818,7 @@ export function ChatNotifications({ children }: PropsWithChildren) {
         .getQueryCache()
         .find({ queryKey: key, exact: true });
       if (!query || query.getObserversCount() === 0) return;
+      const deletionVersion = conversationDeletionVersions.get(conversationId);
       const refresh = (async (): Promise<ChatMessage | null> => {
         let message: ChatMessage;
         try {
@@ -754,7 +827,11 @@ export function ChatNotifications({ children }: PropsWithChildren) {
           if (active) invalidate(key, true);
           return null;
         }
-        if (!active) return message;
+        if (
+          !active ||
+          conversationDeletionVersions.get(conversationId) !== deletionVersion
+        )
+          return null;
         const currentQuery = queryClient.getQueryCache().find({
           queryKey: key,
           exact: true,
@@ -822,8 +899,12 @@ export function ChatNotifications({ children }: PropsWithChildren) {
       if (received.size > 500) {
         received.delete(received.values().next().value!);
       }
+      const deletionVersion = conversationDeletionVersions.get(conversationId);
+      const stillCurrent = () =>
+        active &&
+        conversationDeletionVersions.get(conversationId) === deletionVersion;
 
-      for (let attempt = 0; attempt < 3 && active; attempt++) {
+      for (let attempt = 0; attempt < 3 && stillCurrent(); attempt++) {
         try {
           const scope = settingsScope(activeWorkspaceId!, userId!);
           const queryKey = notificationSettingsQueryKey(
@@ -849,7 +930,7 @@ export function ChatNotifications({ children }: PropsWithChildren) {
             queryClient.getQueryData<ConversationNotificationSettingsPage>(
               queryKey,
             ) ?? settings;
-          if (!active) return;
+          if (!stillCurrent()) return;
           const preference = settings.items.find(
             (item) => item.conversation_id === conversationId,
           );
@@ -875,7 +956,7 @@ export function ChatNotifications({ children }: PropsWithChildren) {
                     )
                   : conversationForToast(conversationId)),
             ]);
-          if (!active) return;
+          if (!stillCurrent()) return;
           if (message.direction !== "inbound") return;
           const toast: ChatToast = {
             id: message.id,
@@ -903,7 +984,7 @@ export function ChatNotifications({ children }: PropsWithChildren) {
           activeTimers.add(timer);
           return;
         } catch {
-          if (attempt < 2 && active) {
+          if (attempt < 2 && stillCurrent()) {
             await new Promise((resolve) =>
               window.setTimeout(resolve, 500 * 2 ** attempt),
             );
@@ -986,6 +1067,10 @@ export function ChatNotifications({ children }: PropsWithChildren) {
         return;
       }
       if (!change.conversation_id) return;
+      if (change.kind === "conversation.deleted") {
+        removeConversation(activeWorkspaceId!, change.conversation_id);
+        return;
+      }
       if (change.kind === "conversation.profile") {
         toastConversationLookups.delete(change.conversation_id);
         invalidateProfile(invalidate, change.conversation_id);
@@ -1046,6 +1131,7 @@ export function ChatNotifications({ children }: PropsWithChildren) {
       active = false;
       realtimeChangeRef.current = () => {};
       realtimeReconcileRef.current = () => {};
+      discardConversationNotifications.current = () => {};
       setToasts([]);
       activeTimers.forEach((timer) => window.clearTimeout(timer));
       activeTimers.clear();
@@ -1060,7 +1146,14 @@ export function ChatNotifications({ children }: PropsWithChildren) {
       toastConversationLookups.clear();
       conversationRefreshVersions.clear();
     };
-  }, [queryClient, refreshSettings, t, userId, workspaceId]);
+  }, [
+    queryClient,
+    refreshSettings,
+    removeConversation,
+    t,
+    userId,
+    workspaceId,
+  ]);
 
   return (
     <ChatNotificationContext.Provider
@@ -1074,6 +1167,7 @@ export function ChatNotifications({ children }: PropsWithChildren) {
         getSettings,
         updateSettings,
         isSaving,
+        removeConversation,
         onRealtimeChange,
         reconcileRealtime,
       }}

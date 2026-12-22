@@ -19,6 +19,8 @@ export default defineConfig({
     },
   },
   server: {
+    // The dev server also serves OAuth returns. Don't send their query to assets.
+    headers: { "Referrer-Policy": "strict-origin" },
     proxy: {
       "/api": {
         target: "http://127.0.0.1:8000",

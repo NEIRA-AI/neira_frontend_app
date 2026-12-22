@@ -59,6 +59,9 @@ export function AgentChannelPicker({
         <ul className="divide-y divide-line">
           {channels.map((channel) => {
             const connected = channel.agent_id === agentId;
+            const isTelegramPremium = channel.provider === "telegram_premium";
+            const pending =
+              connect.isPending && connect.variables === channel.channel_id;
             const unavailable =
               channel.status !== "active" || Boolean(channel.agent_id);
             const provider = channelProviders.find(
@@ -82,12 +85,22 @@ export function AgentChannelPicker({
                   </p>
                   <p className="mt-1 text-xs leading-5 text-muted-strong">
                     {connected
-                      ? t("connected")
+                      ? channel.status !== "active"
+                        ? t("reconnectChannel")
+                        : t(
+                            isTelegramPremium
+                              ? "premiumBindingHint"
+                              : "connected",
+                          )
                       : channel.agent_id
                         ? t("assigned", { name: channel.agent_name ?? "—" })
                         : channel.status !== "active"
                           ? t("reconnectChannel")
-                          : t("activeChannel")}
+                          : t(
+                              isTelegramPremium
+                                ? "premiumBindingHint"
+                                : "activeChannel",
+                            )}
                   </p>
                 </div>
                 {connected ? (
@@ -99,12 +112,7 @@ export function AgentChannelPicker({
                     variant="outline"
                     onClick={() => void connect.mutate(channel.channel_id)}
                   >
-                    {t(
-                      connect.isPending &&
-                        connect.variables === channel.channel_id
-                        ? "connecting"
-                        : "connect",
-                    )}
+                    {t(pending ? "connecting" : "connect")}
                   </Button>
                 )}
               </li>

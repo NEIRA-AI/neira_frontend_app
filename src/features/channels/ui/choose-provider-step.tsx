@@ -21,7 +21,7 @@ export function ChooseProviderStep({
   const { t } = useTranslation("channels");
   const [search, setSearch] = useState("");
   const filtered = channelProviders.filter((provider) =>
-    t(provider.label)
+    `${t(provider.label)} ${provider.id}`
       .toLocaleLowerCase()
       .includes(search.trim().toLocaleLowerCase()),
   );

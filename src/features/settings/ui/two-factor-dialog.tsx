@@ -5,6 +5,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
+import { VerificationCodeInput } from "@/features/auth";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 
@@ -42,6 +43,8 @@ const headings = {
   codes: ["twoFactorCodesTitle", "twoFactorCodesDescription"],
 } as const;
 
+const setupCodeId = "two-factor-confirm-code";
+
 function TwoFactorDialogContent({
   open,
   enabled,
@@ -54,6 +57,7 @@ function TwoFactorDialogContent({
   const [setup, setSetup] = useState<TwoFactorSetup | null>(null);
   const [backupCodes, setBackupCodes] = useState<string[]>([]);
   const [password, setPassword] = useState("");
+  const [setupCode, setSetupCode] = useState<string[]>([]);
   const [code, setCode] = useState("");
   const [passwordError, setPasswordError] = useState<ErrorKey | null>(null);
   const [codeError, setCodeError] = useState<ErrorKey | null>(null);
@@ -87,7 +91,7 @@ function TwoFactorDialogContent({
       const nextSetup = await actions.beginSetup(password);
       setSetup(nextSetup);
       setPassword("");
-      setCode("");
+      setSetupCode([]);
       setPhase("scan");
     } catch (error) {
       if (axios.isAxiosError(error) && error.response?.status === 400) {
@@ -107,17 +111,18 @@ function TwoFactorDialogContent({
   async function confirmSetup(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy || !setup) return;
-    if (!/^\d{6}$/.test(code.trim())) {
-      setCodeError(code ? "twoFactorCodeInvalid" : "twoFactorCodeRequired");
+    const digits = setupCode.join("");
+    if (!/^\d{6}$/.test(digits)) {
+      setCodeError("twoFactorCodeRequired");
       return;
     }
     clearErrors();
     setBusy(true);
     try {
-      const response = await actions.confirmSetup(code.trim());
+      const response = await actions.confirmSetup(digits);
       setBackupCodes(response.backup_codes);
       setSetup(null);
-      setCode("");
+      setSetupCode([]);
       setPhase("codes");
     } catch (error) {
       if (axios.isAxiosError(error) && error.response?.status === 400) {
@@ -280,32 +285,34 @@ function TwoFactorDialogContent({
                   {setup.secret}
                 </code>
               </div>
-              <label
-                className="block space-y-2 text-sm font-medium"
-                htmlFor="two-factor-confirm-code"
-              >
-                <span>{t("twoFactorCodeLabel")}</span>
-                <Input
-                  aria-invalid={Boolean(codeError)}
-                  autoComplete="one-time-code"
-                  disabled={busy}
-                  id="two-factor-confirm-code"
-                  inputMode="numeric"
-                  onChange={(event) => {
-                    setCode(event.target.value.replace(/\D/g, "").slice(0, 6));
+              <div className="space-y-2 text-center">
+                <label
+                  className="block text-sm font-medium"
+                  htmlFor={setupCodeId}
+                >
+                  {t("twoFactorCodeLabel")}
+                </label>
+                <VerificationCodeInput
+                  id={setupCodeId}
+                  invalid={Boolean(codeError)}
+                  label={t("twoFactorCodeLabel")}
+                  onChange={(digits) => {
+                    setSetupCode(digits);
                     clearErrors();
                   }}
-                  pattern="[0-9]{6}"
-                  placeholder={t("twoFactorCodePlaceholder")}
-                  required
-                  value={code}
+                  readOnly={busy}
+                  value={setupCode}
                 />
-              </label>
-              {codeError && (
-                <p className="text-sm text-danger" role="alert">
-                  {t(codeError)}
-                </p>
-              )}
+                {codeError && (
+                  <p
+                    className="text-sm text-danger"
+                    id={`${setupCodeId}-error`}
+                    role="alert"
+                  >
+                    {t(codeError)}
+                  </p>
+                )}
+              </div>
               <ActionError error={actionError} />
               <div className="flex justify-end pt-2">
                 <Button disabled={busy} type="submit">

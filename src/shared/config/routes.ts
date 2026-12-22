@@ -25,6 +25,8 @@ export const ROUTES = {
   CONTACTS: "/contacts",
   CONTACT_DETAILS: "/contacts/:contactId",
   CHANNELS_CONNECT: "/channels/connect",
+  WAZZUP_ACCOUNT: "/channels/wazzup/:accountId",
+  HH_OAUTH_CALLBACK: "/channels/hh/callback",
   CHANNEL_DETAILS: "/channels/:channelId",
   FUNNELS: "/funnels",
   FUNNEL_SETTINGS: "/funnels/:funnelId/settings",
@@ -49,6 +51,7 @@ export const FUNNEL_STATUS_SECTIONS = [
   "general",
   "follow-up",
   "handoff",
+  "amocrm",
 ] as const;
 export type FunnelStatusSection = (typeof FUNNEL_STATUS_SECTIONS)[number];
 
@@ -77,6 +80,9 @@ export type PathParams = {
   };
   [ROUTES.CHANNEL_DETAILS]: {
     channelId: string;
+  };
+  [ROUTES.WAZZUP_ACCOUNT]: {
+    accountId: string;
   };
   [ROUTES.CONTACT_DETAILS]: {
     contactId: string;
@@ -117,6 +123,18 @@ export function agentSectionPath(agentId: string, agentSection: AgentSection) {
 
 export function channelDetailsPath(channelId: string) {
   return generatePath(ROUTES.CHANNEL_DETAILS, { channelId });
+}
+
+export function wazzupAccountPath(accountId: string) {
+  return generatePath(ROUTES.WAZZUP_ACCOUNT, { accountId });
+}
+
+export function wazzupAccountsPath() {
+  return `${ROUTES.CHANNELS_CONNECT}?provider=whatsapp_wazzup`;
+}
+
+export function telegramPremiumReconnectPath(channelId: string) {
+  return `${ROUTES.CHANNELS_CONNECT}?${new URLSearchParams({ reconnect: channelId })}`;
 }
 
 export function contactDetailsPath(contactId: string) {

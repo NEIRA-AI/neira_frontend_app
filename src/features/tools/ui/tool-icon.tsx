@@ -1,6 +1,7 @@
 import { Bell, Clock3, Wrench, type LucideIcon } from "lucide-react";
 
 import { cn } from "@/shared/lib/cn";
+import amoCrmLogo from "../assets/amocrm.svg";
 import googleCalendarLogo from "../assets/google-calendar.svg";
 
 const icons: Readonly<Partial<Record<string, LucideIcon>>> = {
@@ -15,6 +16,15 @@ export function ToolIcon({
   icon: string;
   className?: string;
 }) {
+  if (icon === "amocrm") {
+    return (
+      <img
+        alt=""
+        className={cn("size-10 shrink-0 rounded-xl object-contain", className)}
+        src={amoCrmLogo}
+      />
+    );
+  }
   if (icon === "google_calendar") {
     return (
       <span

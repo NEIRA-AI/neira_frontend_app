@@ -3,11 +3,12 @@ const ru = {
   connect: "Подключить канал",
   emptyTitle: "Подключите первый канал связи",
   emptyDescription:
-    "Подключите мессенджеры и соцсети, чтобы получать обращения в NEIRA.",
+    "Выберите сервис, из которого хотите получать события в NEIRA.",
   emptyReadOnlyTitle: "Каналов пока нет",
   emptyReadOnlyDescription:
     "Владелец или администратор пространства может подключить первый канал.",
-  supportedNow: "Telegram Bot и VK",
+  supportedNow:
+    "Telegram Bot, Telegram Premium, VK, HeadHunter и Whatsapp (Wazzup)",
   loading: "Загружаем каналы…",
   loadError: "Не удалось загрузить каналы.",
   retry: "Повторить",
@@ -43,7 +44,166 @@ const ru = {
   archived: "Удалён",
   unavailable: "Недоступен",
   telegramBot: "Telegram Bot",
+  telegramPremium: "Telegram Premium",
+  premiumAccount: "Аккаунт Telegram",
+  premiumGetLink: "Получить ссылку",
+  premiumNewLink: "Обновить ссылку",
+  premiumLink: "Ссылка для подключения",
+  premiumLinkLoading: "Получаем ссылку…",
+  premiumLinkExpiresAt: "Ссылка действует до {{date}}",
+  premiumCopyLink: "Скопировать ссылку",
+  premiumLinkCopied: "Ссылка скопирована.",
+  premiumLinkCopyFailed: "Не удалось скопировать ссылку.",
+  premiumOpenTelegram: "Открыть Telegram",
+  premiumWaitingTelegram:
+    "Следуйте инструкции бота в Telegram. Кабинет сам обновит статус подключения.",
+  premiumMissingPermissions: "Включите недостающие разрешения в Telegram.",
+  premiumCanReply: "Ответы на сообщения",
+  premiumCanReadMessages: "Отмечать сообщения прочитанными",
+  premiumReady: "Проверяем подключение к Telegram…",
+  premiumExpired: "Срок действия ссылки истёк. Получите новую.",
+  premiumCompleted: "Канал подключён.",
+  premiumStatusFailed: "Не удалось получить статус заявки.",
+  premiumRequestFailed: "Не удалось продолжить подключение. Повторите попытку.",
+  premiumRetryVerification: "Повторить проверку",
+  premiumReconnectAccount:
+    "Откройте ссылку с тем же аккаунтом Telegram для канала «{{name}}».",
+  reconnectSuccess: "Канал переподключён",
+  accountAlreadyConnected:
+    "Этот аккаунт уже подключён в другом пространстве. Сначала отключите его там.",
+  premiumChannelExists:
+    "Канал уже есть в этом пространстве. Переподключите его из списка каналов.",
+  premiumDisconnectDescription:
+    "Канал останется в списке. Доступ бота в Telegram можно отозвать в настройках Telegram.",
   vkCommunity: "Сообщество VK",
+  headHunter: "HeadHunter",
+  hhEmployer: "Работодатель на HeadHunter",
+  hhUserId: "ID пользователя HH",
+  hhEmployerId: "ID работодателя",
+  hhMessaging:
+    "Переписка с соискателями появится в разделе «Сообщения». Отвечайте сами или подключите агента. Через NEIRA в HeadHunter можно отправить только текст.",
+  hhNamePlaceholder: "Например, Подбор персонала",
+  hhToken: "OAuth-токен менеджера HH",
+  hhTokenPlaceholder: "Вставьте access_token без Bearer",
+  hhReconnectDescription:
+    "Войдите под прежним аккаунтом менеджера и выберите того же работодателя. ID канала, воронка и история сохранятся.",
+  hhOAuthChecking: "Проверяем доступность входа через hh.ru…",
+  hhOAuthDescription:
+    "Войдите на hh.ru как менеджер работодателя и разрешите NEIRA доступ к чатам. После возврата проверьте компанию и подтвердите подключение.",
+  hhOAuthSignIn: "Войти через hh.ru",
+  hhOAuthReview: "Подтвердите подключение HeadHunter",
+  hhOAuthReconnect:
+    "Проверьте компанию и аккаунт менеджера. Название канала и воронка останутся прежними.",
+  hhOAuthManual: "Ввести токен вручную",
+  hhOAuthHideManual: "Скрыть ввод токена",
+  hhOAuthUnavailable:
+    "Вход через hh.ru не настроен. Можно подключить канал по токену менеджера.",
+  hhOAuthStatusError:
+    "Не удалось проверить доступность входа через hh.ru. Можно ввести токен вручную.",
+  hhOAuthStorage:
+    "Браузер не разрешает сохранить данные входа в этой вкладке. Разрешите хранение данных сайта или введите токен вручную.",
+  hhOAuthFailed:
+    "Не удалось завершить вход через hh.ru. Начните подключение заново.",
+  hhOAuthExpired:
+    "Ссылка уже использована, устарела или открыта в другой вкладке. Начните подключение заново.",
+  hhOAuthDenied:
+    "Вы не разрешили NEIRA доступ к HeadHunter. Канал остался без изменений.",
+  hhOAuthContextChanged:
+    "Аккаунт или рабочее пространство изменились. Вернитесь в исходное пространство и начните подключение заново.",
+  hhOAuthIdentityChanged:
+    "Вы вошли под другим аккаунтом или выбрали другую компанию. Переподключите канал с исходным аккаунтом менеджера.",
+  hhOAuthRestart: "Начать заново",
+  hhOAuthReturn: "Вернуться к каналу",
+  hhFunnelOptional:
+    "Выберите воронку, чтобы вести обращения соискателей по этапам и настроить досылки. Можно продолжить без воронки.",
+  hhKeepFunnel: "Оставить как есть",
+  hhKeepFunnelHint:
+    "По умолчанию новый канал подключится без воронки, а у существующего сохранится прежняя привязка.",
+  hhMissingPermissions:
+    "Проверьте, что менеджеру и приложению в HeadHunter доступны чаты и события работодателя.",
+  hhWebhookConflict:
+    "Не удалось подключить события HH. Проверьте, есть ли у этого пользователя другая подписка в том же приложении.",
+  hhRequestTimeout:
+    "Ответ от HeadHunter задерживается. Перед повторной попыткой проверьте статус канала в списке.",
+  connectionInProgress:
+    "Подключение уже выполняется. Дождитесь завершения и проверьте статус канала в списке.",
+  whatsappWazzup: "Whatsapp (Wazzup)",
+  wazzupChooseAccount: "Выберите аккаунт Wazzup",
+  wazzupAccountActions: "Действия с аккаунтом {{name}}",
+  wazzupCheckInactive:
+    "Аккаунт Wazzup неактивен. Проверьте API-ключ и права доступа.",
+  wazzupCheckFailed: "Не удалось проверить подключение Wazzup.",
+  wazzupChannelAvailable: "Канал активен в Wazzup.",
+  wazzupChannelMissing: "Канал недоступен в аккаунте Wazzup.",
+  wazzupChannelInactive: "Канал неактивен в Wazzup.",
+  wazzupChannelDisconnectDescription:
+    "NEIRA перестанет принимать события этого канала. Канал останется в списке, и его можно будет переподключить.",
+  wazzupChannelDeleteDescription:
+    "Канал исчезнет из списка, и NEIRA перестанет принимать его события. История переписок сохранится.",
+  wazzupAddAccount: "Подключить новый аккаунт",
+  wazzupAccount: "Аккаунт Wazzup",
+  wazzupSetupTitle: "Подключение аккаунта Wazzup",
+  wazzupApiKey: "API-ключ",
+  wazzupApiKeyHint:
+    "API-ключ даёт доступ к аккаунту Wazzup. Не передавайте и не публикуйте его.",
+  wazzupApiKeyPreview: "Превью API-ключа",
+  wazzupApiKeySaved: "API-ключ сохранён",
+  wazzupApiKeyPlaceholder: "Вставьте API-ключ Wazzup",
+  wazzupNewKeyPlaceholder: "Новый API-ключ Wazzup",
+  wazzupShowKey: "Показать API-ключ",
+  wazzupHideKey: "Скрыть API-ключ",
+  wazzupReplaceKey: "Изменить API-ключ",
+  wazzupKeyReplaced: "API-ключ обновлён.",
+  wazzupManage: "Управлять аккаунтом Wazzup",
+  wazzupAccountLoadError: "Не удалось загрузить аккаунты Wazzup.",
+  wazzupMissingAccount: "Аккаунт Wazzup не найден.",
+  wazzupChannels: "Каналы",
+  wazzupRefreshChannels: "Обновить список каналов",
+  wazzupChannelsLoadError: "Не удалось загрузить список каналов Wazzup.",
+  wazzupNoChannels: "В этом аккаунте Wazzup нет каналов WhatsApp.",
+  wazzupChooseChannel: "Подключить канал {{name}}",
+  wazzupUnknownNumber: "Номер недоступен",
+  wazzupUnpaid: "Не оплачен",
+  wazzupInactive: "Неактивен",
+  wazzupChannelUnavailable: "Недоступен в Wazzup",
+  wazzupMissingSelection:
+    "Недоступные в Wazzup каналы будут отключены при сохранении.",
+  wazzupSelectionSaved: "Выбор каналов сохранён.",
+  wazzupSaveFailed: "Не удалось сохранить выбор каналов.",
+  wazzupCreateFailed: "Не удалось подключить аккаунт Wazzup.",
+  wazzupReplaceFailed: "Не удалось изменить API-ключ.",
+  wazzupInvalidKey:
+    "Неверный API-ключ Wazzup. Проверьте ключ и попробуйте снова.",
+  wazzupKeyPermissions: "Wazzup отклонил запрос. Проверьте доступ API-ключа.",
+  wazzupKeyMissingChannels:
+    "Новый ключ должен давать доступ ко всем выбранным каналам.",
+  wazzupIdentityUnverified:
+    "Не удалось подтвердить, что ключ относится к этому аккаунту. Создайте новое подключение.",
+  wazzupStaleSelection:
+    "Список каналов изменился. Обновите его и повторите действие.",
+  wazzupChannelAlreadySelected:
+    "Канал уже выбран в другом аккаунте Wazzup этого пространства.",
+  wazzupWebhookReconnect: "Переподключить вебхук",
+  wazzupWebhookUpdated: "Вебхук Wazzup обновлён.",
+  wazzupWebhookUpdateFailed: "Не удалось переподключить вебхук Wazzup.",
+  wazzupWebhookTestFailed:
+    "Wazzup не смог проверить вебхук. Проверьте доступность публичного адреса NEIRA и повторите попытку.",
+  wazzupDelete: "Удалить подключение",
+  wazzupDeleteTitle: "Удалить подключение Wazzup?",
+  wazzupDeleteDescription:
+    "Аккаунт «{{name}}» будет удалён, а его каналы исчезнут из списка. История диалогов сохранится.",
+  wazzupDeleteFailed: "Не удалось удалить подключение Wazzup.",
+  wazzupDeleteSuccess: "Подключение Wazzup удалено",
+  guideTitleWazzup: "Подключение канала Whatsapp (Wazzup)",
+  guideWazzup1:
+    "Войдите в личный кабинет Wazzup и откройте раздел «Интеграции».",
+  guideWazzup2: "Выберите «API» и скопируйте API-ключ.",
+  guideWazzup3:
+    "Заполните «Название в NEIRA», вставьте API-ключ и нажмите «Проверить подключение».",
+  guideWazzup4: "Выберите один канал WhatsApp и нажмите «Подключить канал».",
+  guideWazzupImportant: "Важно",
+  guideWazzupWarning:
+    "API-ключ даёт доступ ко всем каналам аккаунта Wazzup. Не передавайте его третьим лицам.",
   connectTitle: "Подключение канала",
   choose: "Выбор канала",
   setup: "Настройка",
@@ -76,7 +236,9 @@ const ru = {
   requiredToken: "Введите токен доступа.",
   validationFailed: "Не удалось проверить подключение. Попробуйте ещё раз.",
   invalidToken: "Токен недействителен. Проверьте его и попробуйте снова.",
-  missingPermissions:
+  missingPermissions: "Не хватает прав. Проверьте разрешения токена.",
+  providerRejected: "Сервис отклонил запрос. Проверьте настройки канала.",
+  vkMissingPermissions:
     "У ключа недостаточно прав. Проверьте разрешения сообщества VK и создайте новый ключ.",
   providerUnavailable:
     "Сейчас не удалось связаться с сервисом канала. Повторите позже.",
@@ -97,6 +259,8 @@ const ru = {
   funnelTitle: "Подключение воронки",
   funnelOptional:
     "Этот шаг необязателен. Выберите воронку, если хотите позже собирать в ней обращения. Для личного бота можно продолжить без воронки.",
+  premiumFunnelOptional:
+    "Выбор воронки необязателен. Она будет использоваться, когда NEIRA начнёт принимать сообщения Telegram Premium.",
   funnelLabel: "Воронка",
   noFunnel: "Без воронки",
   createFunnel: "Создать новую воронку",
@@ -147,6 +311,7 @@ const ru = {
   traceAttempts: "Попыток обработки: {{count}}",
   traceProcessedAt: "Обработано: {{date}}",
   traceNextAttemptAt: "Следующая попытка: {{date}}",
+  traceUnsupportedReason: "Причина пропуска — {{code}}",
   traceErrorCode: "Код ошибки: {{code}}",
   traceProviderEventId: "ID события у провайдера",
   traceEventId: "ID события в NEIRA",
@@ -177,6 +342,13 @@ const ru = {
   deleteConfirm: "Удалить канал",
   guideTitleTelegram: "Как подключить Telegram Bot",
   guideTitleVk: "Как подключить сообщество VK",
+  guideTitleHh: "Как подключить HeadHunter",
+  guideHh1:
+    "Войдите в HeadHunter как менеджер нужного работодателя. Авторизуйте ваше приложение HH через OAuth и получите пользовательский access_token.",
+  guideHh2:
+    "Вставьте только значение access_token. Нажмите «Проверить подключение» и сверьте название компании и ID. При подключении NEIRA оформит подписку на события HH.",
+  guideHh3:
+    "Когда срок действия токена истечёт или доступ отзовут, переподключите канал с новым токеном того же пользователя.",
   guideTelegram1:
     "Откройте @BotFather в Telegram и создайте бота командой /newbot либо выберите существующего.",
   guideTelegram2: "Скопируйте токен API, который выдаст @BotFather.",
@@ -195,12 +367,12 @@ const en = {
   title: "Communication channels",
   connect: "Connect channel",
   emptyTitle: "Connect your first channel",
-  emptyDescription:
-    "Connect messengers and social networks to receive inquiries in NEIRA.",
+  emptyDescription: "Choose a service to receive events from in NEIRA.",
   emptyReadOnlyTitle: "No channels yet",
   emptyReadOnlyDescription:
     "The workspace owner or an administrator can connect the first channel.",
-  supportedNow: "Telegram Bot and VK",
+  supportedNow:
+    "Telegram Bot, Telegram Premium, VK, HeadHunter, and Whatsapp (Wazzup)",
   loading: "Loading channels…",
   loadError: "Could not load channels.",
   retry: "Retry",
@@ -236,7 +408,164 @@ const en = {
   archived: "Deleted",
   unavailable: "Unavailable",
   telegramBot: "Telegram Bot",
+  telegramPremium: "Telegram Premium",
+  premiumAccount: "Telegram account",
+  premiumGetLink: "Get link",
+  premiumNewLink: "Refresh link",
+  premiumLink: "Connection link",
+  premiumLinkLoading: "Getting the link…",
+  premiumLinkExpiresAt: "Link expires at {{date}}",
+  premiumCopyLink: "Copy link",
+  premiumLinkCopied: "Link copied.",
+  premiumLinkCopyFailed: "Could not copy the link.",
+  premiumOpenTelegram: "Open Telegram",
+  premiumWaitingTelegram:
+    "Follow the bot’s instructions in Telegram. The connection status updates automatically.",
+  premiumMissingPermissions: "Enable the missing permissions in Telegram.",
+  premiumCanReply: "Reply to messages",
+  premiumCanReadMessages: "Mark messages as read",
+  premiumReady: "Verifying the Telegram connection…",
+  premiumExpired: "This link has expired. Get a new one.",
+  premiumCompleted: "Channel connected.",
+  premiumStatusFailed: "Could not load the request status.",
+  premiumRequestFailed: "Could not continue connecting. Try again.",
+  premiumRetryVerification: "Retry verification",
+  premiumReconnectAccount:
+    "Open the link with the same Telegram account for “{{name}}”.",
+  reconnectSuccess: "Channel reconnected",
+  accountAlreadyConnected:
+    "This account is already connected in another workspace. Disconnect it there first.",
+  premiumChannelExists:
+    "This channel already exists in this workspace. Reconnect it from the channel list.",
+  premiumDisconnectDescription:
+    "The channel stays in the list. You can revoke the bot’s access in Telegram settings.",
   vkCommunity: "VK Community",
+  headHunter: "HeadHunter",
+  hhEmployer: "Employer on HeadHunter",
+  hhUserId: "HH user ID",
+  hhEmployerId: "Employer ID",
+  hhMessaging:
+    "New text messages from candidates appear in Messages. Reply yourself or connect an agent. NEIRA can only send text to HeadHunter.",
+  hhNamePlaceholder: "For example, Recruiting",
+  hhToken: "HH manager OAuth token",
+  hhTokenPlaceholder: "Paste access_token without Bearer",
+  hhReconnectDescription:
+    "Sign in as the same manager for the same employer. Your channel ID, funnel and history will stay the same.",
+  hhOAuthChecking: "Checking whether hh.ru sign-in is available…",
+  hhOAuthDescription:
+    "Sign in to hh.ru as the employer’s manager and allow NEIRA to access chats. When you return, check the company and confirm the connection.",
+  hhOAuthSignIn: "Sign in with hh.ru",
+  hhOAuthReview: "Confirm the HeadHunter connection",
+  hhOAuthReconnect:
+    "Check the company and manager account. The channel name and funnel will stay the same.",
+  hhOAuthManual: "Enter a token manually",
+  hhOAuthHideManual: "Hide token entry",
+  hhOAuthUnavailable:
+    "Sign-in with hh.ru is not configured. You can connect with a manager’s token.",
+  hhOAuthStatusError:
+    "Could not check whether hh.ru sign-in is available. You can enter a token manually.",
+  hhOAuthStorage:
+    "Your browser blocked storage for this tab. Enable site storage or enter a token manually.",
+  hhOAuthFailed:
+    "Could not complete sign-in with hh.ru. Start the connection again.",
+  hhOAuthExpired:
+    "This link expired, was already used, or was opened in a different tab. Start the connection again.",
+  hhOAuthDenied:
+    "You declined access to HeadHunter. The channel was left unchanged.",
+  hhOAuthContextChanged:
+    "The account or workspace changed. Return to the original workspace and start again.",
+  hhOAuthIdentityChanged:
+    "You signed in with a different account or chose another employer. Reconnect with the original manager account.",
+  hhOAuthRestart: "Start again",
+  hhOAuthReturn: "Back to channel",
+  hhFunnelOptional:
+    "Choose a funnel to track candidate inquiries by stage and set up follow-ups. You can continue without a funnel.",
+  hhKeepFunnel: "Leave unchanged",
+  hhKeepFunnelHint:
+    "By default, a new channel starts without a funnel and an existing channel keeps its previous funnel.",
+  hhMissingPermissions:
+    "Check that the manager and the HeadHunter app have access to employer chats and events.",
+  hhWebhookConflict:
+    "Could not subscribe to HH events. Check whether this user already has another subscription in the same app.",
+  hhRequestTimeout:
+    "HeadHunter is taking longer than expected. Check the channel status in the list before trying again.",
+  connectionInProgress:
+    "A connection is already in progress. Wait for it to finish and check the status in the channel list.",
+  whatsappWazzup: "Whatsapp (Wazzup)",
+  wazzupChooseAccount: "Choose a Wazzup account",
+  wazzupAccountActions: "Actions for the {{name}} account",
+  wazzupCheckInactive:
+    "The Wazzup account is inactive. Check the API key and its permissions.",
+  wazzupCheckFailed: "Could not check the Wazzup connection.",
+  wazzupChannelAvailable: "The channel is active in Wazzup.",
+  wazzupChannelMissing: "The channel is unavailable in this Wazzup account.",
+  wazzupChannelInactive: "The channel is inactive in Wazzup.",
+  wazzupChannelDisconnectDescription:
+    "NEIRA will stop receiving events for this channel. The channel stays in the list and can be reconnected.",
+  wazzupChannelDeleteDescription:
+    "The channel will disappear from the list, and NEIRA will stop receiving its events. Conversation history is kept.",
+  wazzupAddAccount: "Connect a new account",
+  wazzupAccount: "Wazzup account",
+  wazzupSetupTitle: "Connect a Wazzup account",
+  wazzupApiKey: "API key",
+  wazzupApiKeyHint:
+    "The API key grants access to the Wazzup account. Do not share or publish it.",
+  wazzupApiKeyPreview: "API key preview",
+  wazzupApiKeySaved: "API key saved",
+  wazzupApiKeyPlaceholder: "Enter your Wazzup API key",
+  wazzupNewKeyPlaceholder: "New Wazzup API key",
+  wazzupShowKey: "Show API key",
+  wazzupHideKey: "Hide API key",
+  wazzupReplaceKey: "Change API key",
+  wazzupKeyReplaced: "API key updated.",
+  wazzupManage: "Manage Wazzup account",
+  wazzupAccountLoadError: "Could not load Wazzup accounts.",
+  wazzupMissingAccount: "Wazzup account not found.",
+  wazzupChannels: "Channels",
+  wazzupRefreshChannels: "Refresh channel list",
+  wazzupChannelsLoadError: "Could not load Wazzup channels.",
+  wazzupNoChannels: "This Wazzup account has no WhatsApp channels.",
+  wazzupChooseChannel: "Connect channel {{name}}",
+  wazzupUnknownNumber: "Number unavailable",
+  wazzupUnpaid: "Payment required",
+  wazzupInactive: "Inactive",
+  wazzupChannelUnavailable: "Unavailable in Wazzup",
+  wazzupMissingSelection:
+    "Channels unavailable in Wazzup will be disconnected when you save.",
+  wazzupSelectionSaved: "Channel selection saved.",
+  wazzupSaveFailed: "Could not save the channel selection.",
+  wazzupCreateFailed: "Could not connect the Wazzup account.",
+  wazzupReplaceFailed: "Could not change the API key.",
+  wazzupInvalidKey: "Invalid Wazzup API key. Check the key and try again.",
+  wazzupKeyPermissions:
+    "Wazzup rejected the request. Check the API key's permissions.",
+  wazzupKeyMissingChannels:
+    "The new key must have access to all selected channels.",
+  wazzupIdentityUnverified:
+    "Could not verify that the key belongs to this account. Create a new connection.",
+  wazzupStaleSelection: "The channel list changed. Refresh it and try again.",
+  wazzupChannelAlreadySelected:
+    "The channel is already selected in another Wazzup account in this workspace.",
+  wazzupWebhookReconnect: "Reconnect webhook",
+  wazzupWebhookUpdated: "Wazzup webhook updated.",
+  wazzupWebhookUpdateFailed: "Could not reconnect the Wazzup webhook.",
+  wazzupWebhookTestFailed:
+    "Wazzup could not verify the webhook. Check that the public NEIRA address is reachable and try again.",
+  wazzupDelete: "Delete connection",
+  wazzupDeleteTitle: "Delete the Wazzup connection?",
+  wazzupDeleteDescription:
+    "The “{{name}}” account will be deleted and its channels will be removed from the list. Conversation history will be kept.",
+  wazzupDeleteFailed: "Could not delete the Wazzup connection.",
+  wazzupDeleteSuccess: "Wazzup connection deleted",
+  guideTitleWazzup: "Connect a Whatsapp (Wazzup) channel",
+  guideWazzup1: "Sign in to Wazzup and open Integrations.",
+  guideWazzup2: "Choose API and copy the API key.",
+  guideWazzup3:
+    "Fill in Name in NEIRA, paste the API key and click Check connection.",
+  guideWazzup4: "Choose one WhatsApp channel and click Connect a channel.",
+  guideWazzupImportant: "Important",
+  guideWazzupWarning:
+    "The API key grants access to all channels in the Wazzup account. Keep it private.",
   connectTitle: "Connect a channel",
   choose: "Choose channel",
   setup: "Setup",
@@ -270,7 +599,10 @@ const en = {
   requiredToken: "Enter an access token.",
   validationFailed: "Could not check the connection. Please try again.",
   invalidToken: "Invalid token. Check it and try again.",
-  missingPermissions:
+  missingPermissions: "Insufficient access. Check the token permissions.",
+  providerRejected:
+    "The service rejected the request. Check the channel settings.",
+  vkMissingPermissions:
     "The key lacks permissions. Check VK permissions and create a new key.",
   providerUnavailable:
     "Could not reach the channel provider right now. Please try again later.",
@@ -291,6 +623,8 @@ const en = {
   funnelTitle: "Connect a funnel",
   funnelOptional:
     "This step is optional. Select a funnel if you want to collect inquiries from this channel later. You can leave a personal bot without a funnel.",
+  premiumFunnelOptional:
+    "Choosing a funnel is optional. NEIRA will use it when Telegram Premium messaging becomes available.",
   funnelLabel: "Funnel",
   noFunnel: "No funnel",
   createFunnel: "Create a funnel",
@@ -341,6 +675,7 @@ const en = {
   traceAttempts: "Processing attempts: {{count}}",
   traceProcessedAt: "Processed: {{date}}",
   traceNextAttemptAt: "Next attempt: {{date}}",
+  traceUnsupportedReason: "Skipped because of {{code}}",
   traceErrorCode: "Error code: {{code}}",
   traceProviderEventId: "Provider event ID",
   traceEventId: "NEIRA event ID",
@@ -369,6 +704,13 @@ const en = {
   deleteConfirm: "Delete channel",
   guideTitleTelegram: "How to connect Telegram Bot",
   guideTitleVk: "How to connect a VK Community",
+  guideTitleHh: "How to connect HeadHunter",
+  guideHh1:
+    "Sign in to HeadHunter as a manager for the employer you want to connect. Authorize your HH app via OAuth to get a user access_token.",
+  guideHh2:
+    "Paste just the access_token value. Select Check connection and verify the company name and IDs. NEIRA will subscribe to HH events when you connect the channel.",
+  guideHh3:
+    "When the token expires or access is revoked, reconnect the channel with a new token for the same user.",
   guideTelegram1:
     "Open @BotFather in Telegram and create a bot with /newbot, or choose an existing bot.",
   guideTelegram2: "Copy the API token provided by @BotFather.",

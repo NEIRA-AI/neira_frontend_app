@@ -5,7 +5,11 @@ import { Link, useNavigate } from "react-router";
 
 import { useAuth } from "@/features/auth";
 import { useListFunnels } from "@/features/funnels";
-import { ROUTES, channelDetailsPath } from "@/shared/config/routes";
+import {
+  ROUTES,
+  channelDetailsPath,
+  telegramPremiumReconnectPath,
+} from "@/shared/config/routes";
 import { Button } from "@/shared/ui/button";
 
 import type { ChannelRead } from "./api/channels-api";
@@ -34,7 +38,11 @@ function ChannelsPage() {
   const canManage =
     currentWorkspace?.role === "owner" || currentWorkspace?.role === "admin";
   const workspace = workspaceId ?? "";
-  const { notice, notify, dismiss } = useChannelNotice("deleteSuccess");
+  const { notice, notify, dismiss } = useChannelNotice(
+    "connectSuccess",
+    "deleteSuccess",
+    "wazzupDeleteSuccess",
+  );
   const [dialog, setDialog] = useState<DialogState>(null);
   const channelsQuery = useListChannels(workspace);
   const funnelsQuery = useListFunnels(workspace);
@@ -49,22 +57,26 @@ function ChannelsPage() {
   function handleAction(action: ChannelAction, channel: ChannelRead) {
     if (!canManage) return;
     if (action === "reconnect") {
-      navigate(`${channelDetailsPath(channel.id)}#connection`);
+      void navigate(
+        channel.provider === "telegram_premium"
+          ? telegramPremiumReconnectPath(channel.id)
+          : `${channelDetailsPath(channel.id)}#connection`,
+      );
       return;
     }
     if (action === "disconnect" || action === "delete") {
       setDialog({ action, channel });
       return;
     }
-    if (action === "check") check.mutate(channel.id);
-    else refresh.mutate(channel.id);
+    if (action === "check") check.mutate(channel);
+    else refresh.mutate(channel);
   }
 
   function confirmAction() {
     if (!dialog || !canManage) return;
     const { action, channel } = dialog;
-    if (action === "delete") remove.mutate(channel.id);
-    else disconnect.mutate(channel.id);
+    if (action === "delete") remove.mutate(channel);
+    else disconnect.mutate(channel);
   }
 
   return (

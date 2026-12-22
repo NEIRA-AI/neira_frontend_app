@@ -20,6 +20,48 @@ export function ChannelActionDialog({
   onConfirm: () => void;
 }) {
   const { t } = useTranslation("channels");
+  const description =
+    channel.provider === "whatsapp_wazzup"
+      ? action === "delete"
+        ? "wazzupChannelDeleteDescription"
+        : "wazzupChannelDisconnectDescription"
+      : action === "delete"
+        ? "deleteDescription"
+        : channel.provider === "telegram_premium"
+          ? "premiumDisconnectDescription"
+          : "disconnectDescription";
+  return (
+    <ChannelConfirmationDialog
+      busy={busy}
+      confirmLabel={t(
+        action === "delete" ? "deleteConfirm" : "disconnectConfirm",
+      )}
+      description={`${channel.name}. ${t(description)}`}
+      onClose={onClose}
+      onConfirm={onConfirm}
+      title={t(action === "delete" ? "deleteTitle" : "disconnectTitle")}
+    />
+  );
+}
+
+export function ChannelConfirmationDialog({
+  busy,
+  confirmLabel,
+  description,
+  error,
+  onClose,
+  onConfirm,
+  title,
+}: {
+  busy: boolean;
+  confirmLabel: string;
+  description: string;
+  error?: string;
+  onClose: () => void;
+  onConfirm: () => void;
+  title: string;
+}) {
+  const { t } = useTranslation("channels");
 
   return (
     <Dialog.Root onOpenChange={(open) => !open && !busy && onClose()} open>
@@ -37,22 +79,22 @@ export function ChannelActionDialog({
             </button>
           </Dialog.Close>
           <Dialog.Title className="pr-10 text-xl font-semibold">
-            {t(action === "delete" ? "deleteTitle" : "disconnectTitle")}
+            {title}
           </Dialog.Title>
           <Dialog.Description className="mt-2 text-sm leading-6 text-muted">
-            {channel.name}.{" "}
-            {t(
-              action === "delete"
-                ? "deleteDescription"
-                : "disconnectDescription",
-            )}
+            {description}
           </Dialog.Description>
+          {error && (
+            <p className="mt-3 text-sm text-danger" role="alert">
+              {error}
+            </p>
+          )}
           <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
             <Button disabled={busy} onClick={onClose} variant="outline">
               {t("cancel")}
             </Button>
             <Button disabled={busy} onClick={onConfirm} variant="danger">
-              {t(action === "delete" ? "deleteConfirm" : "disconnectConfirm")}
+              {confirmLabel}
             </Button>
           </div>
         </Dialog.Content>

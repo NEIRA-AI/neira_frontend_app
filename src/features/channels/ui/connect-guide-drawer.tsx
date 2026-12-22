@@ -2,23 +2,32 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import type { ChannelProvider } from "../api/channels-api";
+import type { TokenChannelProvider } from "../api/channels-api";
+import { tokenProviderFields } from "../model/channel-presentation";
 
 export function ConnectGuideDrawer({
   provider,
   open,
   onOpenChange,
 }: {
-  provider: ChannelProvider;
+  provider: TokenChannelProvider | "whatsapp_wazzup";
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
   const { t } = useTranslation("channels");
-  const telegram = provider === "telegram_bot";
-  const steps = telegram
-    ? [t("guideTelegram1"), t("guideTelegram2"), t("guideTelegram3")]
-    : [t("guideVk1"), t("guideVk2"), t("guideVk3")];
-  const title = t(telegram ? "guideTitleTelegram" : "guideTitleVk");
+  const { guide, steps } =
+    provider === "whatsapp_wazzup"
+      ? ({
+          guide: "guideTitleWazzup",
+          steps: [
+            "guideWazzup1",
+            "guideWazzup2",
+            "guideWazzup3",
+            "guideWazzup4",
+          ],
+        } as const)
+      : tokenProviderFields[provider];
+  const title = t(guide);
 
   return (
     <Dialog.Root onOpenChange={onOpenChange} open={open}>
@@ -40,18 +49,28 @@ export function ConnectGuideDrawer({
             </Dialog.Close>
           </div>
           <Dialog.Description className="sr-only">{title}</Dialog.Description>
-          <ol className="min-h-0 flex-1 space-y-6 overflow-y-auto px-5 py-6 sm:px-6">
-            {steps.map((step, index) => (
-              <li className="flex gap-4" key={step}>
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-semibold text-brand">
-                  {index + 1}
-                </span>
-                <p className="min-w-0 pt-1 text-sm leading-relaxed text-muted">
-                  {step}
+          <div className="min-h-0 flex-1 overflow-y-auto px-5 py-6 sm:px-6">
+            <ol className="space-y-6">
+              {steps.map((step, index) => (
+                <li className="flex gap-4" key={step}>
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-semibold text-brand">
+                    {index + 1}
+                  </span>
+                  <p className="min-w-0 pt-1 text-sm leading-relaxed text-muted">
+                    {t(step)}
+                  </p>
+                </li>
+              ))}
+            </ol>
+            {provider === "whatsapp_wazzup" && (
+              <div className="mt-6 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-ink">
+                <p className="font-semibold">{t("guideWazzupImportant")}</p>
+                <p className="mt-1 leading-relaxed">
+                  {t("guideWazzupWarning")}
                 </p>
-              </li>
-            ))}
-          </ol>
+              </div>
+            )}
+          </div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

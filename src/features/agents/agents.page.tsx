@@ -11,7 +11,7 @@ import { Select } from "@/shared/ui/select";
 
 import gridIcon from "./assets/grid.svg";
 import listIcon from "./assets/list.svg";
-import type { AgentRead } from "./api/agents-api";
+import type { AgentCreate, AgentRead } from "./api/agents-api";
 import { useAgentStatusToast } from "./hooks/use-agent-status-toast";
 import { useCreateAgent } from "./model/use-create-agent";
 import { useDeleteAgent } from "./model/use-delete-agent";
@@ -78,7 +78,7 @@ export function Component() {
     if (!open) create.reset();
   }
 
-  async function handleCreate(input: { name: string; description: string }) {
+  async function handleCreate(input: AgentCreate) {
     const agent = await create.mutateAsync(input);
     setCreateOpen(false);
     navigate(agentDetailsPath(agent.id));
@@ -278,11 +278,12 @@ export function Component() {
 
       {canManage && (
         <CreateAgentDialog
-          error={create.isError ? t("createDialog.submitError") : null}
+          key={workspace}
           onOpenChange={setDialogOpen}
           onSubmit={handleCreate}
           open={createOpen}
           pending={create.isPending}
+          workspaceId={workspace}
         />
       )}
       {deleteTarget && (

@@ -24,9 +24,11 @@ import {
 } from "../hooks/use-media-attachments";
 import {
   persistedSendStatus,
+  sendErrorDetail,
   sendFailureKind,
   useSendMessage,
 } from "../model/use-send-message";
+import { wazzupDeliveryError } from "../model/wazzup-delivery-error";
 
 const maxMessageLength = 4096;
 const maxAttachmentCaptionLength = 1024;
@@ -91,7 +93,7 @@ function mediaBatches(
   let current: SelectedAttachment[] = [];
   for (const attachment of attachments) {
     if (
-      current.length === 10 ||
+      current.length === (provider === "whatsapp_wazzup" ? 1 : 10) ||
       (provider !== "vk_community" &&
         current.length > 0 &&
         current[0]?.kind !== attachment.kind)
@@ -125,6 +127,8 @@ export function MessageComposer({
   workspaceId: string;
 }) {
   const { t, i18n } = useTranslation("chats");
+  const isHeadHunter = provider === "hh";
+  const canAttach = provider !== null && !isHeadHunter;
   const [draft, setDraft] = useState("");
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [attachmentOpen, setAttachmentOpen] = useState(false);
@@ -153,10 +157,19 @@ export function MessageComposer({
   const restoreTextareaAfterHoverRef = useRef(false);
   const { attachments, addAttachments, removeAttachments, clearAttachments } =
     useMediaAttachments();
-  const send = useSendMessage(workspaceId, conversationId);
+  const isWazzup = provider === "whatsapp_wazzup";
+  const send = useSendMessage(
+    workspaceId,
+    conversationId,
+    isWazzup || isHeadHunter,
+  );
   const busy = send.isPending || sendingBatch;
-  const hasAttachments = attachments.length > 0;
-  const batchCount = mediaBatches(attachments, provider).length;
+  const hasAttachments = canAttach && attachments.length > 0;
+  const usesCaption = hasAttachments && !isWazzup;
+  const textLimit = usesCaption ? maxAttachmentCaptionLength : maxMessageLength;
+  const batchCount =
+    mediaBatches(attachments, provider).length +
+    (isWazzup && draft.trim() ? 1 : 0);
 
   useEffect(
     () => () => {
@@ -251,9 +264,9 @@ export function MessageComposer({
           previous.attachmentIds,
           mediaBatches(attachments, provider)[0] ?? [],
         ) ||
-          previous.caption !== next.trim())) ||
+          previous.caption !== (isWazzup ? "" : next.trim()))) ||
       (previous?.kind === "text" &&
-        (hasAttachments || previous.text !== next.trim()))
+        (usesCaption || previous.text !== next.trim()))
     ) {
       clearAttempt();
     } else {
@@ -266,13 +279,8 @@ export function MessageComposer({
     const from = Math.min(start, draft.length);
     const to = Math.min(Math.max(end, from), draft.length);
     const next = `${draft.slice(0, from)}${emoji}${draft.slice(to)}`;
-    if (
-      next.length >
-      (hasAttachments ? maxAttachmentCaptionLength : maxMessageLength)
-    ) {
-      setError(
-        t(hasAttachments ? "attachmentCaptionTooLong" : "messageTooLong"),
-      );
+    if (next.length > textLimit) {
+      setError(t(usesCaption ? "attachmentCaptionTooLong" : "messageTooLong"));
       return;
     }
     const caret = from + emoji.length;
@@ -289,24 +297,33 @@ export function MessageComposer({
     setSent(false);
   }
 
-  function clearPersistedDraft() {
+  function clearPersistedText() {
     pendingAttempt.current = null;
     setDraft("");
     selectionRef.current = { start: 0, end: 0 };
-    clearAttachments();
     setDeliveryUncertain(false);
     setError(null);
   }
 
   function chooseAttachments(files: File[], kind: "photo" | "file") {
-    if (files.length === 0 || busy || deliveryUncertain) return;
+    if (!canAttach || files.length === 0 || busy || deliveryUncertain) return;
     for (const file of files) {
       if (file.size === 0) {
         setError(t(kind === "photo" ? "photoEmpty" : "fileEmpty"));
         return;
       }
-      if (file.size > (kind === "photo" ? maxPhotoSize : maxFileSize)) {
-        setError(t(kind === "photo" ? "photoTooLarge" : "fileTooLarge"));
+      if (
+        file.size > (isWazzup || kind === "photo" ? maxPhotoSize : maxFileSize)
+      ) {
+        setError(
+          t(
+            isWazzup
+              ? "wazzupContentSizeError"
+              : kind === "photo"
+                ? "photoTooLarge"
+                : "fileTooLarge",
+          ),
+        );
         return;
       }
       if (kind === "photo" && !allowedPhotoTypes.has(file.type)) {
@@ -316,7 +333,7 @@ export function MessageComposer({
     }
     addAttachments(files, kind);
     clearAttempt();
-    if (draft.trim().length > maxAttachmentCaptionLength) {
+    if (!isWazzup && draft.trim().length > maxAttachmentCaptionLength) {
       setError(t("attachmentCaptionTooLong"));
     }
     textareaRef.current?.focus();
@@ -332,6 +349,11 @@ export function MessageComposer({
   }
 
   function showSendFailure(failure: unknown, kind: "text" | "media") {
+    const wazzupError = wazzupDeliveryError(sendErrorDetail(failure)?.code);
+    if (wazzupError) {
+      setError(t(wazzupError));
+      return;
+    }
     const failureKind = sendFailureKind(failure, kind);
     if (failureKind === "uncertain") {
       setDeliveryUncertain(true);
@@ -375,21 +397,19 @@ export function MessageComposer({
     if (submitting.current || busy || deliveryUncertain) return;
     const text = draft.trim();
     if (!text && !hasAttachments) return;
-    if (
-      text.length >
-      (hasAttachments ? maxAttachmentCaptionLength : maxMessageLength)
-    ) {
-      setError(
-        t(hasAttachments ? "attachmentCaptionTooLong" : "messageTooLong"),
-      );
+    if (text.length > textLimit) {
+      setError(t(usesCaption ? "attachmentCaptionTooLong" : "messageTooLong"));
       return;
     }
 
     submitting.current = true;
+    setSendingBatch(hasAttachments);
     setError(null);
     setSent(false);
     try {
-      if (!hasAttachments) {
+      const separateText = isWazzup && hasAttachments && Boolean(text);
+      if (!hasAttachments || separateText) {
+        if (separateText) setBatchProgress({ current: 1, total: batchCount });
         const previous = pendingAttempt.current;
         const attempt: SendAttempt =
           previous?.kind === "text" && previous.text === text
@@ -403,33 +423,42 @@ export function MessageComposer({
             clientMessageId: attempt.id,
           });
           if (result.delivery_status === "sent") {
-            clearPersistedDraft();
-            setSent(true);
+            clearPersistedText();
+            if (!hasAttachments) {
+              setSent(true);
+              return;
+            }
           } else if (
             result.delivery_status === "failed" ||
             result.delivery_status === "unknown" ||
             result.delivery_status === "pending"
           ) {
-            clearPersistedDraft();
+            clearPersistedText();
+            if (separateText) setError(t("wazzupTextBatchStopped"));
+            return;
           } else {
             setDeliveryUncertain(true);
             setError(t("messageSendUncertain"));
+            return;
           }
         } catch (failure) {
           if (persistedSendStatus(failure, attempt.id)) {
-            clearPersistedDraft();
+            clearPersistedText();
+            if (separateText) setError(t("wazzupTextBatchStopped"));
           } else {
             showSendFailure(failure, "text");
           }
+          return;
         }
-        return;
       }
 
       const batches = mediaBatches(attachments, provider);
-      setSendingBatch(true);
       for (const [index, batch] of batches.entries()) {
-        setBatchProgress({ current: index + 1, total: batches.length });
-        const caption = index === 0 ? text : "";
+        setBatchProgress({
+          current: index + (separateText ? 2 : 1),
+          total: batchCount,
+        });
+        const caption = index === 0 && usesCaption ? text : "";
         const previous = pendingAttempt.current;
         const attempt: SendAttempt =
           previous?.kind === "media" &&
@@ -587,103 +616,105 @@ export function MessageComposer({
           </div>
         )}
         <div className="flex items-end gap-0 px-2 py-1.5">
-          <input
-            accept="image/jpeg,image/png,image/webp"
-            hidden
-            multiple
-            onChange={(event) => handleAttachmentInput(event, "photo")}
-            ref={photoInputRef}
-            tabIndex={-1}
-            type="file"
-          />
-          <input
-            hidden
-            multiple
-            onChange={(event) => handleAttachmentInput(event, "file")}
-            ref={fileInputRef}
-            tabIndex={-1}
-            type="file"
-          />
-          <DropdownMenu.Root
-            modal={false}
-            open={attachmentOpen}
-            onOpenChange={handleAttachmentOpenChange}
-          >
-            <DropdownMenu.Trigger asChild>
-              <button
-                aria-label={t("openAttachmentPicker")}
-                className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-muted/70 transition-colors hover:text-ink focus-visible:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50"
-                disabled={busy || deliveryUncertain}
-                onPointerEnter={(event) => {
-                  if (
-                    event.pointerType !== "mouse" ||
-                    busy ||
-                    deliveryUncertain
-                  )
-                    return;
-                  clearAttachmentCloseTimer();
-                  if (attachmentOpen) return;
-                  attachmentOpenModeRef.current = "hover";
-                  setEmojiOpen(false);
-                  setAttachmentOpen(true);
-                }}
-                onPointerLeave={(event) => {
-                  if (event.pointerType === "mouse")
-                    closeAttachmentAfterPointerLeaves();
-                }}
-                onPointerDown={(event) => {
-                  if (
-                    event.pointerType === "mouse" &&
-                    attachmentOpen &&
-                    attachmentOpenModeRef.current === "hover"
-                  ) {
-                    event.preventDefault();
-                    attachmentOpenModeRef.current = "manual";
-                  }
-                }}
-                type="button"
-              >
-                <Paperclip aria-hidden="true" className="size-5" />
-              </button>
-            </DropdownMenu.Trigger>
-            <DropdownMenu.Portal>
-              <DropdownMenu.Content
-                align="start"
-                className="z-50 min-w-40 rounded-xl border border-line bg-surface p-1 text-sm text-ink shadow-lg outline-none"
-                collisionPadding={12}
-                onCloseAutoFocus={(event) => {
-                  if (attachmentOpenModeRef.current === "hover")
-                    event.preventDefault();
-                  attachmentOpenModeRef.current = "manual";
-                }}
-                onPointerEnter={(event) => {
-                  if (event.pointerType === "mouse")
+          {canAttach && (
+            <DropdownMenu.Root
+              modal={false}
+              open={attachmentOpen}
+              onOpenChange={handleAttachmentOpenChange}
+            >
+              <input
+                accept="image/jpeg,image/png,image/webp"
+                hidden
+                multiple
+                onChange={(event) => handleAttachmentInput(event, "photo")}
+                ref={photoInputRef}
+                tabIndex={-1}
+                type="file"
+              />
+              <input
+                hidden
+                multiple
+                onChange={(event) => handleAttachmentInput(event, "file")}
+                ref={fileInputRef}
+                tabIndex={-1}
+                type="file"
+              />
+              <DropdownMenu.Trigger asChild>
+                <button
+                  aria-label={t("openAttachmentPicker")}
+                  className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-muted/70 transition-colors hover:text-ink focus-visible:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50"
+                  disabled={busy || deliveryUncertain}
+                  onPointerEnter={(event) => {
+                    if (
+                      event.pointerType !== "mouse" ||
+                      busy ||
+                      deliveryUncertain
+                    )
+                      return;
                     clearAttachmentCloseTimer();
-                }}
-                onPointerLeave={(event) => {
-                  if (event.pointerType === "mouse")
-                    closeAttachmentAfterPointerLeaves();
-                }}
-                side="top"
-                sideOffset={8}
-              >
-                <DropdownMenu.Item
-                  className="flex min-h-9 cursor-pointer items-center gap-2.5 rounded-lg px-3 outline-none data-highlighted:bg-subtle"
-                  onSelect={() => photoInputRef.current?.click()}
+                    if (attachmentOpen) return;
+                    attachmentOpenModeRef.current = "hover";
+                    setEmojiOpen(false);
+                    setAttachmentOpen(true);
+                  }}
+                  onPointerLeave={(event) => {
+                    if (event.pointerType === "mouse")
+                      closeAttachmentAfterPointerLeaves();
+                  }}
+                  onPointerDown={(event) => {
+                    if (
+                      event.pointerType === "mouse" &&
+                      attachmentOpen &&
+                      attachmentOpenModeRef.current === "hover"
+                    ) {
+                      event.preventDefault();
+                      attachmentOpenModeRef.current = "manual";
+                    }
+                  }}
+                  type="button"
                 >
-                  <Image aria-hidden="true" className="size-4" />
-                  {t("attachPhoto")}
-                </DropdownMenu.Item>
-                <DropdownMenu.Item
-                  className="flex min-h-9 cursor-pointer items-center gap-2.5 rounded-lg px-3 outline-none data-highlighted:bg-subtle"
-                  onSelect={() => fileInputRef.current?.click()}
+                  <Paperclip aria-hidden="true" className="size-5" />
+                </button>
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Portal>
+                <DropdownMenu.Content
+                  align="start"
+                  className="z-50 min-w-40 rounded-xl border border-line bg-surface p-1 text-sm text-ink shadow-lg outline-none"
+                  collisionPadding={12}
+                  onCloseAutoFocus={(event) => {
+                    if (attachmentOpenModeRef.current === "hover")
+                      event.preventDefault();
+                    attachmentOpenModeRef.current = "manual";
+                  }}
+                  onPointerEnter={(event) => {
+                    if (event.pointerType === "mouse")
+                      clearAttachmentCloseTimer();
+                  }}
+                  onPointerLeave={(event) => {
+                    if (event.pointerType === "mouse")
+                      closeAttachmentAfterPointerLeaves();
+                  }}
+                  side="top"
+                  sideOffset={8}
                 >
-                  <FileText aria-hidden="true" className="size-4" />
-                  {t("attachFile")}
-                </DropdownMenu.Item>
-              </DropdownMenu.Content>
-            </DropdownMenu.Portal>
-          </DropdownMenu.Root>
+                  <DropdownMenu.Item
+                    className="flex min-h-9 cursor-pointer items-center gap-2.5 rounded-lg px-3 outline-none data-highlighted:bg-subtle"
+                    onSelect={() => photoInputRef.current?.click()}
+                  >
+                    <Image aria-hidden="true" className="size-4" />
+                    {t("attachPhoto")}
+                  </DropdownMenu.Item>
+                  <DropdownMenu.Item
+                    className="flex min-h-9 cursor-pointer items-center gap-2.5 rounded-lg px-3 outline-none data-highlighted:bg-subtle"
+                    onSelect={() => fileInputRef.current?.click()}
+                  >
+                    <FileText aria-hidden="true" className="size-4" />
+                    {t("attachFile")}
+                  </DropdownMenu.Item>
+                </DropdownMenu.Content>
+              </DropdownMenu.Portal>
+            </DropdownMenu.Root>
+          )}
           <DropdownMenu.Root
             modal={false}
             open={emojiOpen}
@@ -794,19 +825,14 @@ export function MessageComposer({
           </DropdownMenu.Root>
           <label className="min-w-0 flex-1">
             <span className="sr-only">
-              {t(hasAttachments ? "attachmentCaptionInput" : "messageInput")}
+              {t(usesCaption ? "attachmentCaptionInput" : "messageInput")}
             </span>
             <textarea
               aria-describedby={error ? "chat-send-error" : undefined}
-              aria-invalid={
-                draft.trim().length >
-                (hasAttachments ? maxAttachmentCaptionLength : maxMessageLength)
-              }
+              aria-invalid={draft.trim().length > textLimit}
               className="block max-h-36 min-h-10 w-full resize-none overflow-y-auto bg-transparent px-1 py-2.5 text-[15px] leading-5 text-ink caret-brand outline-none placeholder:text-muted/80"
               disabled={busy || deliveryUncertain}
-              maxLength={
-                hasAttachments ? maxAttachmentCaptionLength : maxMessageLength
-              }
+              maxLength={textLimit}
               onChange={(event) => {
                 updateDraft(event.target.value);
                 rememberSelection();
@@ -814,6 +840,16 @@ export function MessageComposer({
               onKeyDown={handleKeyDown}
               onSelect={rememberSelection}
               onPaste={(event) => {
+                if (isHeadHunter) {
+                  if (
+                    event.clipboardData.files.length &&
+                    !event.clipboardData.getData("text/plain")
+                  ) {
+                    event.preventDefault();
+                    setError(t("hhTextOnly"));
+                  }
+                  return;
+                }
                 const files = Array.from(event.clipboardData.files).filter(
                   (item) => allowedPhotoTypes.has(item.type),
                 );
@@ -822,7 +858,7 @@ export function MessageComposer({
                 chooseAttachments(files, "photo");
               }}
               placeholder={t(
-                hasAttachments
+                usesCaption
                   ? "attachmentCaptionPlaceholder"
                   : "messagePlaceholder",
               )}
@@ -857,7 +893,8 @@ export function MessageComposer({
         <button
           className="mx-auto mt-2 block max-w-4xl cursor-pointer text-sm text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           onClick={() => {
-            clearPersistedDraft();
+            clearPersistedText();
+            clearAttachments();
             setSent(false);
           }}
           type="button"

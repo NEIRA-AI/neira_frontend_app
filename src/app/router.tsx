@@ -1,5 +1,6 @@
 import { createBrowserRouter, redirect, replace } from "react-router";
 
+import { captureHhOAuthCallback } from "@/features/channels";
 import { RouteErrorBoundary } from "@/features/error-boundary";
 import { NotFoundPage } from "@/features/not-found";
 import {
@@ -16,6 +17,9 @@ import {
   ProtectedRoute,
   WorkspaceRequiredRoute,
 } from "./route-guards";
+
+// Strip sensitive callback parameters before Router takes its first snapshot.
+captureHhOAuthCallback();
 
 export const router = createBrowserRouter([
   {
@@ -162,6 +166,16 @@ export const router = createBrowserRouter([
                     path: ROUTES.CHANNELS_CONNECT,
                     lazy: () =>
                       import("@/features/channels/connect-channel.page"),
+                  },
+                  {
+                    path: ROUTES.HH_OAUTH_CALLBACK,
+                    lazy: () =>
+                      import("@/features/channels/hh-oauth-callback.page"),
+                  },
+                  {
+                    path: ROUTES.WAZZUP_ACCOUNT,
+                    lazy: () =>
+                      import("@/features/channels/wazzup-account.page"),
                   },
                   {
                     path: ROUTES.CHANNEL_DETAILS,

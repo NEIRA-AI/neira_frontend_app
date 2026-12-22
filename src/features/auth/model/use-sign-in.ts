@@ -1,20 +1,30 @@
 import { useState, type FormEvent } from "react";
+import { useLocation, useNavigate } from "react-router";
+
+import { ROUTES } from "@/shared/config/routes";
 
 import { authErrorKey } from "./auth-error";
 import { fieldErrors, loginSchema, type AuthFieldErrors } from "./auth-forms";
 import { useAuth } from "./auth-context";
+import { authReturnPath, invitationAuthDetails } from "./auth-return-path";
 
 export function useSignIn() {
   const { login, completeTwoFactorLogin } = useAuth();
+  const { state } = useLocation();
+  const navigate = useNavigate();
   const [errors, setErrors] = useState<AuthFieldErrors>({});
   const [submitError, setSubmitError] = useState<ReturnType<
     typeof authErrorKey
   > | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [challengeToken, setChallengeToken] = useState<string | null>(null);
-  const [verificationCode, setVerificationCode] = useState("");
   const [verificationError, setVerificationError] = useState<
-    "required" | "invalid" | "requestFailed" | "tryLater" | null
+    | "totpRequired"
+    | "backupRequired"
+    | "invalid"
+    | "requestFailed"
+    | "tryLater"
+    | null
   >(null);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -47,18 +57,37 @@ export function useSignIn() {
         setChallengeToken(response.challengeToken);
       }
     } catch (error) {
-      setSubmitError(authErrorKey(error, "login"));
+      if (!form.isConnected) return;
+      const errorKey = authErrorKey(error, "login");
+      if (errorKey === "login.emailUnverified") {
+        void navigate(ROUTES.VERIFY, {
+          state: {
+            email: result.data.email,
+            from: authReturnPath(state),
+            invitation: invitationAuthDetails(state),
+            resendOnEntry: true,
+          },
+        });
+      } else {
+        setSubmitError(errorKey);
+      }
     } finally {
       setSubmitting(false);
     }
   }
 
-  async function verifyCode(event: FormEvent<HTMLFormElement>) {
+  async function verifyCode(
+    event: FormEvent<HTMLFormElement>,
+    isBackupCodeMode: boolean,
+  ) {
     event.preventDefault();
     if (submitting || !challengeToken) return;
-    const code = verificationCode.trim();
-    if (!code) {
-      setVerificationError("required");
+    const value = new FormData(event.currentTarget).get("code");
+    const code = typeof value === "string" ? value.trim() : "";
+    if (isBackupCodeMode ? !code : !/^[0-9]{6}$/.test(code)) {
+      setVerificationError(
+        isBackupCodeMode ? "backupRequired" : "totpRequired",
+      );
       return;
     }
 
@@ -82,7 +111,6 @@ export function useSignIn() {
 
   function resetChallenge() {
     setChallengeToken(null);
-    setVerificationCode("");
     setVerificationError(null);
     setSubmitError(null);
   }
@@ -102,9 +130,7 @@ export function useSignIn() {
     resetChallenge,
     submitError,
     submitting,
-    verificationCode,
     verificationError,
-    setVerificationCode,
     setVerificationError,
     verifyCode,
   };

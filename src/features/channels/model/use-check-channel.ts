@@ -18,20 +18,28 @@ export function useCheckChannel(
       notify({ kind: "loading", message: t("checkingConnection") }),
     onSuccess: (channel) => {
       updateChannelCache(queryClient, workspaceId, channel);
+      const available =
+        channel.status === "active" ||
+        (channel.provider === "whatsapp_wazzup" &&
+          channel.status === "pending" &&
+          !channel.last_error_code);
       notify({
-        kind: channel.status === "active" ? "success" : "error",
+        kind: available ? "success" : "error",
         message: t(
-          channel.status === "active"
+          available
             ? "checkSuccess"
-            : (channelFailureKey(channel.last_error_code) ?? "checkFailed"),
+            : (channelFailureKey(channel.last_error_code, channel.provider) ??
+                "checkFailed"),
         ),
       });
     },
-    onError: async (error, id) => {
+    onError: async (error, { id, provider }) => {
       await invalidateChannelCache(queryClient, workspaceId, id);
       notify({
         kind: "error",
-        message: t(channelFailureKey(channelErrorCode(error)) ?? "checkFailed"),
+        message: t(
+          channelFailureKey(channelErrorCode(error), provider) ?? "checkFailed",
+        ),
       });
     },
   });

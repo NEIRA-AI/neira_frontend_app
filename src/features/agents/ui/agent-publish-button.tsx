@@ -19,6 +19,7 @@ import { useAgentTools } from "../model/use-agent-tools";
 import { useTestModels } from "../model/use-agent-test";
 import { usePublishAgent } from "../model/use-publish-agent";
 import { liveDate, liveErrorKey } from "./agent-live-labels";
+import { modelDisplayTitle } from "./model-configuration";
 
 export function AgentPublishButton({
   agent,
@@ -45,10 +46,21 @@ export function AgentPublishButton({
     request: AgentPublishRequest;
     version: number;
     model: string;
+    modelId: string;
   } | null>(null);
   const loading =
     publication.isPending || variables.isPending || tools.isPending;
   const loadFailed = publication.isError || variables.isError || tools.isError;
+  const configuredModel = models.data?.models.find(
+    (model) => model.id === agent.model_id,
+  );
+  const modelTitle = modelDisplayTitle(
+    agent.model_label ?? configuredModel?.label,
+    agent.model_provider ?? configuredModel?.provider,
+    agent.model_id,
+  );
+  const modelChanged =
+    confirmation !== null && confirmation.modelId !== agent.model_id;
 
   function openConfirmation() {
     if (
@@ -72,9 +84,8 @@ export function AgentPublishButton({
         expected_publication_number: publication.data?.number ?? 0,
       },
       version: version.version_number,
-      model:
-        models.data?.models.find((model) => model.id === agent.model_id)
-          ?.label ?? agent.model_id,
+      model: modelTitle,
+      modelId: agent.model_id,
     });
   }
 
@@ -170,6 +181,11 @@ export function AgentPublishButton({
               <p className="mt-3 text-sm font-medium">
                 {t("publicationModel", { model: confirmation.model })}
               </p>
+              {modelChanged && (
+                <p className="mt-2 text-sm text-danger" role="alert">
+                  {t("publishModelChanged", { model: modelTitle })}
+                </p>
+              )}
               <p className="mt-3 text-sm leading-6 text-muted-strong">
                 {t("publishEffect")}
               </p>
@@ -204,8 +220,9 @@ export function AgentPublishButton({
               )}
               <div className="mt-6 flex justify-end">
                 <Button
-                  disabled={publish.isPending}
+                  disabled={publish.isPending || modelChanged}
                   onClick={async () => {
+                    if (modelChanged) return;
                     try {
                       await publish.mutateAsync(confirmation.request);
                       setConfirmation(null);

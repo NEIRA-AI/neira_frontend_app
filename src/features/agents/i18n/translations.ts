@@ -168,7 +168,7 @@ const ru = {
   updatedAgo: "Обновлён {{relative}}",
   createDialog: {
     title: "Создать агента",
-    subtitle: "Начните с названия и краткого описания агента.",
+    subtitle: "Укажите название агента и выберите модель для ответов.",
     name: "Название",
     description: "Описание",
     nameRequired: "Укажите название агента.",
@@ -176,6 +176,12 @@ const ru = {
     submit: "Создать",
     submitting: "Создаём…",
     submitError: "Не удалось создать агента. Попробуйте ещё раз.",
+    modelsLoading: "Загружаем модели…",
+    chooseModel: "Выберите модель",
+    chosenModelUnavailable:
+      "Выбранная модель больше недоступна. Выберите другую.",
+    modelUnavailable:
+      "Создание агента временно недоступно. Для новых агентов пока нет доступной модели. Обратитесь в поддержку.",
   },
   detail: {
     back: "Вернуться к агентам",
@@ -194,7 +200,7 @@ const ru = {
       versionError: "Не удалось загрузить выбранную версию.",
       characterCountLabel: "Символов: ",
       historyLabel: "История версий промпта",
-      historyCount: "История {{count}}",
+      historySelectionLabel: "Версия {{number}}. История версий промпта",
       version: "Версия {{number}}",
       save: "Сохранить",
       saving: "Сохраняем…",
@@ -229,11 +235,23 @@ const ru = {
     openTest: "Выбрать и настроить модель теста",
     parametersTitle: "Параметры модели",
     parametersHint:
-      "Включите параметры, которые хотите задать вручную. Выключенные параметры не передаются модели.",
-    enableParameter: "Задать {{name}}",
-    aboutParameter: "О параметре {{name}}",
-    unsupportedParameter: "Этот параметр недоступен для выбранной модели.",
-    unsupportedShort: "Недоступен для этой модели",
+      "Включите параметр, чтобы задать своё значение. Выключенные параметры используют настройки по умолчанию.",
+    overrideParameter: "Своё значение для параметра «{{name}}»",
+    aboutParameter: "О параметре «{{name}}»",
+    suggestedParameterValue:
+      "Показано стартовое значение для ручной настройки.",
+    usesDefault: "По умолчанию",
+    parameterInvalid:
+      "Введите число от {{minimum, number}} до {{maximum, number}}.",
+    integerParameterInvalid:
+      "Введите целое число от {{minimum, number}} до {{maximum, number}}.",
+    parameterSummary: "{{name}} · {{value, number}}",
+    reasoningSummary: "{{name}} · {{value}}",
+    checkParameters: "Проверьте значения в настройках модели.",
+    notOffered:
+      "Эта модель сохранена в настройках. Для смены выберите модель из списка.",
+    selectionUnavailable:
+      "Эта модель больше недоступна для выбора. Выберите другую из списка.",
     agentHint:
       "Эти настройки используются в новых тестах. Для работы в каналах опубликуйте изменения.",
     testHint:
@@ -243,8 +261,13 @@ const ru = {
     saving: "Сохраняем…",
     saved: "Сохранено",
     defaultsUsed: "Используются параметры модели по умолчанию.",
-    saveError:
-      "Не удалось сохранить настройки. Если агент изменён в другой вкладке, обновите страницу и повторите.",
+    noEditableParameters: "У этой модели нет настраиваемых параметров ответа.",
+    saveError: "Не удалось сохранить настройки модели. Попробуйте ещё раз.",
+    conflict: "Настройки изменились. Закройте панель и откройте её снова.",
+    modelChanged:
+      "Текущая модель изменилась на «{{model}}». Откройте настройки заново, чтобы редактировать её.",
+    optionsChanged:
+      "Модель обновилась. Закройте панель, обновите страницу и проверьте параметры.",
     close: "Закрыть настройки модели",
     publish: "Опубликовать",
     publishUnavailable: "Публикация агента появится на следующем этапе",
@@ -253,18 +276,43 @@ const ru = {
       top_p: "Top P",
       frequency_penalty: "Frequency Penalty",
       presence_penalty: "Presence Penalty",
-      max_tokens: "Max Tokens",
+      max_tokens: "Лимит длины ответа",
+      top_k: "Top K",
+      min_p: "Min P",
+      top_a: "Top A",
+      repetition_penalty: "Repetition Penalty",
+      seed: "Seed",
+      reasoning_effort: "Reasoning Effort",
+    },
+    reasoningEfforts: {
+      max: "Максимальный",
+      xhigh: "Очень высокий",
+      high: "Высокий",
+      medium: "Средний",
+      low: "Низкий",
+      minimal: "Минимальный",
+      none: "Выключено",
     },
     descriptions: {
       temperature:
-        "Низкое значение делает ответы более предсказуемыми, высокое — более разнообразными.",
+        "Чем ниже значение, тем стабильнее формулировки. Чем выше, тем больше вариантов.",
       top_p:
-        "Ограничивает набор вариантов продолжения текста. Обычно достаточно менять либо Top P, либо Temperature.",
+        "Меньшее значение сужает выбор до самых вероятных продолжений. Начните с этого параметра или вариативности ответа.",
+      top_k:
+        "Ограничивает число вариантов на каждом шаге. При значении 1 выбирается только самый вероятный вариант.",
+      min_p:
+        "Отсекает варианты, которые намного менее вероятны, чем самый вероятный. Чем выше значение, тем строже отбор.",
+      top_a:
+        "Повышает порог отбора, когда один вариант явно вероятнее остальных. Большее значение делает отбор строже.",
       frequency_penalty:
-        "Уменьшает повторение слов в зависимости от того, как часто они уже встречались.",
-      presence_penalty: "Уменьшает повторение уже упомянутых слов и тем.",
-      max_tokens:
-        "Максимальное число токенов ответа. При достижении лимита ответ может оборваться. Токен — часть слова или знак.",
+        "При большем значении модель реже использует слова, которые уже часто встречались в ответе.",
+      presence_penalty:
+        "При большем значении модель охотнее вводит новые слова и темы.",
+      repetition_penalty:
+        "Значение выше 1 уменьшает повторы, ниже 1 делает их вероятнее.",
+      seed: "Фиксированное число помогает получить похожие ответы при одинаковом запросе и настройках.",
+      reasoning_effort:
+        "При высоком уровне модель тратит больше времени на обдумывание. Это может помочь в сложных задачах.",
     },
   },
   variables: {
@@ -381,7 +429,7 @@ const ru = {
     versionsError: "Не удалось загрузить версии промпта.",
     providerNotConfigured:
       "Тестовый чат временно недоступен. Обратитесь в поддержку.",
-    noModels: "Для тестового чата пока нет доступных моделей.",
+    noModels: "Для выбора в тестовом чате пока нет моделей.",
     noVersions: "У агента нет сохранённой версии промпта.",
     retry: "Повторить",
     thinking: "Думаю…",
@@ -394,20 +442,25 @@ const ru = {
     errorModelService:
       "Не удалось получить ответ от модели. Обратитесь в поддержку.",
     errorModelUnavailable:
-      "Эта модель сейчас недоступна. Выберите другую и начните новый тест.",
+      "Эта модель сейчас недоступна. Выберите другую и повторите сообщение в этом тесте.",
+    draftModelUnavailable:
+      "Выбранная модель теста больше недоступна. Выберите другую модель или вернитесь к настройкам агента.",
+    useAgentModelForTest: "Использовать модель агента",
+    errorModelTools:
+      "Выбранная модель не поддерживает инструменты этого агента. Выберите другую модель и повторите сообщение.",
     errorRateLimited:
-      "Превышен лимит запросов к модели. Повторите позже в новом тесте.",
+      "Превышен лимит запросов к модели. Повторите сообщение позже.",
     errorTimeout:
-      "Модель не ответила вовремя. Проверьте детали запуска и начните новый тест.",
+      "Модель не ответила вовремя. Проверьте детали запуска и повторите сообщение.",
     errorUnavailable:
-      "Сервис модели временно недоступен. Повторите позже в новом тесте.",
+      "Сервис модели временно недоступен. Повторите сообщение позже.",
     errorContextTooLarge:
-      "Переписка или промпт слишком длинные. Начните новый тест с более коротким промптом.",
-    errorInterrupted: "Запуск прервался. Начните новый тест.",
+      "Запрос превышает лимит контекста модели. Выберите модель с большим окном или сократите промпт. Затем повторите сообщение в этом тесте.",
+    errorInterrupted: "Запуск прервался. Повторите сообщение.",
     errorToolLimit:
       "Агенту не удалось завершить расчёт за допустимое число шагов. Проверьте детали запуска и попробуйте уточнить запрос.",
     errorToolContext:
-      "Результаты инструментов не поместились в контекст модели. Попробуйте сократить запрос.",
+      "Результаты инструментов превышают лимит контекста. Выберите модель с большим окном или сократите запрос.",
     errorToolExecution:
       "Не удалось выполнить инструмент. Проверьте детали запуска и повторите запрос.",
     timeContextTitle: "Дата и время запуска",
@@ -445,6 +498,11 @@ const ru = {
       "Сообщения подготовлены для модели в показанном порядке.",
     traceContextNotSent:
       "Запрос не отправлен модели: промпт и сообщение превысили допустимый объём даже после сокращения истории.",
+    traceContextProviderLimit:
+      "Модель вернула ошибку лимита после отправки запроса.",
+    traceContextBudget:
+      "Оценка входа {{estimated, number}} токенов при лимите {{budget, number}}.",
+    traceConfiguredModel: "Модель по настройкам",
     traceContextNoPrompt:
       "Системный промпт пуст, поэтому инструкция не добавлена в запрос.",
     traceContextHistory:
@@ -653,7 +711,7 @@ const en = {
   updatedAgo: "Updated {{relative}}",
   createDialog: {
     title: "Create agent",
-    subtitle: "Start with an agent name and a short description.",
+    subtitle: "Enter an agent name and choose a model for replies.",
     name: "Name",
     description: "Description",
     nameRequired: "Enter an agent name.",
@@ -661,6 +719,12 @@ const en = {
     submit: "Create",
     submitting: "Creating…",
     submitError: "Could not create the agent. Please try again.",
+    modelsLoading: "Loading models…",
+    chooseModel: "Select a model",
+    chosenModelUnavailable:
+      "The selected model is no longer available. Choose another one.",
+    modelUnavailable:
+      "Agent creation is temporarily unavailable. New agents need an available model. Contact support.",
   },
   detail: {
     back: "Back to agents",
@@ -679,7 +743,7 @@ const en = {
       versionError: "Could not load the selected version.",
       characterCountLabel: "Characters: ",
       historyLabel: "Prompt version history",
-      historyCount: "History {{count}}",
+      historySelectionLabel: "Version {{number}}. Prompt version history",
       version: "Version {{number}}",
       save: "Save",
       saving: "Saving…",
@@ -714,12 +778,23 @@ const en = {
     openTest: "Choose and configure the test model",
     parametersTitle: "Model parameters",
     parametersHint:
-      "Enable the parameters you want to set manually. Disabled parameters are not sent to the model.",
-    enableParameter: "Set {{name}}",
+      "Turn on a parameter to set your own value. Parameters left off use their defaults.",
+    overrideParameter: "Set a custom value for {{name}}",
     aboutParameter: "About {{name}}",
-    unsupportedParameter:
-      "This parameter is unavailable for the selected model.",
-    unsupportedShort: "Unavailable for this model",
+    suggestedParameterValue:
+      "The field shows a starting value for manual adjustment.",
+    usesDefault: "Using the default",
+    parameterInvalid:
+      "Enter a number between {{minimum, number}} and {{maximum, number}}.",
+    integerParameterInvalid:
+      "Enter a whole number between {{minimum, number}} and {{maximum, number}}.",
+    parameterSummary: "{{name}} · {{value, number}}",
+    reasoningSummary: "{{name}} · {{value}}",
+    checkParameters: "Check the values in the model settings.",
+    notOffered:
+      "This model is saved in the settings. Choose a model from the list to switch.",
+    selectionUnavailable:
+      "This model is no longer available to select. Choose another model from the list.",
     agentHint:
       "New tests use these settings. Publish changes to apply them in connected channels.",
     testHint:
@@ -729,8 +804,13 @@ const en = {
     saving: "Saving…",
     saved: "Saved",
     defaultsUsed: "Using the model’s default parameters.",
-    saveError:
-      "Could not save settings. If the agent was changed in another tab, refresh the page and try again.",
+    noEditableParameters: "This model has no adjustable reply parameters.",
+    saveError: "Could not save model settings. Try again.",
+    conflict: "These settings changed. Close this panel and reopen it.",
+    modelChanged:
+      "The current model changed to {{model}}. Reopen settings to edit it.",
+    optionsChanged:
+      "The model changed. Close this panel, refresh the page, and check its settings.",
     close: "Close model settings",
     publish: "Publish",
     publishUnavailable: "Agent publishing will be available in the next stage",
@@ -739,19 +819,43 @@ const en = {
       top_p: "Top P",
       frequency_penalty: "Frequency Penalty",
       presence_penalty: "Presence Penalty",
-      max_tokens: "Max Tokens",
+      max_tokens: "Reply length limit",
+      top_k: "Top K",
+      min_p: "Min P",
+      top_a: "Top A",
+      repetition_penalty: "Repetition Penalty",
+      seed: "Seed",
+      reasoning_effort: "Reasoning Effort",
+    },
+    reasoningEfforts: {
+      max: "Maximum",
+      xhigh: "Very high",
+      high: "High",
+      medium: "Medium",
+      low: "Low",
+      minimal: "Minimal",
+      none: "Off",
     },
     descriptions: {
       temperature:
-        "Lower values make replies more predictable; higher values make them more varied.",
+        "Lower values give more consistent wording. Higher values allow more variety.",
       top_p:
-        "Limits the set of possible continuations. Usually, adjust either Top P or Temperature.",
+        "Lower values narrow the choice to the most likely continuations. Start by changing this or reply variation.",
+      top_k:
+        "Limits the number of choices at each step. A value of 1 keeps only the most likely choice.",
+      min_p:
+        "Filters out choices that are much less likely than the top choice. Higher values make the filter stricter.",
+      top_a:
+        "Raises the cutoff when one choice is far more likely than the rest. Higher values make the filter stricter.",
       frequency_penalty:
-        "Reduces word repetition based on how often a word has already occurred.",
+        "Higher values discourage repeating words that have already appeared often in a reply.",
       presence_penalty:
-        "Reduces repetition of words and topics already mentioned.",
-      max_tokens:
-        "Maximum number of response tokens. A reply may stop at this limit. A token is part of a word or a symbol.",
+        "Higher values encourage the model to introduce new words and topics.",
+      repetition_penalty:
+        "Values above 1 discourage repetition. Values below 1 make it more likely.",
+      seed: "A fixed number helps produce similar replies when the request and settings are the same.",
+      reasoning_effort:
+        "Higher levels give the model more time to think through a reply. This can help with difficult tasks.",
     },
   },
   variables: {
@@ -864,7 +968,7 @@ const en = {
     versionsError: "Could not load the prompt versions.",
     providerNotConfigured:
       "The test chat is temporarily unavailable. Contact support.",
-    noModels: "No models are available for the test chat yet.",
+    noModels: "No models are available to select in the test chat yet.",
     noVersions: "This agent has no saved prompt version.",
     retry: "Retry",
     thinking: "Thinking…",
@@ -876,20 +980,25 @@ const en = {
     sendError: "Could not send the message. You can try again.",
     errorModelService: "Could not get a reply from the model. Contact support.",
     errorModelUnavailable:
-      "This model is unavailable. Choose another and start a new test.",
+      "This model is unavailable. Choose another and resend the message in this test.",
+    draftModelUnavailable:
+      "The selected test model is no longer available. Choose another model or use the agent’s settings.",
+    useAgentModelForTest: "Use the agent’s model",
+    errorModelTools:
+      "This model does not support the agent’s tools. Choose another model and resend the message.",
     errorRateLimited:
-      "The model rate limit was reached. Try again later in a new test.",
+      "The model rate limit was reached. Resend the message later.",
     errorTimeout:
-      "The model did not respond in time. Check the run details and start a new test.",
+      "The model did not respond in time. Check the run details and resend the message.",
     errorUnavailable:
-      "The model service is temporarily unavailable. Try again later in a new test.",
+      "The model service is temporarily unavailable. Resend the message later.",
     errorContextTooLarge:
-      "The conversation or prompt is too long. Start a new test with a shorter prompt.",
-    errorInterrupted: "The run was interrupted. Start a new test.",
+      "The request exceeds the model’s context limit. Choose a model with a larger window or shorten the prompt, then resend the message in this test.",
+    errorInterrupted: "The run was interrupted. Resend the message.",
     errorToolLimit:
       "The agent could not finish within the allowed number of steps. Check the run details and try a more specific request.",
     errorToolContext:
-      "Tool results exceeded the model context size. Try a shorter request.",
+      "Tool results exceed the model’s context limit. Choose a model with a larger window or shorten the request.",
     errorToolExecution:
       "A tool could not run. Check the run details and try again.",
     timeContextTitle: "Run date and time",
@@ -929,6 +1038,11 @@ const en = {
       "These messages were prepared for the model in the order shown.",
     traceContextNotSent:
       "The request was not sent to the model: the prompt and message were still too large after shortening the history.",
+    traceContextProviderLimit:
+      "The model returned a context limit error after the request was sent.",
+    traceContextBudget:
+      "Estimated input of {{estimated, number}} tokens with a limit of {{budget, number}}.",
+    traceConfiguredModel: "Configured model",
     traceContextNoPrompt:
       "The system prompt is empty, so no instruction was added to the request.",
     traceContextHistory:

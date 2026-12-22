@@ -5,17 +5,26 @@ import { Link, useNavigate, useParams } from "react-router";
 
 import { useAuth } from "@/features/auth";
 import { useListFunnels } from "@/features/funnels";
-import { ROUTES } from "@/shared/config/routes";
+import {
+  ROUTES,
+  telegramPremiumReconnectPath,
+  wazzupAccountPath,
+} from "@/shared/config/routes";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
 
-import { providerDetails } from "./model/channel-presentation";
+import {
+  getTokenProvider,
+  isWazzupChannelStopped,
+  providerDetails,
+} from "./model/channel-presentation";
 import { useChannel } from "./model/use-channel";
 import { useCheckChannel } from "./model/use-check-channel";
 import { useChannelNotice } from "./model/use-channel-notice";
 import { useDeleteChannel } from "./model/use-delete-channel";
 import { useDisconnectChannel } from "./model/use-disconnect-channel";
 import { useRefreshChannel } from "./model/use-refresh-channel";
+import { useReconnectWazzupChannel } from "./model/use-reconnect-wazzup-channel";
 import { useReconnectChannel } from "./model/use-connect-channel";
 import { useUpdateChannel } from "./model/use-update-channel";
 import { ChannelActionDialog } from "./ui/channel-action-dialog";
@@ -23,7 +32,7 @@ import { ChannelConnectionCard } from "./ui/channel-connection-card";
 import { ChannelEventTrace } from "./ui/channel-event-trace";
 import { ChannelInfoCard } from "./ui/channel-info-card";
 import { ChannelNoticeToast } from "./ui/channel-notice";
-import { ChannelStatusBadge } from "./ui/channel-presentation";
+import { ChannelRecordStatusBadge } from "./ui/channel-presentation";
 import { ChannelSettingsForm } from "./ui/channel-settings-form";
 import { ConnectGuideDrawer } from "./ui/connect-guide-drawer";
 import { ReconnectChannelDialog } from "./ui/reconnect-channel-dialog";
@@ -36,9 +45,16 @@ function ChannelPage() {
   const workspace = workspaceId ?? "";
   const role = workspaces.find((item) => item.id === workspaceId)?.role;
   const canManage = role === "owner" || role === "admin";
+  const channelQuery = useChannel(workspace, channelId ?? "");
+  const channel = channelQuery.data;
+  const isPremium = channel?.provider === "telegram_premium";
+  const isWazzup = channel?.provider === "whatsapp_wazzup";
   const canViewEvents =
     user?.platform_role === "admin" || Boolean(user?.impersonation);
-  const { notice, notify, dismiss } = useChannelNotice("connectSuccess");
+  const { notice, notify, dismiss } = useChannelNotice(
+    "connectSuccess",
+    "reconnectSuccess",
+  );
   const [dialog, setDialog] = useState<"disconnect" | "delete" | null>(null);
   const [reconnectOpen, setReconnectOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
@@ -46,7 +62,6 @@ function ChannelPage() {
   const settingsTabRef = useRef<HTMLButtonElement>(null);
   const eventsTabRef = useRef<HTMLButtonElement>(null);
   const activeTab = canViewEvents ? tab : "settings";
-  const channelQuery = useChannel(workspace, channelId ?? "");
   const funnelsQuery = useListFunnels(workspace);
   const update = useUpdateChannel(workspace, notify);
   const check = useCheckChannel(workspace, notify);
@@ -54,25 +69,26 @@ function ChannelPage() {
   const reconnect = useReconnectChannel(workspace, notify, () =>
     setReconnectOpen(false),
   );
+  const reconnectWazzup = useReconnectWazzupChannel(workspace, notify);
   const disconnect = useDisconnectChannel(workspace, notify, () =>
     setDialog(null),
   );
   const remove = useDeleteChannel(workspace, notify, () =>
     navigate(ROUTES.CHANNELS, { state: { channelNotice: "deleteSuccess" } }),
   );
-  const channel = channelQuery.data;
   const busy =
     update.isPending ||
     check.isPending ||
     refresh.isPending ||
     reconnect.isPending ||
+    reconnectWazzup.isPending ||
     disconnect.isPending ||
     remove.isPending;
 
   function confirmAction() {
     if (!channel || !dialog || !canManage) return;
-    if (dialog === "delete") remove.mutate(channel.id);
-    else disconnect.mutate(channel.id);
+    if (dialog === "delete") remove.mutate(channel);
+    else disconnect.mutate(channel);
   }
 
   function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
@@ -116,6 +132,10 @@ function ChannelPage() {
     );
   }
   const provider = providerDetails(channel.provider);
+  const tokenProvider = getTokenProvider(channel.provider);
+  const canDisconnect =
+    channel.status === "active" ||
+    (isWazzup && !isWazzupChannelStopped(channel));
   const settingsForm = (
     <ChannelSettingsForm
       busy={busy}
@@ -156,12 +176,20 @@ function ChannelPage() {
             <h1 className="min-w-0 truncate text-2xl font-bold">
               {channel.name}
             </h1>
-            <ChannelStatusBadge status={channel.status} />
+            <ChannelRecordStatusBadge channel={channel} />
           </div>
           {canManage && (
             <div className="flex flex-wrap gap-2">
-              {channel.status === "active" && (
+              {isWazzup && channel.wazzup_account_id && (
+                <Button asChild size="sm" variant="outline">
+                  <Link to={wazzupAccountPath(channel.wazzup_account_id)}>
+                    {t("wazzupManage")}
+                  </Link>
+                </Button>
+              )}
+              {canDisconnect && (
                 <Button
+                  disabled={isWazzup && busy}
                   onClick={() => setDialog("disconnect")}
                   size="sm"
                   variant="outline"
@@ -171,6 +199,7 @@ function ChannelPage() {
                 </Button>
               )}
               <Button
+                disabled={isWazzup && busy}
                 onClick={() => setDialog("delete")}
                 size="sm"
                 variant="ghost"
@@ -186,12 +215,18 @@ function ChannelPage() {
           busy={busy}
           canManage={canManage}
           channel={channel}
-          onCheck={() => check.mutate(channel.id)}
+          onCheck={() => check.mutate(channel)}
           onReconnect={() => {
-            reconnect.clearError();
-            setReconnectOpen(true);
+            if (isWazzup) {
+              reconnectWazzup.mutate(channel.id);
+            } else if (isPremium) {
+              void navigate(telegramPremiumReconnectPath(channel.id));
+            } else {
+              reconnect.clearError();
+              setReconnectOpen(true);
+            }
           }}
-          onRefresh={() => refresh.mutate(channel.id)}
+          onRefresh={() => refresh.mutate(channel)}
         />
         <Card className="border-0 p-4 sm:p-6">
           {canViewEvents ? (
@@ -274,21 +309,36 @@ function ChannelPage() {
           onConfirm={confirmAction}
         />
       )}
-      {reconnectOpen && (
+      {canManage && reconnectOpen && tokenProvider && (
         <ReconnectChannelDialog
+          channelId={channel.id}
+          key={channel.id}
           busy={reconnect.isPending}
-          channel={channel}
+          name={channel.name}
+          provider={tokenProvider}
           error={reconnect.errorMessage}
           onClose={() => setReconnectOpen(false)}
           onGuideOpen={() => setGuideOpen(true)}
-          onSubmit={(token) => reconnect.mutate({ id: channel.id, token })}
+          onSubmit={(token) =>
+            reconnect.mutate(
+              {
+                id: channel.id,
+                provider: channel.provider,
+                workspace_id: channel.workspace_id,
+                token,
+              },
+              { onSettled: reconnect.reset },
+            )
+          }
         />
       )}
-      <ConnectGuideDrawer
-        onOpenChange={setGuideOpen}
-        open={guideOpen}
-        provider={channel.provider}
-      />
+      {tokenProvider && (
+        <ConnectGuideDrawer
+          onOpenChange={setGuideOpen}
+          open={guideOpen}
+          provider={tokenProvider}
+        />
+      )}
     </div>
   );
 }

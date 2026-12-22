@@ -1,13 +1,8 @@
-import {
-  skipToken,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { skipToken, useQuery } from "@tanstack/react-query";
 
 import { useAuth } from "@/features/auth";
 
-import { getBillingBalance, grantBillingTrial } from "../api/billing-api";
+import { getBillingBalance } from "../api/billing-api";
 
 export type BillingScope = { userId: string; workspaceId: string };
 
@@ -29,15 +24,5 @@ export function useBillingBalance(workspaceId: string | null) {
         : skipToken,
     staleTime: 15_000,
     refetchOnWindowFocus: true,
-  });
-}
-
-export function useGrantBillingTrial(scope: BillingScope) {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: () => grantBillingTrial(scope.workspaceId),
-    onSuccess: (balance) =>
-      queryClient.setQueryData(balanceKey(scope), balance),
   });
 }

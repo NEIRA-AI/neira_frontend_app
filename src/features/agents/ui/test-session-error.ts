@@ -17,6 +17,13 @@ export function testSessionError(
   const code = testSessionErrorCode(error);
   if (code === "test_configuration_conflict") return t("testSessions.conflict");
   if (code === "test_run_in_progress") return t("testSessions.running");
+  if (
+    code === "model_unavailable" ||
+    code === "unsupported_model" ||
+    code === "unsupported_test_model"
+  )
+    return t("chat.errorModelUnavailable");
+  if (code === "model_tools_unsupported") return t("chat.errorModelTools");
   if (code === "missing_prompt_variables" && Array.isArray(detail?.names))
     return t("variables.missing", { names: detail.names.join(", ") });
   return t("testSessions.saveError");

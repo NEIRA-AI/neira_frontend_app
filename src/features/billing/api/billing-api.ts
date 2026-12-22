@@ -30,15 +30,6 @@ export async function getBillingBalance(
   return data;
 }
 
-export async function grantBillingTrial(workspaceId: string) {
-  const { data } = await api.post<BillingBalance>(
-    "/billing/trial",
-    null,
-    workspaceConfig(workspaceId),
-  );
-  return data;
-}
-
 export async function getPackageQuote(
   workspaceId: string,
   selection: PackageSelection,

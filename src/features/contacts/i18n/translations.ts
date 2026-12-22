@@ -1,5 +1,34 @@
 const ru = {
   title: "Контакты",
+  amocrm: {
+    title: "Сделка amoCRM",
+    loading: "Проверяем связанную сделку…",
+    loadError: "Не удалось загрузить связь с amoCRM.",
+    deal: "Сделка №{{id}}",
+    delivery_pending: "Ожидает обновления",
+    delivery_sent: "Этап обновлён",
+    delivery_failed: "Этап не обновился",
+    creation_pending: "Создаём сделку",
+    creation_failed: "Не удалось создать сделку",
+    creation_uncertain: "Создание сделки не подтверждено",
+    creationUncertainHint:
+      "Проверьте, появилась ли сделка в amoCRM. Если нашли её, привяжите по ID.",
+    creationInProgress:
+      "Сделка уже создаётся. Дождитесь результата. Если сделка не привяжется автоматически, попробуйте снова.",
+    remove: "Отвязать сделку",
+    removeConfirm: "Прекратить обновление этой сделки из обращения?",
+    cancel: "Отмена",
+    leadId: "ID сделки amoCRM",
+    link: "Связать сделку",
+    saving: "Связываем…",
+    leadHint: "Скопируйте число в конце адреса существующей сделки в amoCRM.",
+    empty: "Сделка пока не привязана.",
+    dealMissing: "Сделка с таким ID недоступна в подключённом аккаунте amoCRM.",
+    dealAlreadyLinked: "Эта сделка уже привязана к другому обращению.",
+    connectionError: "Проверьте подключение amoCRM в разделе «Инструменты».",
+    saveError: "Не удалось изменить связь с amoCRM. Попробуйте ещё раз.",
+    tools: "Открыть инструменты",
+  },
   allContacts: "Все контакты",
   contact: "Контакт",
   channels: "Каналы",
@@ -54,8 +83,6 @@ const ru = {
   identities: "Каналы связи",
   noIdentities: "Каналы связи пока не определены.",
   identityId: "ID: {{id}}",
-  telegramProvider: "Telegram",
-  vkProvider: "ВКонтакте",
   lastSeen: "Последняя активность: {{date}}",
   profileUpdated: "Профиль обновлён: {{date}}",
   profileInProvider: "Профиль в {{provider}}",
@@ -82,6 +109,36 @@ const ru = {
 
 const en = {
   title: "Contacts",
+  amocrm: {
+    title: "amoCRM deal",
+    loading: "Checking for a linked deal…",
+    loadError: "Could not load the amoCRM link.",
+    deal: "Deal #{{id}}",
+    delivery_pending: "Update pending",
+    delivery_sent: "Stage updated",
+    delivery_failed: "Stage update failed",
+    creation_pending: "Creating deal",
+    creation_failed: "Could not create the deal",
+    creation_uncertain: "Deal creation is unconfirmed",
+    creationUncertainHint:
+      "Check whether the deal appeared in amoCRM. If you find it, link it by ID.",
+    creationInProgress:
+      "The deal is already being created. Wait for the result. If the deal is still unlinked, try again.",
+    remove: "Unlink deal",
+    removeConfirm: "Stop updating this deal from the inquiry?",
+    cancel: "Cancel",
+    leadId: "amoCRM deal ID",
+    link: "Link deal",
+    saving: "Linking…",
+    leadHint:
+      "Copy the number at the end of the existing deal’s URL in amoCRM.",
+    empty: "There is no linked deal yet.",
+    dealMissing: "This deal ID is unavailable in the connected amoCRM account.",
+    dealAlreadyLinked: "This deal is already linked to another inquiry.",
+    connectionError: "Check the amoCRM connection in Tools.",
+    saveError: "Could not change the amoCRM link. Try again.",
+    tools: "Open Tools",
+  },
   allContacts: "All contacts",
   contact: "Contact",
   channels: "Channels",
@@ -136,8 +193,6 @@ const en = {
   identities: "Connected identities",
   noIdentities: "No connected identities yet.",
   identityId: "ID: {{id}}",
-  telegramProvider: "Telegram",
-  vkProvider: "VK",
   lastSeen: "Last active: {{date}}",
   profileUpdated: "Profile updated: {{date}}",
   profileInProvider: "Profile in {{provider}}",
@@ -160,6 +215,8 @@ const en = {
   unknownFunnel: "Unavailable funnel",
   unknownStatus: "Unavailable stage",
   contactCreated: "Contact since {{date}}",
-} satisfies Record<keyof typeof ru, string>;
+} satisfies Record<Exclude<keyof typeof ru, "amocrm">, string> & {
+  amocrm: Record<keyof typeof ru.amocrm, string>;
+};
 
 export const contactsTranslations = { ru, en } as const;

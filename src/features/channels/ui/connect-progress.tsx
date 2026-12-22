@@ -12,8 +12,8 @@ export function ConnectProgress({ step }: { step: ConnectStep }) {
     <Card className="border-0 p-4 sm:p-5 xl:p-4">
       <h2 className="text-sm font-semibold">{t("connectTitle")}</h2>
       <div
-        aria-label={`${step} / 3`}
-        aria-valuemax={3}
+        aria-label={`${step} / ${labels.length}`}
+        aria-valuemax={labels.length}
         aria-valuemin={1}
         aria-valuenow={step}
         aria-valuetext={labels[step - 1]}
@@ -21,7 +21,8 @@ export function ConnectProgress({ step }: { step: ConnectStep }) {
         role="progressbar"
       >
         <div
-          className={`h-full rounded-full bg-brand-fill transition-[width] duration-200 motion-reduce:transition-none ${step === 1 ? "w-1/3" : step === 2 ? "w-2/3" : "w-full"}`}
+          className="h-full rounded-full bg-brand-fill transition-[width] duration-200 motion-reduce:transition-none"
+          style={{ width: `${(step / labels.length) * 100}%` }}
         />
       </div>
       <ol className="mt-5 grid grid-cols-3 gap-2 xl:flex xl:flex-col xl:gap-3">

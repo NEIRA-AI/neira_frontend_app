@@ -8,7 +8,10 @@ import { Card } from "@/shared/ui/card";
 
 import type { ChannelRead } from "../api/channels-api";
 import { channelFailureKey } from "../model/channel-error";
-import { formatCheckTime } from "../model/channel-presentation";
+import {
+  formatCheckTime,
+  isWazzupChannelStopped,
+} from "../model/channel-presentation";
 
 function statusMessage(channel: ChannelRead) {
   switch (channel.status) {
@@ -40,10 +43,17 @@ export function ChannelConnectionCard({
 }) {
   const { t, i18n } = useTranslation("channels");
   const { hash } = useLocation();
+  const isWazzup = channel.provider === "whatsapp_wazzup";
   const active = channel.status === "active";
-  const issue = channelFailureKey(channel.last_error_code);
-  const healthy = active && !issue;
-  const hasAccess = active || channel.status === "pending";
+  const issue = channelFailureKey(channel.last_error_code, channel.provider);
+  const wazzupAvailable =
+    isWazzup &&
+    channel.status === "pending" &&
+    channel.profile.state === "active";
+  const healthy = (active || wazzupAvailable) && !issue;
+  const canCheck = isWazzup
+    ? !isWazzupChannelStopped(channel)
+    : active || channel.status === "pending";
   const Icon = healthy
     ? CircleCheck
     : channel.status === "disconnected" && !issue
@@ -71,12 +81,19 @@ export function ChannelConnectionCard({
         className={`mt-4 flex items-start gap-2.5 rounded-xl px-4 py-3 text-sm ${healthy ? "bg-success-soft text-success-ink" : channel.status === "disconnected" && !issue ? "bg-subtle text-muted-strong" : active || channel.status === "pending" || channel.status === "disconnected" ? "bg-warning-soft text-warning-ink" : "bg-danger-soft text-danger"}`}
       >
         <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-        <span>{t(issue ?? statusMessage(channel))}</span>
+        <span>
+          {t(
+            issue ??
+              (wazzupAvailable
+                ? "wazzupChannelAvailable"
+                : statusMessage(channel)),
+          )}
+        </span>
       </div>
       {canManage && (
         <div className="mt-5 flex flex-wrap gap-2">
           <Button
-            disabled={busy || !hasAccess}
+            disabled={busy || !canCheck}
             onClick={onCheck}
             size="sm"
             variant="outline"
@@ -85,7 +102,7 @@ export function ChannelConnectionCard({
             {t("check")}
           </Button>
           <Button
-            disabled={busy || !hasAccess}
+            disabled={busy || (!isWazzup && !canCheck)}
             onClick={onRefresh}
             size="sm"
             variant="outline"

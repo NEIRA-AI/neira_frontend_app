@@ -12,8 +12,15 @@ export function ChannelInfoCard({ channel }: { channel: ChannelRead }) {
   const { t } = useTranslation("channels");
   const provider = providerDetails(channel.provider);
   const avatarUrl = channelProfileField(channel.profile, "avatar_url");
-  const providerName = channelProfileField(channel.profile, "name");
+  const isWazzup = channel.provider === "whatsapp_wazzup";
+  const providerName = channelProfileField(
+    channel.profile,
+    isWazzup ? "plain_id" : "name",
+  );
   const username = channelProfileField(channel.profile, "username");
+  const isHh = channel.provider === "hh";
+  const employerId =
+    isHh && channelProfileField(channel.profile, "employer_id");
 
   return (
     <Card className="border-0 p-4 sm:p-6">
@@ -33,7 +40,17 @@ export function ChannelInfoCard({ channel }: { channel: ChannelRead }) {
           </span>
         )}
         <div className="min-w-0">
-          <p className="text-xs text-muted">{t("providerName")}</p>
+          <p className="text-xs text-muted">
+            {t(
+              channel.provider === "telegram_premium"
+                ? "premiumAccount"
+                : isHh
+                  ? "hhEmployer"
+                  : isWazzup
+                    ? "whatsappWazzup"
+                    : "providerName",
+            )}
+          </p>
           <p className="truncate text-base font-semibold text-ink">
             {providerName || channel.name}
           </p>
@@ -41,11 +58,22 @@ export function ChannelInfoCard({ channel }: { channel: ChannelRead }) {
         </div>
       </div>
       <dl className="mt-5 grid gap-3 border-t border-line pt-5 text-sm sm:grid-cols-[160px_minmax(0,1fr)]">
-        <dt className="text-muted">{t("externalId")}</dt>
+        <dt className="text-muted">{t(isHh ? "hhUserId" : "externalId")}</dt>
         <dd className="min-w-0 break-all font-mono text-ink">
           {channel.external_id}
         </dd>
+        {employerId && (
+          <>
+            <dt className="text-muted">{t("hhEmployerId")}</dt>
+            <dd className="min-w-0 break-all font-mono text-ink">
+              {employerId}
+            </dd>
+          </>
+        )}
       </dl>
+      {isHh && (
+        <p className="mt-4 text-sm leading-6 text-muted">{t("hhMessaging")}</p>
+      )}
     </Card>
   );
 }

@@ -58,12 +58,12 @@ export function mergeTestMessage(
   };
 }
 
-export function useTestModels(workspaceId: string) {
+export function useTestModels(workspaceId: string, enabled = true) {
   return useQuery({
     queryKey: testModelsQueryKey(workspaceId),
     queryFn: getTestModels,
-    enabled: Boolean(workspaceId),
-    staleTime: 60_000,
+    enabled: enabled && Boolean(workspaceId),
+    refetchOnWindowFocus: true,
   });
 }
 
