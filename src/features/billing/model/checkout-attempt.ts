@@ -11,7 +11,7 @@ const memory = new Map<string, CheckoutAttempt>();
 
 function attemptKey(
   { userId, workspaceId }: BillingScope,
-  selection: PackageSelection,
+  selection: Pick<BillingPayment, "contacts" | "duration_days">,
   provider: BillingProvider,
 ) {
   // Reuse the original YooKassa key when resuming older attempts.
@@ -68,6 +68,7 @@ export function rememberCheckoutPayment(
   payment: BillingPayment,
   requestId: string,
 ) {
+  if (payment.provider === "invoice") return;
   saveAttempt(attemptKey(scope, payment, payment.provider), {
     requestId,
     paymentId: payment.id,
@@ -78,7 +79,11 @@ export function clearCompletedCheckout(
   scope: BillingScope,
   payment: BillingPayment,
 ) {
-  if (payment.status !== "succeeded" && payment.status !== "canceled") return;
+  if (
+    payment.provider === "invoice" ||
+    (payment.status !== "succeeded" && payment.status !== "canceled")
+  )
+    return;
   const key = attemptKey(scope, payment, payment.provider);
   if (getAttempt(key)?.paymentId !== payment.id) return;
   memory.delete(key);

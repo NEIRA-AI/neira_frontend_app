@@ -76,7 +76,7 @@ function AdminConsoleSections({
         section={section}
         userId={userId}
       />
-      {showPayments && <AdminPayments />}
+      {showPayments && <AdminPayments userId={userId} onLock={onLock} />}
     </div>
   );
 }
@@ -99,12 +99,22 @@ export function Component() {
         </div>
       </header>
       <main className="flex w-full flex-1 flex-col">
-        {user?.platform_role === "admin" && !user.impersonation ? (
-          <AdminConsoleAccess key={user.id} userId={user.id}>
+        {user &&
+        (user.platform_role === "admin" ||
+          user.platform_role === "billing_manager") &&
+        !user.impersonation ? (
+          <AdminConsoleAccess
+            key={`${user.id}-${user.platform_role}`}
+            userId={user.id}
+          >
             {(lock) => (
               <div className="mx-auto w-full max-w-[1360px] space-y-5 px-4 py-7 sm:px-8 sm:py-9">
                 <h1 className="text-2xl font-semibold">{t("title")}</h1>
-                <AdminConsoleSections onLock={lock} userId={user.id} />
+                {user.platform_role === "admin" ? (
+                  <AdminConsoleSections onLock={lock} userId={user.id} />
+                ) : (
+                  <AdminPayments userId={user.id} onLock={lock} />
+                )}
               </div>
             )}
           </AdminConsoleAccess>

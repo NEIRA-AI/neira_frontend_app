@@ -142,6 +142,8 @@ function isActiveScopeQuery(
   }
   if (kind === "sessions" || kind === "two-factor") return true;
   if (kind === "admin-console") return queryKey[3] === userId;
+  if (kind === "billing")
+    return queryKey[2] === userId && queryKey[3] === workspaceId;
   if (kind === "agents") {
     return queryKey[2] === workspaceId && isAgentModelQuery(queryKey);
   }
@@ -506,6 +508,12 @@ export function RealtimeClient() {
           (changeWorkspaceId && changeWorkspaceId !== activeWorkspaceId)
         )
           continue;
+        if (
+          change.kind === "billing.changed" &&
+          envelope.scope === "workspace"
+        ) {
+          invalidate(["private", "billing", userId!, activeWorkspaceId]);
+        }
         if (
           change.kind === "inquiry.changed" &&
           change.action === "created" &&

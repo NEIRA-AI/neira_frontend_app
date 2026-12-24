@@ -1,3 +1,6 @@
+import { operationTranslations } from "./operations";
+import { paymentTranslations } from "./payments";
+
 const modelParameterNames = {
   temperature: "Temperature",
   top_p: "Top P",
@@ -17,6 +20,8 @@ const modelParameterNames = {
 
 export const adminConsoleTranslations = {
   ru: {
+    payments: paymentTranslations.ru,
+    operation: operationTranslations.ru,
     title: "Консоль администратора",
     back: "В кабинет",
     lockedDescription:
@@ -31,13 +36,14 @@ export const adminConsoleTranslations = {
     tooManyAttempts: "Слишком много попыток. Попробуйте позже.",
     unlockError: "Не удалось подтвердить доступ. Попробуйте ещё раз.",
     accessError: "Не удалось проверить доступ к консоли.",
-    denied: "Консоль доступна администраторам платформы в личном сеансе.",
+    denied:
+      "Для доступа к консоли нужны права администратора платформы или финансового менеджера и личный сеанс.",
     retry: "Повторить",
     navigation: {
       label: "Разделы консоли",
       replies: "Настройки агентов",
       classification: "Определение статуса",
-      payments: "Управление платежами",
+      payments: "Платежи",
     },
     ai: {
       catalog: "Каталог моделей",
@@ -277,6 +283,8 @@ export const adminConsoleTranslations = {
     },
   },
   en: {
+    payments: paymentTranslations.en,
+    operation: operationTranslations.en,
     title: "Admin console",
     back: "Back to app",
     lockedDescription:
@@ -292,13 +300,13 @@ export const adminConsoleTranslations = {
     unlockError: "Could not confirm access. Try again.",
     accessError: "Could not verify access to the console.",
     denied:
-      "The console is available to platform administrators in their own session.",
+      "The console requires a platform administrator or billing manager using their own session.",
     retry: "Retry",
     navigation: {
       label: "Console sections",
       replies: "Agent settings",
       classification: "Status classification",
-      payments: "Payment management",
+      payments: "Payments",
     },
     ai: {
       catalog: "Model catalog",

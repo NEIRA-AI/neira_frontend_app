@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
 import { useAuth } from "@/features/auth";
 import { ImpersonationDialog } from "@/features/impersonation";
 import { WorkspaceSettings } from "@/features/workspaces";
+import { ROUTES } from "@/shared/config/routes";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
 
@@ -23,6 +25,7 @@ import {
 function SettingsPage() {
   const { t } = useTranslation("settings");
   const { t: impersonationT } = useTranslation("impersonation");
+  const { t: consoleT } = useTranslation("adminConsole");
   const { user } = useAuth();
   const [notice, setNotice] = useState<SettingsNoticeKind | null>(null);
   const [impersonationOpen, setImpersonationOpen] = useState(false);
@@ -69,22 +72,43 @@ function SettingsPage() {
               onPasswordChanged={() => setNotice("passwordChanged")}
             />
           )}
-          {user?.platform_role === "admin" && !user.impersonation && (
-            <SettingsSection title={impersonationT("settingsTitle")}>
-              <Card className="overflow-hidden border-0">
-                <SettingsRow label={impersonationT("settingsEntry")}>
-                  <Button
-                    className="min-h-8 rounded-lg bg-subtle px-3 text-xs font-bold text-ink hover:bg-subtle/80"
-                    onClick={() => setImpersonationOpen(true)}
-                    size="sm"
-                    variant="secondary"
-                  >
-                    {impersonationT("settingsAction")}
-                  </Button>
-                </SettingsRow>
-              </Card>
-            </SettingsSection>
-          )}
+          {(user?.platform_role === "admin" ||
+            user?.platform_role === "billing_manager") &&
+            !user.impersonation && (
+              <SettingsSection title={impersonationT("settingsTitle")}>
+                <Card className="overflow-hidden border-0">
+                  <SettingsRow label={consoleT("navigation.payments")}>
+                    <Button
+                      asChild
+                      size="sm"
+                      variant="secondary"
+                      className="min-h-8 rounded-lg bg-subtle px-3 text-xs font-bold text-ink hover:bg-subtle/80"
+                    >
+                      <Link
+                        to={{
+                          pathname: ROUTES.ADMIN_CONSOLE,
+                          search: "?section=payments",
+                        }}
+                      >
+                        {consoleT("continue")}
+                      </Link>
+                    </Button>
+                  </SettingsRow>
+                  {user.platform_role === "admin" && (
+                    <SettingsRow label={impersonationT("settingsEntry")}>
+                      <Button
+                        className="min-h-8 rounded-lg bg-subtle px-3 text-xs font-bold text-ink hover:bg-subtle/80"
+                        onClick={() => setImpersonationOpen(true)}
+                        size="sm"
+                        variant="secondary"
+                      >
+                        {impersonationT("settingsAction")}
+                      </Button>
+                    </SettingsRow>
+                  )}
+                </Card>
+              </SettingsSection>
+            )}
           <InterfaceSettings />
           <SignOutSettings />
         </div>

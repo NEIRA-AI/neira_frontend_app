@@ -720,6 +720,108 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/admin-console/billing/accounts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Admin Billing Accounts */
+    get: operations["admin_billing_accounts_api_v1_admin_console_billing_accounts_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin-console/billing/accounts/{workspace_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Admin Billing Detail */
+    get: operations["admin_billing_detail_api_v1_admin_console_billing_accounts__workspace_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin-console/billing/movements": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Admin Billing Movements */
+    get: operations["admin_billing_movements_api_v1_admin_console_billing_movements_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin-console/billing/invoices": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Admin Billing Invoices */
+    get: operations["admin_billing_invoices_api_v1_admin_console_billing_invoices_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin-console/billing/accounts/{workspace_id}/operations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Admin Billing Operation */
+    post: operations["admin_billing_operation_api_v1_admin_console_billing_accounts__workspace_id__operations_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin-console/billing/invoices/{invoice_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Admin Billing Invoice Update */
+    post: operations["admin_billing_invoice_update_api_v1_admin_console_billing_invoices__invoice_id__post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/admin-console/ai/settings": {
     parameters: {
       query?: never;
@@ -2910,6 +3012,278 @@ export interface components {
       agent_defaults: components["schemas"]["AgentDefaults"];
       judge: components["schemas"]["JudgeSettings"];
     };
+    /** AdminBillingAccount */
+    AdminBillingAccount: {
+      /**
+       * Workspace Id
+       * Format: uuid
+       */
+      workspace_id: string;
+      /** Name */
+      name: string;
+      /** Owner Email */
+      owner_email: string;
+      /** Timezone */
+      timezone: string;
+      /** Contacts Balance */
+      contacts_balance: number;
+      /** Period Contacts Granted */
+      period_contacts_granted: number;
+      /** Contacts Expires At */
+      contacts_expires_at: string | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "active" | "trial" | "expired" | "depleted" | "empty";
+      /** Matching Members */
+      matching_members: components["schemas"]["AdminBillingMember"][];
+      /** Matching Member Count */
+      matching_member_count: number;
+    };
+    /** AdminBillingDetail */
+    AdminBillingDetail: {
+      /**
+       * Workspace Id
+       * Format: uuid
+       */
+      workspace_id: string;
+      /** Name */
+      name: string;
+      /** Owner Email */
+      owner_email: string;
+      /** Timezone */
+      timezone: string;
+      /** Contacts Balance */
+      contacts_balance: number;
+      /** Period Contacts Granted */
+      period_contacts_granted: number;
+      /** Contacts Expires At */
+      contacts_expires_at: string | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "active" | "trial" | "expired" | "depleted" | "empty";
+      /** Members */
+      members: components["schemas"]["AdminBillingMember"][];
+      /** Revision */
+      revision: string;
+      /** Reserved */
+      reserved: number;
+      /** Total Granted */
+      total_granted: number;
+      /** Total Spent */
+      total_spent: number;
+      /** Total Expired */
+      total_expired: number;
+      /** Restorations */
+      restorations: components["schemas"]["AdminBillingExpiration"][];
+    };
+    /** AdminBillingExpiration */
+    AdminBillingExpiration: {
+      /** Id */
+      id: string;
+      /** Contacts */
+      contacts: number;
+      /**
+       * Expired At
+       * Format: date-time
+       */
+      expired_at: string;
+    };
+    /** AdminBillingInvoice */
+    AdminBillingInvoice: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Workspace Id
+       * Format: uuid
+       */
+      workspace_id: string;
+      /** Workspace Name */
+      workspace_name: string;
+      /** Email */
+      email: string;
+      /** Phone */
+      phone: string;
+      /** Telegram */
+      telegram: string | null;
+      /** Contacts */
+      contacts: number;
+      /** Duration Days */
+      duration_days: number;
+      /** Amount Kopecks */
+      amount_kopecks: number;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "new" | "issued" | "paid" | "canceled";
+      /** Invoice Number */
+      invoice_number: string | null;
+      /** Issued At */
+      issued_at: string | null;
+      /** Issued Contacts */
+      issued_contacts: number | null;
+      /** Issued Duration Days */
+      issued_duration_days: number | null;
+      /** Issued Amount Kopecks */
+      issued_amount_kopecks: number | null;
+      /** Issued Note */
+      issued_note: string | null;
+      /** Paid At */
+      paid_at: string | null;
+      /** Paid Contacts */
+      paid_contacts: number | null;
+      /** Paid Duration Days */
+      paid_duration_days: number | null;
+      /** Paid Amount Kopecks */
+      paid_amount_kopecks: number | null;
+      /** Paid Note */
+      paid_note: string | null;
+    };
+    /** AdminBillingInvoiceUpdate */
+    AdminBillingInvoiceUpdate: {
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "issued" | "canceled";
+      /**
+       * Expected Status
+       * @default new
+       * @enum {string}
+       */
+      expected_status: "new" | "issued";
+      /** Invoice Number */
+      invoice_number?: string | null;
+      /** Contacts */
+      contacts?: number | null;
+      /** Duration Days */
+      duration_days?: number | null;
+      /** Amount Kopecks */
+      amount_kopecks?: number | null;
+      /** Note */
+      note?: string | null;
+    };
+    /** AdminBillingMember */
+    AdminBillingMember: {
+      /** Email */
+      email: string;
+      /**
+       * Role
+       * @enum {string}
+       */
+      role: "owner" | "admin" | "manager" | "reader";
+    };
+    /** AdminBillingMovement */
+    AdminBillingMovement: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Workspace Id
+       * Format: uuid
+       */
+      workspace_id: string;
+      /** Workspace Name */
+      workspace_name: string;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind:
+        | "purchase"
+        | "trial"
+        | "manual_grant"
+        | "manual_debit"
+        | "expiration"
+        | "restoration"
+        | "change_expiry"
+        | "charge";
+      /** Contacts Delta */
+      contacts_delta: number;
+      /** Balance After */
+      balance_after: number;
+      /** Expires At Before */
+      expires_at_before: string | null;
+      /**
+       * Expires At After
+       * Format: date-time
+       */
+      expires_at_after: string;
+      /**
+       * Effective At
+       * Format: date-time
+       */
+      effective_at: string;
+      /** Actor Email */
+      actor_email: string | null;
+      /** Reason */
+      reason: string | null;
+      /** Invoice Number */
+      invoice_number: string | null;
+      /** Amount Kopecks */
+      amount_kopecks: number | null;
+      /** Paid At */
+      paid_at: string | null;
+      /** Duration Days */
+      duration_days: number | null;
+    };
+    /** AdminBillingOperation */
+    AdminBillingOperation: {
+      /**
+       * Request Id
+       * Format: uuid
+       */
+      request_id: string;
+      /** Revision */
+      revision: string;
+      /**
+       * Action
+       * @enum {string}
+       */
+      action: "grant" | "debit" | "expiry" | "restore" | "payment";
+      /** Reason */
+      reason: string;
+      /** Contacts */
+      contacts?: number | null;
+      /** Expires At */
+      expires_at?: string | null;
+      /** Duration Days */
+      duration_days?: number | null;
+      /** Expiration Id */
+      expiration_id?: string | null;
+      /** Invoice Id */
+      invoice_id?: string | null;
+      /** Expected Invoice Status */
+      expected_invoice_status?: ("new" | "issued") | null;
+      /** Invoice Number */
+      invoice_number?: string | null;
+      /** Amount Kopecks */
+      amount_kopecks?: number | null;
+      /** Paid At */
+      paid_at?: string | null;
+    };
+    /** AdminBillingResult */
+    AdminBillingResult: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+    };
     /** AdminConsoleAccessRequest */
     AdminConsoleAccessRequest: {
       /**
@@ -3716,14 +4090,18 @@ export interface components {
        * @enum {integer}
        */
       duration_days: 30 | 60 | 90;
-      /** @default yookassa */
-      provider: components["schemas"]["BillingPaymentProvider"];
+      /**
+       * Provider
+       * @default yookassa
+       * @enum {string}
+       */
+      provider: "yookassa" | "robokassa";
     };
     /**
      * BillingPaymentProvider
      * @enum {string}
      */
-    BillingPaymentProvider: "yookassa" | "robokassa";
+    BillingPaymentProvider: "yookassa" | "robokassa" | "invoice";
     /** BillingPaymentRead */
     BillingPaymentRead: {
       /**
@@ -3734,11 +4112,8 @@ export interface components {
       provider: components["schemas"]["BillingPaymentProvider"];
       /** Contacts */
       contacts: number;
-      /**
-       * Duration Days
-       * @enum {integer}
-       */
-      duration_days: 30 | 60 | 90;
+      /** Duration Days */
+      duration_days: number;
       /** Amount Kopecks */
       amount_kopecks: number;
       /**
@@ -8269,6 +8644,223 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AdminConsoleAccessResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  admin_billing_accounts_api_v1_admin_console_billing_accounts_get: {
+    parameters: {
+      query?: {
+        q?: string;
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminBillingAccount"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  admin_billing_detail_api_v1_admin_console_billing_accounts__workspace_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        workspace_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminBillingDetail"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  admin_billing_movements_api_v1_admin_console_billing_movements_get: {
+    parameters: {
+      query?: {
+        q?: string;
+        workspace_id?: string | null;
+        kind?:
+          | (
+              | "purchase"
+              | "trial"
+              | "manual_grant"
+              | "manual_debit"
+              | "expiration"
+              | "restoration"
+              | "change_expiry"
+              | "charge"
+            )
+          | null;
+        actor?: string;
+        date_from?: string | null;
+        date_to?: string | null;
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminBillingMovement"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  admin_billing_invoices_api_v1_admin_console_billing_invoices_get: {
+    parameters: {
+      query?: {
+        q?: string;
+        status?: ("new" | "issued" | "paid" | "canceled") | null;
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminBillingInvoice"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  admin_billing_operation_api_v1_admin_console_billing_accounts__workspace_id__operations_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        workspace_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AdminBillingOperation"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminBillingResult"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  admin_billing_invoice_update_api_v1_admin_console_billing_invoices__invoice_id__post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        invoice_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AdminBillingInvoiceUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminBillingInvoice"];
         };
       };
       /** @description Validation Error */

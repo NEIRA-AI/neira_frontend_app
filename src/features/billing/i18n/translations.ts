@@ -105,6 +105,7 @@ const ru = {
     loading: "Создание платежа",
     error: "Не удалось получить ссылку на оплату.",
     providers: {
+      invoice: { name: "Оплата по счёту" },
       yookassa: {
         name: "ЮKassa",
         description: "🇷🇺 Оплата для РФ",
@@ -161,6 +162,8 @@ const ru = {
       provider: "Способ оплаты",
       amount: "Сумма",
       contacts: "Контакты",
+      paidOn: "Дата оплаты",
+      duration: "Срок пакета",
       validUntil: "Активны до",
     },
     continue: "Перейти к оплате",
@@ -327,6 +330,7 @@ const en = {
     loading: "Creating payment",
     error: "Could not get the payment link.",
     providers: {
+      invoice: { name: "Bank transfer" },
       yookassa: {
         name: "YooKassa",
         description: "🇷🇺 Payments in Russia",
@@ -383,6 +387,8 @@ const en = {
       provider: "Payment method",
       amount: "Amount",
       contacts: "Contacts",
+      paidOn: "Payment date",
+      duration: "Package duration",
       validUntil: "Active until",
     },
     continue: "Continue to payment",
