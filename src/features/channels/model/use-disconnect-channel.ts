@@ -18,18 +18,22 @@ export function useDisconnectChannel(
     onMutate: () => notify({ kind: "loading", message: t("disconnect") }),
     onSuccess: (channel) => {
       updateChannelCache(queryClient, workspaceId, channel);
-      const issue = channelFailureKey(channel.last_error_code);
+      const issue = channelFailureKey(
+        channel.last_error_code,
+        channel.provider,
+      );
       notify({
         kind: issue ? "error" : "success",
         message: t(issue ?? "disconnectSuccess"),
       });
       onDisconnected?.();
     },
-    onError: (error) =>
+    onError: (error, { provider }) =>
       notify({
         kind: "error",
         message: t(
-          channelFailureKey(channelErrorCode(error)) ?? "disconnectFailed",
+          channelFailureKey(channelErrorCode(error), provider) ??
+            "disconnectFailed",
         ),
       }),
   });

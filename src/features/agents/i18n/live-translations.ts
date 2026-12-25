@@ -62,7 +62,7 @@ const ru = {
     "Сообщения сохраняются. Обработка продолжится после восстановления сервиса.",
   channelsTitle: "Подключённые каналы",
   channelsHint:
-    "Один агент может отвечать в нескольких каналах. Для каждого канала используется его подключение к Telegram или VK.",
+    "Один агент может работать в нескольких каналах. Он ответит там, куда написал клиент.",
   addChannel: "Добавить канал",
   chooseChannels: "Выберите каналы",
   chooseChannelsHint:
@@ -254,7 +254,7 @@ const en = {
     "Messages are saved. Processing will continue when the service recovers.",
   channelsTitle: "Connected channels",
   channelsHint:
-    "One agent can reply in several channels, using each channel’s Telegram or VK connection.",
+    "One agent can reply in several channels. Each reply goes through the channel the customer used.",
   addChannel: "Add a channel",
   chooseChannels: "Choose channels",
   chooseChannelsHint: "Choose connected workspace channels for this agent.",

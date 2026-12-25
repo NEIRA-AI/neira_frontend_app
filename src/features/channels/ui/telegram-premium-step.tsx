@@ -30,7 +30,7 @@ const permissionLabels = {
 function failureLabel(error: unknown) {
   switch (channelErrorCode(error)) {
     case "account_already_connected":
-      return "premiumAccountAlreadyConnected";
+      return "accountAlreadyConnected";
     case "channel_exists":
       return "premiumChannelExists";
     case "pairing_expired":

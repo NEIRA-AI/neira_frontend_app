@@ -1,7 +1,6 @@
 import { Info, LoaderCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { PRIVACY_POLICY_URL } from "@/shared/config/legal";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
 
@@ -13,6 +12,8 @@ const permissions = [
   ["instagram_business_manage_messages", "instagramPermissionMessages"],
   ["instagram_business_manage_comments", "instagramPermissionComments"],
 ] as const;
+
+const privacyPolicyUrl = "https://neira.sale/privacy";
 
 export function InstagramSetupStep({
   accountName,
@@ -102,7 +103,7 @@ export function InstagramSetupStep({
             <p>
               <a
                 className="underline underline-offset-2 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-brand"
-                href={PRIVACY_POLICY_URL}
+                href={privacyPolicyUrl}
                 rel="noopener noreferrer"
                 target="_blank"
               >

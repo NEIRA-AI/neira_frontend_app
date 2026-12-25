@@ -20,6 +20,7 @@ interface VerificationCodeInputProps {
   label: string;
   value: string[];
   invalid: boolean;
+  appearance?: "outline" | "filled";
   autoFocus?: boolean;
   readOnly?: boolean;
   onChange: (code: string[]) => void;
@@ -30,6 +31,7 @@ export function VerificationCodeInput({
   label,
   value,
   invalid,
+  appearance = "outline",
   autoFocus,
   readOnly,
   onChange,
@@ -53,7 +55,10 @@ export function VerificationCodeInput({
       aria-describedby={invalid ? `${id}-error` : undefined}
       aria-label={label}
       autoSubmit={false}
-      className="flex justify-center gap-2 sm:gap-3"
+      className={cn(
+        "flex gap-2",
+        appearance === "filled" ? "justify-between" : "justify-center sm:gap-3",
+      )}
       onPaste={(event) => {
         event.preventDefault();
         const digits = event.clipboardData
@@ -80,7 +85,12 @@ export function VerificationCodeInput({
         const digit = value[index] ?? "";
         return (
           <div
-            className="group/otp-slot relative aspect-square min-w-0 max-w-12 flex-1 text-xl font-medium text-ink"
+            className={cn(
+              "group/otp-slot relative min-w-0 flex-1 text-xl text-ink",
+              appearance === "filled"
+                ? "h-14 max-w-[46px] font-bold sm:max-w-13"
+                : "aspect-square max-w-12 font-medium",
+            )}
             key={index}
           >
             <OneTimePasswordField.Input
@@ -92,6 +102,8 @@ export function VerificationCodeInput({
               asChild
               className={cn(
                 "block size-full cursor-text rounded-lg border border-line bg-surface text-center caret-transparent outline-none transition-colors selection:bg-transparent focus:border-brand focus:outline-1 focus:outline-solid focus:outline-brand motion-reduce:transition-none",
+                appearance === "filled" &&
+                  "rounded-[10px] border-transparent bg-subtle",
                 invalid && "border-danger",
               )}
               id={index === 0 ? id : undefined}

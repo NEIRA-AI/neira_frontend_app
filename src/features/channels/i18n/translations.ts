@@ -3,12 +3,12 @@ const ru = {
   connect: "Подключить канал",
   emptyTitle: "Подключите первый канал связи",
   emptyDescription:
-    "Подключите мессенджеры и соцсети, чтобы получать обращения в NEIRA.",
+    "Выберите сервис, из которого хотите получать события в NEIRA.",
   emptyReadOnlyTitle: "Каналов пока нет",
   emptyReadOnlyDescription:
     "Владелец или администратор пространства может подключить первый канал.",
   supportedNow:
-    "Telegram Bot, Telegram Premium, VK, Whatsapp (Wazzup) и Instagram Official",
+    "Telegram Bot, Telegram Premium, VK, HeadHunter, Whatsapp (Wazzup) и Instagram Official",
   loading: "Загружаем каналы…",
   loadError: "Не удалось загрузить каналы.",
   retry: "Повторить",
@@ -102,13 +102,64 @@ const ru = {
   premiumReconnectAccount:
     "Откройте ссылку с тем же аккаунтом Telegram для канала «{{name}}».",
   reconnectSuccess: "Канал переподключён",
-  premiumAccountAlreadyConnected:
+  accountAlreadyConnected:
     "Этот аккаунт уже подключён в другом пространстве. Сначала отключите его там.",
   premiumChannelExists:
     "Канал уже есть в этом пространстве. Переподключите его из списка каналов.",
   premiumDisconnectDescription:
     "Канал останется в списке. Доступ бота в Telegram можно отозвать в настройках Telegram.",
   vkCommunity: "Сообщество VK",
+  headHunter: "HeadHunter",
+  hhEmployer: "Работодатель на HeadHunter",
+  hhUserId: "ID пользователя HH",
+  hhEmployerId: "ID работодателя",
+  hhMessaging:
+    "Переписка с соискателями появится в разделе «Сообщения». Отвечайте сами или подключите агента. Через NEIRA в HeadHunter можно отправить только текст.",
+  hhNamePlaceholder: "Например, Подбор персонала",
+  hhToken: "OAuth-токен менеджера HH",
+  hhTokenPlaceholder: "Вставьте access_token без Bearer",
+  hhReconnectDescription:
+    "Войдите под прежним аккаунтом менеджера и выберите того же работодателя. ID канала, воронка и история сохранятся.",
+  hhOAuthChecking: "Проверяем доступность входа через hh.ru…",
+  hhOAuthDescription:
+    "Войдите на hh.ru как менеджер работодателя и разрешите NEIRA доступ к чатам. После возврата проверьте компанию и подтвердите подключение.",
+  hhOAuthSignIn: "Войти через hh.ru",
+  hhOAuthReview: "Подтвердите подключение HeadHunter",
+  hhOAuthReconnect:
+    "Проверьте компанию и аккаунт менеджера. Название канала и воронка останутся прежними.",
+  hhOAuthManual: "Ввести токен вручную",
+  hhOAuthHideManual: "Скрыть ввод токена",
+  hhOAuthUnavailable:
+    "Вход через hh.ru не настроен. Можно подключить канал по токену менеджера.",
+  hhOAuthStatusError:
+    "Не удалось проверить доступность входа через hh.ru. Можно ввести токен вручную.",
+  hhOAuthStorage:
+    "Браузер не разрешает сохранить данные входа в этой вкладке. Разрешите хранение данных сайта или введите токен вручную.",
+  hhOAuthFailed:
+    "Не удалось завершить вход через hh.ru. Начните подключение заново.",
+  hhOAuthExpired:
+    "Ссылка уже использована, устарела или открыта в другой вкладке. Начните подключение заново.",
+  hhOAuthDenied:
+    "Вы не разрешили NEIRA доступ к HeadHunter. Канал остался без изменений.",
+  hhOAuthContextChanged:
+    "Аккаунт или рабочее пространство изменились. Вернитесь в исходное пространство и начните подключение заново.",
+  hhOAuthIdentityChanged:
+    "Вы вошли под другим аккаунтом или выбрали другую компанию. Переподключите канал с исходным аккаунтом менеджера.",
+  hhOAuthRestart: "Начать заново",
+  hhOAuthReturn: "Вернуться к каналу",
+  hhFunnelOptional:
+    "Выберите воронку, чтобы вести обращения соискателей по этапам и настроить досылки. Можно продолжить без воронки.",
+  hhKeepFunnel: "Оставить как есть",
+  hhKeepFunnelHint:
+    "По умолчанию новый канал подключится без воронки, а у существующего сохранится прежняя привязка.",
+  hhMissingPermissions:
+    "Проверьте, что менеджеру и приложению в HeadHunter доступны чаты и события работодателя.",
+  hhWebhookConflict:
+    "Не удалось подключить события HH. Проверьте, есть ли у этого пользователя другая подписка в том же приложении.",
+  hhRequestTimeout:
+    "Ответ от HeadHunter задерживается. Перед повторной попыткой проверьте статус канала в списке.",
+  connectionInProgress:
+    "Подключение уже выполняется. Дождитесь завершения и проверьте статус канала в списке.",
   whatsappWazzup: "Whatsapp (Wazzup)",
   wazzupChooseAccount: "Выберите аккаунт Wazzup",
   wazzupAccountActions: "Действия с аккаунтом {{name}}",
@@ -218,7 +269,9 @@ const ru = {
   requiredToken: "Введите токен доступа.",
   validationFailed: "Не удалось проверить подключение. Попробуйте ещё раз.",
   invalidToken: "Токен недействителен. Проверьте его и попробуйте снова.",
-  missingPermissions:
+  missingPermissions: "Не хватает прав. Проверьте разрешения токена.",
+  providerRejected: "Сервис отклонил запрос. Проверьте настройки канала.",
+  vkMissingPermissions:
     "У ключа недостаточно прав. Проверьте разрешения сообщества VK и создайте новый ключ.",
   providerUnavailable:
     "Сейчас не удалось связаться с сервисом канала. Повторите позже.",
@@ -291,6 +344,7 @@ const ru = {
   traceAttempts: "Попыток обработки: {{count}}",
   traceProcessedAt: "Обработано: {{date}}",
   traceNextAttemptAt: "Следующая попытка: {{date}}",
+  traceUnsupportedReason: "Причина пропуска — {{code}}",
   traceErrorCode: "Код ошибки: {{code}}",
   traceProviderEventId: "ID события у провайдера",
   traceEventId: "ID события в NEIRA",
@@ -335,6 +389,13 @@ const ru = {
     "* Интеграция с платформами Facebook и Instagram доступны для пользователей из Казахстана.",
   guideInstagramRussiaNotice:
     "** Социальные сети Instagram и Facebook запрещены в РФ. Решением суда от 21.03.2022 компания Meta признана экстремистской организацией на территории Российской Федерации.",
+  guideTitleHh: "Как подключить HeadHunter",
+  guideHh1:
+    "Войдите в HeadHunter как менеджер нужного работодателя. Авторизуйте ваше приложение HH через OAuth и получите пользовательский access_token.",
+  guideHh2:
+    "Вставьте только значение access_token. Нажмите «Проверить подключение» и сверьте название компании и ID. При подключении NEIRA оформит подписку на события HH.",
+  guideHh3:
+    "Когда срок действия токена истечёт или доступ отзовут, переподключите канал с новым токеном того же пользователя.",
   guideTelegram1:
     "Откройте @BotFather в Telegram и создайте бота командой /newbot либо выберите существующего.",
   guideTelegram2: "Скопируйте токен API, который выдаст @BotFather.",
@@ -353,12 +414,12 @@ const en = {
   title: "Communication channels",
   connect: "Connect channel",
   emptyTitle: "Connect your first channel",
-  emptyDescription:
-    "Connect messengers and social networks to receive inquiries in NEIRA.",
+  emptyDescription: "Choose a service to receive events from in NEIRA.",
   emptyReadOnlyTitle: "No channels yet",
   emptyReadOnlyDescription:
     "The workspace owner or an administrator can connect the first channel.",
-  supportedNow: "Telegram Bot, Telegram Premium, VK, and Whatsapp (Wazzup)",
+  supportedNow:
+    "Telegram Bot, Telegram Premium, VK, HeadHunter, and Whatsapp (Wazzup)",
   loading: "Loading channels…",
   loadError: "Could not load channels.",
   retry: "Retry",
@@ -450,13 +511,64 @@ const en = {
   premiumReconnectAccount:
     "Open the link with the same Telegram account for “{{name}}”.",
   reconnectSuccess: "Channel reconnected",
-  premiumAccountAlreadyConnected:
+  accountAlreadyConnected:
     "This account is already connected in another workspace. Disconnect it there first.",
   premiumChannelExists:
     "This channel already exists in this workspace. Reconnect it from the channel list.",
   premiumDisconnectDescription:
     "The channel stays in the list. You can revoke the bot’s access in Telegram settings.",
   vkCommunity: "VK Community",
+  headHunter: "HeadHunter",
+  hhEmployer: "Employer on HeadHunter",
+  hhUserId: "HH user ID",
+  hhEmployerId: "Employer ID",
+  hhMessaging:
+    "New text messages from candidates appear in Messages. Reply yourself or connect an agent. NEIRA can only send text to HeadHunter.",
+  hhNamePlaceholder: "For example, Recruiting",
+  hhToken: "HH manager OAuth token",
+  hhTokenPlaceholder: "Paste access_token without Bearer",
+  hhReconnectDescription:
+    "Sign in as the same manager for the same employer. Your channel ID, funnel and history will stay the same.",
+  hhOAuthChecking: "Checking whether hh.ru sign-in is available…",
+  hhOAuthDescription:
+    "Sign in to hh.ru as the employer’s manager and allow NEIRA to access chats. When you return, check the company and confirm the connection.",
+  hhOAuthSignIn: "Sign in with hh.ru",
+  hhOAuthReview: "Confirm the HeadHunter connection",
+  hhOAuthReconnect:
+    "Check the company and manager account. The channel name and funnel will stay the same.",
+  hhOAuthManual: "Enter a token manually",
+  hhOAuthHideManual: "Hide token entry",
+  hhOAuthUnavailable:
+    "Sign-in with hh.ru is not configured. You can connect with a manager’s token.",
+  hhOAuthStatusError:
+    "Could not check whether hh.ru sign-in is available. You can enter a token manually.",
+  hhOAuthStorage:
+    "Your browser blocked storage for this tab. Enable site storage or enter a token manually.",
+  hhOAuthFailed:
+    "Could not complete sign-in with hh.ru. Start the connection again.",
+  hhOAuthExpired:
+    "This link expired, was already used, or was opened in a different tab. Start the connection again.",
+  hhOAuthDenied:
+    "You declined access to HeadHunter. The channel was left unchanged.",
+  hhOAuthContextChanged:
+    "The account or workspace changed. Return to the original workspace and start again.",
+  hhOAuthIdentityChanged:
+    "You signed in with a different account or chose another employer. Reconnect with the original manager account.",
+  hhOAuthRestart: "Start again",
+  hhOAuthReturn: "Back to channel",
+  hhFunnelOptional:
+    "Choose a funnel to track candidate inquiries by stage and set up follow-ups. You can continue without a funnel.",
+  hhKeepFunnel: "Leave unchanged",
+  hhKeepFunnelHint:
+    "By default, a new channel starts without a funnel and an existing channel keeps its previous funnel.",
+  hhMissingPermissions:
+    "Check that the manager and the HeadHunter app have access to employer chats and events.",
+  hhWebhookConflict:
+    "Could not subscribe to HH events. Check whether this user already has another subscription in the same app.",
+  hhRequestTimeout:
+    "HeadHunter is taking longer than expected. Check the channel status in the list before trying again.",
+  connectionInProgress:
+    "A connection is already in progress. Wait for it to finish and check the status in the channel list.",
   whatsappWazzup: "Whatsapp (Wazzup)",
   wazzupChooseAccount: "Choose a Wazzup account",
   wazzupAccountActions: "Actions for the {{name}} account",
@@ -565,7 +677,10 @@ const en = {
   requiredToken: "Enter an access token.",
   validationFailed: "Could not check the connection. Please try again.",
   invalidToken: "Invalid token. Check it and try again.",
-  missingPermissions:
+  missingPermissions: "Insufficient access. Check the token permissions.",
+  providerRejected:
+    "The service rejected the request. Check the channel settings.",
+  vkMissingPermissions:
     "The key lacks permissions. Check VK permissions and create a new key.",
   providerUnavailable:
     "Could not reach the channel provider right now. Please try again later.",
@@ -638,6 +753,7 @@ const en = {
   traceAttempts: "Processing attempts: {{count}}",
   traceProcessedAt: "Processed: {{date}}",
   traceNextAttemptAt: "Next attempt: {{date}}",
+  traceUnsupportedReason: "Skipped because of {{code}}",
   traceErrorCode: "Error code: {{code}}",
   traceProviderEventId: "Provider event ID",
   traceEventId: "NEIRA event ID",
@@ -680,6 +796,13 @@ const en = {
     "* Facebook and Instagram integrations are available to users in Kazakhstan.",
   guideInstagramRussiaNotice:
     "** Instagram and Facebook are banned in Russia. On March 21, 2022, a court ruled that Meta is an extremist organization in the Russian Federation.",
+  guideTitleHh: "How to connect HeadHunter",
+  guideHh1:
+    "Sign in to HeadHunter as a manager for the employer you want to connect. Authorize your HH app via OAuth to get a user access_token.",
+  guideHh2:
+    "Paste just the access_token value. Select Check connection and verify the company name and IDs. NEIRA will subscribe to HH events when you connect the channel.",
+  guideHh3:
+    "When the token expires or access is revoked, reconnect the channel with a new token for the same user.",
   guideTelegram1:
     "Open @BotFather in Telegram and create a bot with /newbot, or choose an existing bot.",
   guideTelegram2: "Copy the API token provided by @BotFather.",

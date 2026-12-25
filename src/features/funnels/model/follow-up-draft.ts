@@ -11,6 +11,7 @@ export const followUpChannelLabels = {
   whatsapp_wazzup: "followUpWhatsappWazzup",
   telegram_premium: "followUpTelegramPremium",
   instagram_official: "followUpInstagramOfficial",
+  hh: "followUpHeadHunter",
 } as const satisfies Record<FollowUpChannel, string>;
 
 export const followUpDelayUnits = [

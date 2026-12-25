@@ -1,4 +1,5 @@
 import axios from "axios";
+import { Check } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -6,12 +7,11 @@ import {
   useState,
   type FormEvent,
 } from "react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import { toast } from "sonner";
 
 import { ROUTES } from "@/shared/config/routes";
-import { Button } from "@/shared/ui/button";
 
 import { resendEmailVerification } from "../api/auth-api";
 import { useAuth } from "../model/auth-context";
@@ -25,9 +25,13 @@ import {
   readEmailVerificationCooldown,
   startEmailVerificationCooldown,
 } from "../model/email-verification-cooldown";
+import { useCooldown } from "../model/use-cooldown";
+import { AuthButton } from "./auth-button";
 import { AuthInvitationContext } from "./auth-invitation-context";
-import { AuthPageHeading } from "./auth-page-heading";
+import { authLinkClassName } from "./auth-link";
+import { AuthScreen } from "./auth-screen";
 import { EmailCodeField } from "./email-code-field";
+import { ResendCode } from "./resend-code";
 
 function verificationEmail(state: unknown) {
   if (typeof state !== "object" || state === null || !("email" in state)) {
@@ -62,23 +66,10 @@ export function VerifyForm() {
   const [resendTiming, setResendTiming] = useState(() =>
     email ? readEmailVerificationCooldown(email) : undefined,
   );
-  const resendDeadline = resendTiming?.deadline;
-  const [resendCooldown, setResendCooldown] = useState(() =>
-    emailVerificationCooldownRemaining(resendDeadline),
-  );
+  const resendCooldown = useCooldown(resendTiming?.deadline);
   const hourlyLimitReached = resendCooldown > 0 && resendTiming?.hourlyLimit;
   const [verified, setVerified] = useState(false);
   const [invitationUnavailable, setInvitationUnavailable] = useState(false);
-
-  useEffect(() => {
-    if (!resendDeadline) return;
-    const interval = window.setInterval(() => {
-      const remaining = emailVerificationCooldownRemaining(resendDeadline);
-      setResendCooldown(remaining);
-      if (remaining === 0) window.clearInterval(interval);
-    }, 1000);
-    return () => window.clearInterval(interval);
-  }, [resendDeadline]);
 
   async function submitCode() {
     if (!email || verificationInFlight.current) return;
@@ -137,9 +128,6 @@ export function VerifyForm() {
           timing.hourly_limit,
         );
         setResendTiming(cooldown);
-        setResendCooldown(
-          emailVerificationCooldownRemaining(cooldown.deadline),
-        );
       }
     } catch (failure) {
       setResendError(
@@ -172,11 +160,11 @@ export function VerifyForm() {
 
   if (verified) {
     return (
-      <div className="w-full max-w-md space-y-6">
-        <AuthPageHeading
-          description={t("verify.successDescription")}
-          title={t("verify.successTitle")}
-        />
+      <AuthScreen
+        description={t("verify.successDescription")}
+        icon={<Check aria-hidden="true" className="size-8" />}
+        title={t("verify.successTitle")}
+      >
         {invitationUnavailable && (
           <p
             className="rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-ink"
@@ -185,29 +173,36 @@ export function VerifyForm() {
             {t("verify.invitationUnavailable")}
           </p>
         )}
-        <Button asChild className="w-full" size="lg">
+        <AuthButton asChild>
           <Link
             state={
               invitationUnavailable ? { email } : { email, from, invitation }
             }
             to={ROUTES.SIGN_IN}
           >
-            {t("resetPassword.signIn")}
+            {t("resetPassword.goToSignIn")}
           </Link>
-        </Button>
-      </div>
+        </AuthButton>
+      </AuthScreen>
     );
   }
 
   return (
-    <div className="w-full max-w-md space-y-6">
-      <AuthPageHeading
-        description={t("verify.description")}
-        title={t("verify.title")}
-      />
+    <AuthScreen
+      back={{ to: ROUTES.SIGN_IN, state: { email, from, invitation } }}
+      description={
+        <Trans
+          components={{ b: <span className="text-ink" /> }}
+          i18nKey="verify.description"
+          t={t}
+          values={{ email }}
+        />
+      }
+      title={t("verify.title")}
+    >
       {invitation && <AuthInvitationContext invitation={invitation} />}
       <form
-        className="space-y-5"
+        className="space-y-6 sm:space-y-7"
         noValidate
         onSubmit={(event: FormEvent<HTMLFormElement>) => {
           event.preventDefault();
@@ -228,55 +223,28 @@ export function VerifyForm() {
           }}
           readOnly={submitting}
         />
-        <Button
-          className="w-full"
-          disabled={submitting}
-          size="lg"
-          type="submit"
-        >
-          {submitting ? t("common.submitting") : t("verify.submit")}
-        </Button>
+        <AuthButton disabled={submitting} type="submit">
+          {submitting ? t("common.submitting") : t("verify.activate")}
+        </AuthButton>
       </form>
-      <div className="space-y-3 text-center">
-        <p className="text-sm text-muted" role="status">
-          {t(
-            hourlyLimitReached
-              ? "verify.resendHourlyLimit"
-              : "verify.codeNotReceived",
-          )}
+      <div className="space-y-2 text-center text-sm leading-[17px]">
+        <ResendCode
+          cooldown={resendCooldown}
+          disabled={resendOnEntry || resending}
+          error={resendError}
+          hourlyLimit={hourlyLimitReached}
+          onResend={() => void resend()}
+        />
+        <p>
+          <Link
+            className={authLinkClassName}
+            state={invitation ? { email, from, invitation } : { from }}
+            to={invitation ? ROUTES.SIGN_IN : ROUTES.SIGN_UP}
+          >
+            {t(invitation ? "verify.backToSignIn" : "verify.changeEmail")}
+          </Link>
         </p>
-        <Button
-          className="w-full"
-          disabled={resendOnEntry || resending || resendCooldown > 0}
-          onClick={() => void resend()}
-          size="lg"
-          variant="secondary"
-        >
-          {resendCooldown > 0
-            ? t("verify.resendIn", {
-                time: `${Math.floor(resendCooldown / 60)}:${String(
-                  resendCooldown % 60,
-                ).padStart(2, "0")}`,
-              })
-            : t("verify.resend")}
-        </Button>
-        {resendError && (
-          <p className="text-sm text-danger" role="alert">
-            {t(
-              resendError === "tryLater"
-                ? "common.tryLater"
-                : "verify.resendFailed",
-            )}
-          </p>
-        )}
-        <Link
-          className="inline-block text-sm font-medium text-ink hover:text-brand hover:underline"
-          state={{ email, from, invitation }}
-          to={ROUTES.SIGN_IN}
-        >
-          {t("verify.backToSignIn")}
-        </Link>
       </div>
-    </div>
+    </AuthScreen>
   );
 }

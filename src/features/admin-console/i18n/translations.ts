@@ -1,3 +1,6 @@
+import { operationTranslations } from "./operations";
+import { paymentTranslations } from "./payments";
+
 const modelParameterNames = {
   temperature: "Temperature",
   top_p: "Top P",
@@ -17,6 +20,8 @@ const modelParameterNames = {
 
 export const adminConsoleTranslations = {
   ru: {
+    payments: paymentTranslations.ru,
+    operation: operationTranslations.ru,
     title: "Консоль администратора",
     back: "В кабинет",
     lockedDescription:
@@ -31,13 +36,18 @@ export const adminConsoleTranslations = {
     tooManyAttempts: "Слишком много попыток. Попробуйте позже.",
     unlockError: "Не удалось подтвердить доступ. Попробуйте ещё раз.",
     accessError: "Не удалось проверить доступ к консоли.",
-    denied: "Консоль доступна администраторам платформы в личном сеансе.",
+    denied:
+      "Для доступа к консоли нужны права администратора платформы или финансового менеджера и личный сеанс.",
     retry: "Повторить",
+    navigation: {
+      label: "Разделы консоли",
+      replies: "Настройки агентов",
+      classification: "Определение статуса",
+      payments: "Платежи",
+    },
     ai: {
-      section: "Разделы консоли",
       catalog: "Каталог моделей",
       settings: "Настройки ИИ",
-      agentSettingsNavigation: "Настройки агентов",
       agentSettingsTabs: "Разделы настроек агентов",
       agentParametersTab: "Параметры агента",
       replacement: "Замена модели",
@@ -199,7 +209,6 @@ export const adminConsoleTranslations = {
       providerDefault: "По умолчанию",
       modelLimit: "Лимит модели",
       judge: "Определение статуса · Jev",
-      judgeNavigation: "Определение статуса",
       judgeHint:
         "Эти настройки применяются к следующим решениям о статусе обращения. При недостаточной уверенности сохраняется текущий статус.",
       judgeModel: "Модель Jev",
@@ -274,6 +283,8 @@ export const adminConsoleTranslations = {
     },
   },
   en: {
+    payments: paymentTranslations.en,
+    operation: operationTranslations.en,
     title: "Admin console",
     back: "Back to app",
     lockedDescription:
@@ -289,13 +300,17 @@ export const adminConsoleTranslations = {
     unlockError: "Could not confirm access. Try again.",
     accessError: "Could not verify access to the console.",
     denied:
-      "The console is available to platform administrators in their own session.",
+      "The console requires a platform administrator or billing manager using their own session.",
     retry: "Retry",
+    navigation: {
+      label: "Console sections",
+      replies: "Agent settings",
+      classification: "Status classification",
+      payments: "Payments",
+    },
     ai: {
-      section: "Console sections",
       catalog: "Model catalog",
       settings: "AI settings",
-      agentSettingsNavigation: "Agent settings",
       agentSettingsTabs: "Agent settings sections",
       agentParametersTab: "Agent parameters",
       replacement: "Replace a model",
@@ -454,7 +469,6 @@ export const adminConsoleTranslations = {
       providerDefault: "Provider default",
       modelLimit: "Model limit",
       judge: "Status classification · Jev",
-      judgeNavigation: "Status classification",
       judgeHint:
         "These settings apply to upcoming inquiry status decisions. Low-confidence decisions keep the current status.",
       judgeModel: "Jev model",

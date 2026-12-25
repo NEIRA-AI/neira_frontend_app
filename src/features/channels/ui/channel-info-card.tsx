@@ -20,6 +20,9 @@ export function ChannelInfoCard({ channel }: { channel: ChannelRead }) {
     isWazzup ? "plain_id" : "name",
   );
   const username = channelProfileField(channel.profile, "username");
+  const isHh = channel.provider === "hh";
+  const employerId =
+    isHh && channelProfileField(channel.profile, "employer_id");
 
   return (
     <Card className="border-0 p-4 sm:p-6">
@@ -43,9 +46,11 @@ export function ChannelInfoCard({ channel }: { channel: ChannelRead }) {
             {t(
               channel.provider === "telegram_premium"
                 ? "premiumAccount"
-                : isWazzup
-                  ? "whatsappWazzup"
-                  : "providerName",
+                : isHh
+                  ? "hhEmployer"
+                  : isWazzup
+                    ? "whatsappWazzup"
+                    : "providerName",
             )}
           </p>
           <p className="truncate text-base font-semibold text-ink">
@@ -59,7 +64,7 @@ export function ChannelInfoCard({ channel }: { channel: ChannelRead }) {
         </div>
       </div>
       <dl className="mt-5 grid gap-3 border-t border-line pt-5 text-sm sm:grid-cols-[160px_minmax(0,1fr)]">
-        <dt className="text-muted">{t("externalId")}</dt>
+        <dt className="text-muted">{t(isHh ? "hhUserId" : "externalId")}</dt>
         <dd className="min-w-0 break-all font-mono text-ink">
           {channel.external_id}
         </dd>
@@ -69,7 +74,18 @@ export function ChannelInfoCard({ channel }: { channel: ChannelRead }) {
             <dd className="min-w-0 text-ink">{accountType}</dd>
           </>
         )}
+        {employerId && (
+          <>
+            <dt className="text-muted">{t("hhEmployerId")}</dt>
+            <dd className="min-w-0 break-all font-mono text-ink">
+              {employerId}
+            </dd>
+          </>
+        )}
       </dl>
+      {isHh && (
+        <p className="mt-4 text-sm leading-6 text-muted">{t("hhMessaging")}</p>
+      )}
     </Card>
   );
 }

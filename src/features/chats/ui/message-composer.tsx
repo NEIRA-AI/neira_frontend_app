@@ -129,6 +129,8 @@ export function MessageComposer({
 }) {
   const { t, i18n } = useTranslation("chats");
   const isInstagram = provider === "instagram_official";
+  const isHeadHunter = provider === "hh";
+  const canAttach = provider !== null && !isHeadHunter;
   const [draft, setDraft] = useState("");
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [attachmentOpen, setAttachmentOpen] = useState(false);
@@ -162,10 +164,10 @@ export function MessageComposer({
   const send = useSendMessage(
     workspaceId,
     conversationId,
-    separateAttachmentText,
+    separateAttachmentText || isHeadHunter,
   );
   const busy = send.isPending || sendingBatch;
-  const hasAttachments = attachments.length > 0;
+  const hasAttachments = canAttach && attachments.length > 0;
   const usesCaption = hasAttachments && !separateAttachmentText;
   const textLimit = isInstagram
     ? 1000
@@ -655,104 +657,106 @@ export function MessageComposer({
           </div>
         )}
         <div className="flex items-end gap-0 px-2 py-1.5">
-          <input
-            accept="image/jpeg,image/png,image/webp"
-            hidden
-            multiple
-            onChange={(event) => handleAttachmentInput(event, "photo")}
-            ref={photoInputRef}
-            tabIndex={-1}
-            type="file"
-          />
-          <input
-            accept={isInstagram ? ".pdf,application/pdf" : undefined}
-            hidden
-            multiple
-            onChange={(event) => handleAttachmentInput(event, "file")}
-            ref={fileInputRef}
-            tabIndex={-1}
-            type="file"
-          />
-          <DropdownMenu.Root
-            modal={false}
-            open={attachmentOpen}
-            onOpenChange={handleAttachmentOpenChange}
-          >
-            <DropdownMenu.Trigger asChild>
-              <button
-                aria-label={t("openAttachmentPicker")}
-                className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-muted/70 transition-colors hover:text-ink focus-visible:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50"
-                disabled={busy || deliveryUncertain}
-                onPointerEnter={(event) => {
-                  if (
-                    event.pointerType !== "mouse" ||
-                    busy ||
-                    deliveryUncertain
-                  )
-                    return;
-                  clearAttachmentCloseTimer();
-                  if (attachmentOpen) return;
-                  attachmentOpenModeRef.current = "hover";
-                  setEmojiOpen(false);
-                  setAttachmentOpen(true);
-                }}
-                onPointerLeave={(event) => {
-                  if (event.pointerType === "mouse")
-                    closeAttachmentAfterPointerLeaves();
-                }}
-                onPointerDown={(event) => {
-                  if (
-                    event.pointerType === "mouse" &&
-                    attachmentOpen &&
-                    attachmentOpenModeRef.current === "hover"
-                  ) {
-                    event.preventDefault();
-                    attachmentOpenModeRef.current = "manual";
-                  }
-                }}
-                type="button"
-              >
-                <Paperclip aria-hidden="true" className="size-5" />
-              </button>
-            </DropdownMenu.Trigger>
-            <DropdownMenu.Portal>
-              <DropdownMenu.Content
-                align="start"
-                className="z-50 min-w-40 rounded-xl border border-line bg-surface p-1 text-sm text-ink shadow-lg outline-none"
-                collisionPadding={12}
-                onCloseAutoFocus={(event) => {
-                  if (attachmentOpenModeRef.current === "hover")
-                    event.preventDefault();
-                  attachmentOpenModeRef.current = "manual";
-                }}
-                onPointerEnter={(event) => {
-                  if (event.pointerType === "mouse")
+          {canAttach && (
+            <DropdownMenu.Root
+              modal={false}
+              open={attachmentOpen}
+              onOpenChange={handleAttachmentOpenChange}
+            >
+              <input
+                accept="image/jpeg,image/png,image/webp"
+                hidden
+                multiple
+                onChange={(event) => handleAttachmentInput(event, "photo")}
+                ref={photoInputRef}
+                tabIndex={-1}
+                type="file"
+              />
+              <input
+                accept={isInstagram ? ".pdf,application/pdf" : undefined}
+                hidden
+                multiple
+                onChange={(event) => handleAttachmentInput(event, "file")}
+                ref={fileInputRef}
+                tabIndex={-1}
+                type="file"
+              />
+              <DropdownMenu.Trigger asChild>
+                <button
+                  aria-label={t("openAttachmentPicker")}
+                  className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-muted/70 transition-colors hover:text-ink focus-visible:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50"
+                  disabled={busy || deliveryUncertain}
+                  onPointerEnter={(event) => {
+                    if (
+                      event.pointerType !== "mouse" ||
+                      busy ||
+                      deliveryUncertain
+                    )
+                      return;
                     clearAttachmentCloseTimer();
-                }}
-                onPointerLeave={(event) => {
-                  if (event.pointerType === "mouse")
-                    closeAttachmentAfterPointerLeaves();
-                }}
-                side="top"
-                sideOffset={8}
-              >
-                <DropdownMenu.Item
-                  className="flex min-h-9 cursor-pointer items-center gap-2.5 rounded-lg px-3 outline-none data-highlighted:bg-subtle"
-                  onSelect={() => photoInputRef.current?.click()}
+                    if (attachmentOpen) return;
+                    attachmentOpenModeRef.current = "hover";
+                    setEmojiOpen(false);
+                    setAttachmentOpen(true);
+                  }}
+                  onPointerLeave={(event) => {
+                    if (event.pointerType === "mouse")
+                      closeAttachmentAfterPointerLeaves();
+                  }}
+                  onPointerDown={(event) => {
+                    if (
+                      event.pointerType === "mouse" &&
+                      attachmentOpen &&
+                      attachmentOpenModeRef.current === "hover"
+                    ) {
+                      event.preventDefault();
+                      attachmentOpenModeRef.current = "manual";
+                    }
+                  }}
+                  type="button"
                 >
-                  <Image aria-hidden="true" className="size-4" />
-                  {t("attachPhoto")}
-                </DropdownMenu.Item>
-                <DropdownMenu.Item
-                  className="flex min-h-9 cursor-pointer items-center gap-2.5 rounded-lg px-3 outline-none data-highlighted:bg-subtle"
-                  onSelect={() => fileInputRef.current?.click()}
+                  <Paperclip aria-hidden="true" className="size-5" />
+                </button>
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Portal>
+                <DropdownMenu.Content
+                  align="start"
+                  className="z-50 min-w-40 rounded-xl border border-line bg-surface p-1 text-sm text-ink shadow-lg outline-none"
+                  collisionPadding={12}
+                  onCloseAutoFocus={(event) => {
+                    if (attachmentOpenModeRef.current === "hover")
+                      event.preventDefault();
+                    attachmentOpenModeRef.current = "manual";
+                  }}
+                  onPointerEnter={(event) => {
+                    if (event.pointerType === "mouse")
+                      clearAttachmentCloseTimer();
+                  }}
+                  onPointerLeave={(event) => {
+                    if (event.pointerType === "mouse")
+                      closeAttachmentAfterPointerLeaves();
+                  }}
+                  side="top"
+                  sideOffset={8}
                 >
-                  <FileText aria-hidden="true" className="size-4" />
-                  {t("attachFile")}
-                </DropdownMenu.Item>
-              </DropdownMenu.Content>
-            </DropdownMenu.Portal>
-          </DropdownMenu.Root>
+                  <DropdownMenu.Item
+                    className="flex min-h-9 cursor-pointer items-center gap-2.5 rounded-lg px-3 outline-none data-highlighted:bg-subtle"
+                    onSelect={() => photoInputRef.current?.click()}
+                  >
+                    <Image aria-hidden="true" className="size-4" />
+                    {t("attachPhoto")}
+                  </DropdownMenu.Item>
+                  <DropdownMenu.Item
+                    className="flex min-h-9 cursor-pointer items-center gap-2.5 rounded-lg px-3 outline-none data-highlighted:bg-subtle"
+                    onSelect={() => fileInputRef.current?.click()}
+                  >
+                    <FileText aria-hidden="true" className="size-4" />
+                    {t("attachFile")}
+                  </DropdownMenu.Item>
+                </DropdownMenu.Content>
+              </DropdownMenu.Portal>
+            </DropdownMenu.Root>
+          )}
           <DropdownMenu.Root
             modal={false}
             open={emojiOpen}
@@ -878,6 +882,16 @@ export function MessageComposer({
               onKeyDown={handleKeyDown}
               onSelect={rememberSelection}
               onPaste={(event) => {
+                if (isHeadHunter) {
+                  if (
+                    event.clipboardData.files.length &&
+                    !event.clipboardData.getData("text/plain")
+                  ) {
+                    event.preventDefault();
+                    setError(t("hhTextOnly"));
+                  }
+                  return;
+                }
                 const files = Array.from(event.clipboardData.files).filter(
                   (item) => allowedPhotoTypes.has(item.type),
                 );

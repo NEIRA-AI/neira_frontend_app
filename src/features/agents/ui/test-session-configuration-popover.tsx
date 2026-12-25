@@ -121,6 +121,7 @@ function SettingsForm({
   const available = (catalog.data ?? []).filter(
     (tool) =>
       tool.ready &&
+      tool.actions.length > 0 &&
       (!tool.requires_connection ||
         (tool.id === "google_calendar" && agentCalendar?.google_calendar)) &&
       !draft.tools.some((selection) => selection.tool_id === tool.id),

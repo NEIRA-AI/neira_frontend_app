@@ -45,7 +45,9 @@ export function PaymentStatusDialog({
   const { userId, workspaceId } = scope;
   const status = value?.status;
   const url =
-    value?.status === "pending" && availableProviders[value.provider]
+    value?.status === "pending" &&
+    value.provider !== "invoice" &&
+    availableProviders[value.provider]
       ? checkoutUrl(value.provider, value.checkout_url)
       : null;
   const state = status ?? (payment.isError ? "loadError" : "loading");
@@ -113,6 +115,21 @@ export function PaymentStatusDialog({
                 t("paymentStatus.details.contacts"),
                 value.contacts.toLocaleString(locale),
               ],
+              ...(value.provider === "invoice" && value.confirmed_at
+                ? [
+                    [
+                      t("paymentStatus.details.paidOn"),
+                      formatDate(
+                        currentDay(timezone, new Date(value.confirmed_at)),
+                        locale,
+                      ),
+                    ],
+                    [
+                      t("paymentStatus.details.duration"),
+                      t("units.days", { count: value.duration_days }),
+                    ],
+                  ]
+                : []),
               ...(status === "succeeded" &&
               contactsExpiresAt &&
               balanceCheckedAt >= payment.dataUpdatedAt

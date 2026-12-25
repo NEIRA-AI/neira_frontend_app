@@ -1,0 +1,21 @@
+/* One pattern serves both layouts: full-screen on desktop, a faded footer on mobile. */
+.auth-pattern {
+  background: var(--ui-auth-pattern);
+  mask-image:
+    url("../assets/auth-pattern.svg"),
+    linear-gradient(to bottom, transparent, black);
+  mask-position:
+    -460px -185px,
+    0 0;
+  mask-repeat: no-repeat;
+  mask-size:
+    1296px 810px,
+    100% 100%;
+  mask-composite: intersect;
+}
+
+@media (width >= 40rem) {
+  .auth-pattern {
+    mask: url("../assets/auth-pattern.svg") center / cover no-repeat;
+  }
+}

@@ -12,8 +12,11 @@ import {
 } from "@/shared/config/routes";
 import { Button } from "@/shared/ui/button";
 
-import { providerDetails } from "./model/channel-presentation";
 import { channelErrorCode, channelFailureKey } from "./model/channel-error";
+import {
+  getTokenProvider,
+  providerDetails,
+} from "./model/channel-presentation";
 import { useChannelNotice } from "./model/use-channel-notice";
 import { useChannel } from "./model/use-channel";
 import { useConnectChannelFlow } from "./model/use-connect-channel-flow";
@@ -34,13 +37,11 @@ import { WazzupSetupStep } from "./ui/wazzup-setup-step";
 
 function ConnectChannelPage({
   reconnectId,
-  openWazzupAccounts,
-  openInstagram,
+  initialProvider,
   initialInstagramAttemptId,
 }: {
   reconnectId: string;
-  openWazzupAccounts: boolean;
-  openInstagram: boolean;
+  initialProvider: "whatsapp_wazzup" | "hh" | "instagram_official" | null;
   initialInstagramAttemptId: string;
 }) {
   const { t } = useTranslation("channels");
@@ -59,15 +60,7 @@ function ConnectChannelPage({
     initialInstagramAttemptId,
   );
   const autoConfirmedInstagramAttempt = useRef<string | null>(null);
-  const flow = useConnectChannelFlow(
-    workspace,
-    notify,
-    openWazzupAccounts
-      ? "whatsapp_wazzup"
-      : openInstagram
-        ? "instagram_official"
-        : null,
-  );
+  const flow = useConnectChannelFlow(workspace, notify, initialProvider);
   const { advanceToFunnel, completePremiumSetup, premiumChannelId } = flow;
   const isPremium = flow.provider === "telegram_premium";
   const isWazzup = flow.provider === "whatsapp_wazzup";
@@ -124,10 +117,7 @@ function ConnectChannelPage({
   const wazzupEnabled =
     canManage && !reconnectId && flow.step === 2 && isWazzup;
   const wazzup = useWazzupConnectFlow(workspace, user?.id ?? "", wazzupEnabled);
-  const tokenProvider =
-    flow.provider === "telegram_bot" || flow.provider === "vk_community"
-      ? flow.provider
-      : null;
+  const tokenProvider = getTokenProvider(flow.provider);
   const premiumReconnectChannel =
     reconnectChannel?.provider === "telegram_premium"
       ? reconnectChannel
@@ -166,7 +156,7 @@ function ConnectChannelPage({
     confirmInstagram(
       {
         id: instagramAttemptId,
-        funnelId: instagramReconnecting ? null : flow.funnelId,
+        funnelId: instagramReconnecting ? null : (flow.funnelId ?? null),
       },
       {
         onSuccess: (channel) =>
@@ -278,10 +268,10 @@ function ConnectChannelPage({
       void navigate(
         reconnectChannel ? channelDetailsPath(reconnectId) : ROUTES.CHANNELS,
       );
-    } else if (openInstagram) {
+    } else if (initialProvider === "instagram_official") {
       void navigate(ROUTES.CHANNELS_CONNECT, { replace: true });
     } else if (flow.step === 1) void navigate(ROUTES.CHANNELS);
-    else if (openWazzupAccounts) {
+    else if (initialProvider && flow.step === 2) {
       void navigate(ROUTES.CHANNELS_CONNECT, { replace: true });
     } else flow.back();
   }
@@ -352,6 +342,8 @@ function ConnectChannelPage({
             <button
               className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-ink focus-visible:rounded focus-visible:outline-2 focus-visible:outline-brand"
               disabled={
+                flow.checking ||
+                flow.connecting ||
                 savePremium.isPending ||
                 (wazzupEnabled && wazzup.checking) ||
                 (instagramEnabled && instagramChecking)
@@ -508,7 +500,7 @@ function ConnectChannelPage({
                 onGroupIdChange={flow.changeGroupId}
                 onGuideOpen={() => setGuideOpen(true)}
                 onNameChange={flow.setName}
-                onSubmit={(event) => void flow.checkCredentials(event)}
+                onSubmit={flow.checkCredentials}
                 onTokenChange={flow.changeToken}
                 provider={tokenProvider}
                 token={flow.token}
@@ -529,9 +521,7 @@ function ConnectChannelPage({
                   loadingFunnels={funnelsQuery.isPending}
                   onBack={back}
                   onCreateFunnel={() => setCreateFunnelOpen(true)}
-                  onFinish={
-                    isPremium ? finishPremium : () => void flow.finish()
-                  }
+                  onFinish={isPremium ? finishPremium : flow.finish}
                   onFunnelChange={flow.setFunnelId}
                   onRetryFunnels={() => void funnelsQuery.refetch()}
                   provider={funnelProvider}
@@ -585,18 +575,21 @@ export function Component() {
   const { user, workspaceId } = useAuth();
   const [params] = useSearchParams();
   const reconnectId = params.get("reconnect") ?? "";
-  const openWazzupAccounts =
-    !reconnectId && params.get("provider") === "whatsapp_wazzup";
-  const openInstagram = params.get("provider") === "instagram_official";
-  const instagramAttemptId = openInstagram
-    ? (params.get("instagram_attempt_id") ?? "")
-    : "";
+  const provider = params.get("provider");
+  const initialProvider =
+    provider === "instagram_official" ||
+    (!reconnectId && (provider === "whatsapp_wazzup" || provider === "hh"))
+      ? provider
+      : null;
+  const instagramAttemptId =
+    initialProvider === "instagram_official"
+      ? (params.get("instagram_attempt_id") ?? "")
+      : "";
   return (
     <ConnectChannelPage
-      key={`${user?.id}:${workspaceId}:${reconnectId}:${openWazzupAccounts}:${openInstagram}:${instagramAttemptId}`}
+      key={`${user?.id}:${workspaceId}:${reconnectId}:${initialProvider}:${instagramAttemptId}`}
+      initialProvider={initialProvider}
       initialInstagramAttemptId={instagramAttemptId}
-      openInstagram={openInstagram}
-      openWazzupAccounts={openWazzupAccounts}
       reconnectId={reconnectId}
     />
   );

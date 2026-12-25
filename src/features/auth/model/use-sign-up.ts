@@ -15,6 +15,16 @@ import {
 } from "./auth-forms";
 import { useAuth } from "./auth-context";
 import { startEmailVerificationCooldown } from "./email-verification-cooldown";
+import {
+  clearRegistrationAttribution,
+  readRegistrationAttribution,
+} from "./registration-attribution";
+
+/** The form has no name field; the user can change this name in the profile. */
+function initialName(email: string) {
+  const [name = ""] = email.split("@");
+  return (name.length < 2 ? email : name).slice(0, 120);
+}
 
 export function useSignUp(invitation?: InvitationAuthDetails | null) {
   const { t } = useTranslation("auth");
@@ -33,7 +43,6 @@ export function useSignUp(invitation?: InvitationAuthDetails | null) {
     const form = event.currentTarget;
     const data = new FormData(form);
     const result = registerSchema.safeParse({
-      name: data.get("name"),
       email: data.get("email"),
       telegram: data.get("telegram"),
       password: data.get("password"),
@@ -59,11 +68,15 @@ export function useSignUp(invitation?: InvitationAuthDetails | null) {
     setErrors({});
     setSubmitting(true);
     try {
+      const attribution = readRegistrationAttribution();
       const email = await register({
         ...result.data,
+        name: initialName(result.data.email),
         timezone: browserTimezone(),
         ...(invitation ? { invitation_token: invitation.token } : {}),
+        ...(attribution ? { attribution } : {}),
       });
+      clearRegistrationAttribution();
       startEmailVerificationCooldown(email);
       toast.success(t("verify.sentTo", { email }), {
         duration: 3000,

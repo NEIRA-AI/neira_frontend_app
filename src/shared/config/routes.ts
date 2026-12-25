@@ -26,6 +26,7 @@ export const ROUTES = {
   CONTACT_DETAILS: "/contacts/:contactId",
   CHANNELS_CONNECT: "/channels/connect",
   WAZZUP_ACCOUNT: "/channels/wazzup/:accountId",
+  HH_OAUTH_CALLBACK: "/channels/hh/callback",
   CHANNEL_DETAILS: "/channels/:channelId",
   FUNNELS: "/funnels",
   FUNNEL_SETTINGS: "/funnels/:funnelId/settings",
@@ -50,6 +51,7 @@ export const FUNNEL_STATUS_SECTIONS = [
   "general",
   "follow-up",
   "handoff",
+  "amocrm",
 ] as const;
 export type FunnelStatusSection = (typeof FUNNEL_STATUS_SECTIONS)[number];
 

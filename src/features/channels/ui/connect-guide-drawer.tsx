@@ -4,6 +4,7 @@ import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { TokenChannelProvider } from "../api/channels-api";
+import { tokenProviderFields } from "../model/channel-presentation";
 
 export function ConnectGuideDrawer({
   provider,
@@ -17,34 +18,29 @@ export function ConnectGuideDrawer({
   trigger?: ReactElement;
 }) {
   const { t } = useTranslation("channels");
-  const { title, steps } = {
-    telegram_bot: {
-      title: t("guideTitleTelegram"),
-      steps: [t("guideTelegram1"), t("guideTelegram2"), t("guideTelegram3")],
-    },
-    vk_community: {
-      title: t("guideTitleVk"),
-      steps: [t("guideVk1"), t("guideVk2"), t("guideVk3")],
-    },
-    whatsapp_wazzup: {
-      title: t("guideTitleWazzup"),
-      steps: [
-        t("guideWazzup1"),
-        t("guideWazzup2"),
-        t("guideWazzup3"),
-        t("guideWazzup4"),
-      ],
-    },
-    instagram_official: {
-      title: t("guideTitleInstagram"),
-      steps: [
-        t("guideInstagram1"),
-        t("guideInstagram2"),
-        t("guideInstagram3"),
-        t("guideInstagram4"),
-      ],
-    },
-  }[provider];
+  const { guide, steps } =
+    provider === "whatsapp_wazzup"
+      ? ({
+          guide: "guideTitleWazzup",
+          steps: [
+            "guideWazzup1",
+            "guideWazzup2",
+            "guideWazzup3",
+            "guideWazzup4",
+          ],
+        } as const)
+      : provider === "instagram_official"
+        ? ({
+            guide: "guideTitleInstagram",
+            steps: [
+              "guideInstagram1",
+              "guideInstagram2",
+              "guideInstagram3",
+              "guideInstagram4",
+            ],
+          } as const)
+        : tokenProviderFields[provider];
+  const title = t(guide);
   const warnings = {
     whatsapp_wazzup: [t("guideWazzupWarning")],
     instagram_official: [
@@ -82,7 +78,7 @@ export function ConnectGuideDrawer({
                     {index + 1}
                   </span>
                   <p className="min-w-0 pt-1 text-sm leading-relaxed text-muted">
-                    {step}
+                    {t(step)}
                     {provider === "instagram_official" && index === 0 && (
                       <>
                         {" "}

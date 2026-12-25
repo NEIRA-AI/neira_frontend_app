@@ -6,7 +6,7 @@ type BillingSchemas = components["schemas"];
 export type BillingBalance = BillingSchemas["BillingBalanceRead"];
 export type BillingQuote = BillingSchemas["BillingQuoteRead"];
 export type BillingPayment = BillingSchemas["BillingPaymentRead"];
-export type BillingProvider = BillingPayment["provider"];
+export type BillingProvider = Exclude<BillingPayment["provider"], "invoice">;
 export type BillingProviderAvailability = Record<BillingProvider, boolean>;
 export type BillingPaymentInput = BillingSchemas["BillingPaymentCreate"];
 export type PackageSelection = Pick<
@@ -26,15 +26,6 @@ export async function getBillingBalance(
   const { data } = await api.get<BillingBalance>(
     "/billing/balance",
     workspaceConfig(workspaceId, signal),
-  );
-  return data;
-}
-
-export async function grantBillingTrial(workspaceId: string) {
-  const { data } = await api.post<BillingBalance>(
-    "/billing/trial",
-    null,
-    workspaceConfig(workspaceId),
   );
   return data;
 }

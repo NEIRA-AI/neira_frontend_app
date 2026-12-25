@@ -2,6 +2,7 @@ import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
+import hhIcon from "@/shared/assets/channel-logos/hh.svg";
 import telegramIcon from "@/shared/assets/channel-logos/telegram.png";
 import vkIcon from "@/shared/assets/channel-logos/vk.svg";
 import channelsIcon from "@/shared/assets/channels.svg";
@@ -9,7 +10,7 @@ import { ROUTES } from "@/shared/config/routes";
 import { Button } from "@/shared/ui/button";
 import { MaskIcon } from "@/shared/ui/mask-icon";
 
-const socialIcons = [telegramIcon, vkIcon];
+const socialIcons = [telegramIcon, vkIcon, hhIcon];
 
 export function ChannelsEmpty({ canManage }: { canManage: boolean }) {
   const { t } = useTranslation("channels");

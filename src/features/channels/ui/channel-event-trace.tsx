@@ -123,6 +123,7 @@ function EventRow({
     timeStyle: "medium",
   });
   const formatDate = (date: string) => dateFormat.format(new Date(date));
+  const unsupported = event.processing_status === "unsupported";
   const detailId = `channel-event-${event.id}-detail`;
   const eventLabel =
     instagramEventLabel[event.event_type as keyof typeof instagramEventLabel];
@@ -195,8 +196,12 @@ function EventRow({
           </span>
         )}
         {event.last_error_code && (
-          <span className="break-all text-danger">
-            {t("traceErrorCode", { code: event.last_error_code })}
+          <span
+            className={`break-all ${unsupported ? "text-muted" : "text-danger"}`}
+          >
+            {t(unsupported ? "traceUnsupportedReason" : "traceErrorCode", {
+              code: event.last_error_code,
+            })}
           </span>
         )}
       </div>

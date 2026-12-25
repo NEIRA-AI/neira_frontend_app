@@ -16,7 +16,7 @@ import { FunnelSettingsEditor } from "./ui/funnel-settings-editor";
 
 function FunnelSettingsPage() {
   const { t } = useTranslation("funnels");
-  const { workspaceId, workspaces } = useAuth();
+  const { user, workspaceId, workspaces } = useAuth();
   const {
     funnelId,
     statusId,
@@ -39,6 +39,7 @@ function FunnelSettingsPage() {
   ) {
     return (
       <FunnelSettingsEditor
+        canConfigureAmoCrm={!user?.impersonation}
         funnel={funnel}
         key={`${workspace.id}:${funnel.id}`}
         section={statusSection}
