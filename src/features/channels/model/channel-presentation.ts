@@ -1,3 +1,4 @@
+import instagramIcon from "@/shared/assets/channel-logos/instagram.png";
 import telegramIcon from "@/shared/assets/channel-logos/telegram.png";
 import vkIcon from "@/shared/assets/channel-logos/vk.svg";
 
@@ -9,10 +10,16 @@ export const channelProviders = [
   { id: "telegram_premium", icon: telegramIcon, label: "telegramPremium" },
   { id: "vk_community", icon: vkIcon, label: "vkCommunity" },
   { id: "whatsapp_wazzup", icon: whatsappIcon, label: "whatsappWazzup" },
+  { id: "instagram_official", icon: instagramIcon, label: "instagramOfficial" },
 ] as const satisfies ReadonlyArray<{
   id: ChannelProvider;
   icon: string;
-  label: "telegramBot" | "telegramPremium" | "vkCommunity" | "whatsappWazzup";
+  label:
+    | "telegramBot"
+    | "telegramPremium"
+    | "vkCommunity"
+    | "whatsappWazzup"
+    | "instagramOfficial";
 }>;
 
 export function providerDetails(provider: ChannelProvider) {

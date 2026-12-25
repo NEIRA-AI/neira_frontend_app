@@ -23,6 +23,8 @@ export function channelFailureKey(code: string | null) {
     case "invalid_group":
       return "invalidVkCommunity" as const;
     case "provider_unavailable":
+    case "instagram_unavailable":
+    case "instagram_not_configured":
     case "webhook_not_configured":
     case "channel_credentials_unavailable":
       return "providerUnavailable" as const;
@@ -38,6 +40,10 @@ export function channelFailureKey(code: string | null) {
       return "connectionSuperseded" as const;
     case "webhook_removal_failed":
       return "webhookRemovalFailed" as const;
+    case "instagram_unsubscribe_pending":
+      return "instagramUnsubscribePending" as const;
+    case "instagram_access_denied":
+      return "instagramOAuthDenied" as const;
     case "funnel_deleted":
       return "funnelDeleted" as const;
     case "wazzup_channel_missing":

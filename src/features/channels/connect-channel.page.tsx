@@ -1,5 +1,5 @@
 import { ChevronLeft } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useSearchParams } from "react-router";
 
@@ -13,9 +13,11 @@ import {
 import { Button } from "@/shared/ui/button";
 
 import { providerDetails } from "./model/channel-presentation";
+import { channelErrorCode, channelFailureKey } from "./model/channel-error";
 import { useChannelNotice } from "./model/use-channel-notice";
 import { useChannel } from "./model/use-channel";
 import { useConnectChannelFlow } from "./model/use-connect-channel-flow";
+import { useInstagramOAuth } from "./model/use-instagram-oauth";
 import { useTelegramPremiumConnection } from "./model/use-telegram-premium-connection";
 import { useUpdateChannel } from "./model/use-update-channel";
 import { useWazzupConnectFlow } from "./model/use-wazzup-connect-flow";
@@ -24,6 +26,7 @@ import { ChooseProviderStep } from "./ui/choose-provider-step";
 import { ConnectFunnelStep } from "./ui/connect-funnel-step";
 import { ConnectGuideDrawer } from "./ui/connect-guide-drawer";
 import { ConnectProgress } from "./ui/connect-progress";
+import { InstagramSetupStep } from "./ui/instagram-setup-step";
 import { SetupChannelStep } from "./ui/setup-channel-step";
 import { TelegramPremiumStep } from "./ui/telegram-premium-step";
 import { WazzupAccountsList } from "./ui/wazzup-accounts-list";
@@ -32,9 +35,13 @@ import { WazzupSetupStep } from "./ui/wazzup-setup-step";
 function ConnectChannelPage({
   reconnectId,
   openWazzupAccounts,
+  openInstagram,
+  initialInstagramAttemptId,
 }: {
   reconnectId: string;
   openWazzupAccounts: boolean;
+  openInstagram: boolean;
+  initialInstagramAttemptId: string;
 }) {
   const { t } = useTranslation("channels");
   const navigate = useNavigate();
@@ -48,14 +55,72 @@ function ConnectChannelPage({
   const { notice, notify, dismiss } = useChannelNotice();
   const [guideOpen, setGuideOpen] = useState(false);
   const [createFunnelOpen, setCreateFunnelOpen] = useState(false);
+  const [instagramAttemptId, setInstagramAttemptId] = useState(
+    initialInstagramAttemptId,
+  );
+  const autoConfirmedInstagramAttempt = useRef<string | null>(null);
   const flow = useConnectChannelFlow(
     workspace,
     notify,
-    openWazzupAccounts ? "whatsapp_wazzup" : null,
+    openWazzupAccounts
+      ? "whatsapp_wazzup"
+      : openInstagram
+        ? "instagram_official"
+        : null,
   );
   const { advanceToFunnel, completePremiumSetup, premiumChannelId } = flow;
   const isPremium = flow.provider === "telegram_premium";
   const isWazzup = flow.provider === "whatsapp_wazzup";
+  const instagramChannel =
+    reconnectChannel?.provider === "instagram_official"
+      ? reconnectChannel
+      : undefined;
+  const instagramEnabled =
+    canManage &&
+    Boolean(
+      instagramChannel ||
+      (!reconnectId &&
+        flow.step >= 2 &&
+        flow.provider === "instagram_official"),
+    );
+  const instagram = useInstagramOAuth(
+    workspace,
+    user?.id ?? "",
+    instagramEnabled ? instagramAttemptId : "",
+  );
+  const instagramResult = instagram.attempt.data;
+  const instagramReady =
+    instagramResult?.status === "ready" && Boolean(instagramResult.external_id);
+  const instagramReconnectChannelId =
+    instagramChannel?.id ?? instagramResult?.channel_id;
+  const instagramReconnecting = Boolean(instagramReconnectChannelId);
+  const completedInstagram =
+    instagramResult?.status === "confirmed" ? instagramResult.channel_id : null;
+  const instagramChecking =
+    instagram.start.isPending ||
+    instagram.confirm.isPending ||
+    Boolean(completedInstagram);
+  const { mutate: confirmInstagram } = instagram.confirm;
+  let instagramError: string | null = null;
+  if (instagramResult?.status === "expired") {
+    instagramError = t("instagramOAuthExpired");
+  } else if (
+    instagramResult?.status === "failed" ||
+    instagram.start.isError ||
+    instagram.attempt.isError ||
+    instagram.confirm.isError
+  ) {
+    instagramError = t(
+      channelFailureKey(
+        instagramResult?.error_code ??
+          channelErrorCode(
+            instagram.confirm.error ??
+              instagram.start.error ??
+              instagram.attempt.error,
+          ),
+      ) ?? "instagramOAuthError",
+    );
+  }
   const wazzupEnabled =
     canManage && !reconnectId && flow.step === 2 && isWazzup;
   const wazzup = useWazzupConnectFlow(workspace, user?.id ?? "", wazzupEnabled);
@@ -91,6 +156,93 @@ function ConnectChannelPage({
     : flow.verified;
 
   useEffect(() => {
+    if (instagramEnabled && completedInstagram) {
+      void navigate(channelDetailsPath(completedInstagram), { replace: true });
+    }
+  }, [completedInstagram, instagramEnabled, navigate]);
+
+  const finishInstagram = useCallback(() => {
+    if (!instagramAttemptId || !instagramReady || instagramChecking) return;
+    confirmInstagram(
+      {
+        id: instagramAttemptId,
+        funnelId: instagramReconnecting ? null : flow.funnelId,
+      },
+      {
+        onSuccess: (channel) =>
+          void navigate(channelDetailsPath(channel.id), {
+            replace: true,
+            state: {
+              channelNotice: instagramReconnecting
+                ? "reconnectSuccess"
+                : "connectSuccess",
+            },
+          }),
+      },
+    );
+  }, [
+    confirmInstagram,
+    flow.funnelId,
+    instagramAttemptId,
+    instagramChecking,
+    instagramReady,
+    instagramReconnecting,
+    navigate,
+  ]);
+
+  useEffect(() => {
+    if (
+      !instagramEnabled ||
+      !instagramReconnecting ||
+      !instagramReady ||
+      instagramChecking ||
+      autoConfirmedInstagramAttempt.current === instagramAttemptId
+    ) {
+      return;
+    }
+    autoConfirmedInstagramAttempt.current = instagramAttemptId;
+    finishInstagram();
+  }, [
+    finishInstagram,
+    instagramAttemptId,
+    instagramChecking,
+    instagramEnabled,
+    instagramReady,
+    instagramReconnecting,
+  ]);
+
+  async function startInstagram() {
+    const consentTab = window.open("", "_blank");
+    if (!consentTab) {
+      notify({ kind: "error", message: t("instagramOAuthTabUnavailable") });
+      return;
+    }
+    consentTab.opener = null;
+    try {
+      const result = await instagram.start.mutateAsync(
+        instagramReconnectChannelId ?? undefined,
+      );
+      const url = new URL(result.authorization_url);
+      if (
+        url.origin !== "https://www.instagram.com" ||
+        url.pathname !== "/oauth/authorize"
+      ) {
+        consentTab.close();
+        notify({ kind: "error", message: t("instagramOAuthError") });
+        return;
+      }
+      if (consentTab.closed) {
+        notify({ kind: "error", message: t("instagramOAuthTabUnavailable") });
+        return;
+      }
+      consentTab.location.replace(url.href);
+      setInstagramAttemptId(result.attempt_id);
+    } catch {
+      consentTab.close();
+    }
+  }
+
+  useEffect(() => {
     if (
       !premiumSetupEnabled ||
       !completedId ||
@@ -103,7 +255,7 @@ function ConnectChannelPage({
     if (reconnectId) {
       void navigate(channelDetailsPath(completedId), {
         replace: true,
-        state: { channelNotice: "premiumReconnectSuccess" },
+        state: { channelNotice: "reconnectSuccess" },
       });
     } else {
       completePremiumSetup(completedId);
@@ -118,12 +270,16 @@ function ConnectChannelPage({
   ]);
 
   function back() {
-    if (savePremium.isPending) return;
+    if (savePremium.isPending || instagramChecking) return;
     if (wazzupEnabled && wazzup.back()) return;
-    if (reconnectId) {
+    if (instagramReconnectChannelId) {
+      void navigate(channelDetailsPath(instagramReconnectChannelId));
+    } else if (reconnectId) {
       void navigate(
         reconnectChannel ? channelDetailsPath(reconnectId) : ROUTES.CHANNELS,
       );
+    } else if (openInstagram) {
+      void navigate(ROUTES.CHANNELS_CONNECT, { replace: true });
     } else if (flow.step === 1) void navigate(ROUTES.CHANNELS);
     else if (openWazzupAccounts) {
       void navigate(ROUTES.CHANNELS_CONNECT, { replace: true });
@@ -160,7 +316,9 @@ function ConnectChannelPage({
       <ChannelNoticeToast notice={notice} onDismiss={dismiss} />
       <header className="sticky top-16 z-20 border-b border-line bg-page lg:top-0">
         <nav
-          aria-label={t(reconnectId ? "reconnect" : "connectTitle")}
+          aria-label={t(
+            reconnectId || instagramReconnecting ? "reconnect" : "connectTitle",
+          )}
           className="mx-auto flex h-20 w-full max-w-[1080px] items-center gap-2 px-4 text-sm sm:px-6 lg:px-8"
         >
           <Link
@@ -173,7 +331,11 @@ function ConnectChannelPage({
             /
           </span>
           <span aria-current="page">
-            {t(reconnectId ? "reconnect" : "connectTitle")}
+            {t(
+              reconnectId || instagramReconnecting
+                ? "reconnect"
+                : "connectTitle",
+            )}
           </span>
         </nav>
       </header>
@@ -190,7 +352,9 @@ function ConnectChannelPage({
             <button
               className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-ink focus-visible:rounded focus-visible:outline-2 focus-visible:outline-brand"
               disabled={
-                savePremium.isPending || (wazzupEnabled && wazzup.checking)
+                savePremium.isPending ||
+                (wazzupEnabled && wazzup.checking) ||
+                (instagramEnabled && instagramChecking)
               }
               onClick={back}
               type="button"
@@ -198,10 +362,21 @@ function ConnectChannelPage({
               <ChevronLeft aria-hidden="true" className="size-4" />
               {t("back")}
             </button>
-            {!reconnectId && <ConnectProgress step={flow.step} />}
+            {(!reconnectId || instagramEnabled) && (
+              <ConnectProgress
+                step={
+                  instagramEnabled
+                    ? instagramReady && !instagramReconnecting
+                      ? 3
+                      : 2
+                    : flow.step
+                }
+              />
+            )}
           </aside>
           <section className="min-w-0">
             {reconnectId &&
+              !instagramEnabled &&
               (reconnectQuery.isPending ? (
                 <p className="text-sm text-muted" role="status">
                   {t("loading")}
@@ -217,6 +392,58 @@ function ConnectChannelPage({
                   {t("missingChannel")}
                 </p>
               ))}
+            {instagramEnabled && (
+              <>
+                {instagramReady &&
+                !instagramReconnecting &&
+                instagramResult?.external_id ? (
+                  <>
+                    <ConnectFunnelStep
+                      canCreateFunnel={role === "owner"}
+                      connecting={instagram.confirm.isPending}
+                      funnelId={flow.funnelId}
+                      funnels={funnelsQuery.data ?? []}
+                      funnelsError={funnelsQuery.isError}
+                      loadingFunnels={funnelsQuery.isPending}
+                      onBack={back}
+                      onCreateFunnel={() => setCreateFunnelOpen(true)}
+                      onFinish={finishInstagram}
+                      onFunnelChange={flow.setFunnelId}
+                      onRetryFunnels={() => void funnelsQuery.refetch()}
+                      provider="instagram_official"
+                      verified={{
+                        external_id: instagramResult.external_id,
+                        profile: instagramResult.profile,
+                      }}
+                    />
+                    {instagramError && (
+                      <p className="mt-3 text-sm text-danger" role="alert">
+                        {instagramError}
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <InstagramSetupStep
+                    accountName={
+                      instagramResult?.profile.username != null
+                        ? `@${String(instagramResult.profile.username)}`
+                        : instagramChannel?.name
+                    }
+                    checking={instagramChecking}
+                    error={instagramError}
+                    onBack={back}
+                    onCheck={() =>
+                      instagramReady ? finishInstagram() : void startInstagram()
+                    }
+                    readyToReconnect={instagramReady}
+                    waitingForConsent={
+                      instagramResult?.status === "pending" ||
+                      instagramResult?.status === "processing"
+                    }
+                  />
+                )}
+              </>
+            )}
             {!reconnectId && flow.step === 1 && (
               <ChooseProviderStep
                 onContinue={() => {
@@ -332,6 +559,7 @@ function ConnectChannelPage({
       )}
       {flow.provider &&
         flow.provider !== "telegram_premium" &&
+        flow.provider !== "instagram_official" &&
         !reconnectId && (
           <ConnectGuideDrawer
             onOpenChange={setGuideOpen}
@@ -359,9 +587,15 @@ export function Component() {
   const reconnectId = params.get("reconnect") ?? "";
   const openWazzupAccounts =
     !reconnectId && params.get("provider") === "whatsapp_wazzup";
+  const openInstagram = params.get("provider") === "instagram_official";
+  const instagramAttemptId = openInstagram
+    ? (params.get("instagram_attempt_id") ?? "")
+    : "";
   return (
     <ConnectChannelPage
-      key={`${user?.id}:${workspaceId}:${reconnectId}:${openWazzupAccounts}`}
+      key={`${user?.id}:${workspaceId}:${reconnectId}:${openWazzupAccounts}:${openInstagram}:${instagramAttemptId}`}
+      initialInstagramAttemptId={instagramAttemptId}
+      openInstagram={openInstagram}
       openWazzupAccounts={openWazzupAccounts}
       reconnectId={reconnectId}
     />

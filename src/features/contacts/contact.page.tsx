@@ -19,6 +19,7 @@ import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 
 import type { ContactDetail } from "./api/contacts-api";
+import { providerUserId } from "./model/provider-user-id";
 import { useContact } from "./model/use-contact";
 import { useContactInquiries } from "./model/use-contact-inquiries";
 import { useTargetedContactInquiry } from "./model/use-targeted-contact-inquiry";
@@ -155,7 +156,7 @@ function IdentityCard({
           <p className="mt-0.5 break-all text-sm text-muted">@{username}</p>
         )}
         <p className="mt-1 break-all text-xs text-muted">
-          {t("identityId", { id: identity.external_user_id })}
+          {t("identityId", { id: providerUserId(identity) })}
         </p>
         <div className="mt-4 grid gap-2 text-sm">
           {profileUrl ? (

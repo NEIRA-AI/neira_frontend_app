@@ -10,7 +10,11 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { channelProviders } from "@/features/channels";
-import { type ContactDetail, useContact } from "@/features/contacts";
+import {
+  type ContactDetail,
+  providerUserId,
+  useContact,
+} from "@/features/contacts";
 import { NotesSection } from "@/features/notes";
 import { contactDetailsPath } from "@/shared/config/routes";
 import { Button } from "@/shared/ui/button";
@@ -122,7 +126,7 @@ function IdentityDetails({ identity }: { identity: Identity }) {
         <div>
           <dt className="text-xs text-muted">{t("providerUserId")}</dt>
           <dd className="mt-0.5 break-all text-ink">
-            {identity.external_user_id}
+            {providerUserId(identity)}
           </dd>
         </div>
         {bio && (

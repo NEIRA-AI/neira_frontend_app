@@ -48,11 +48,13 @@ function ChannelPage() {
   const channel = channelQuery.data;
   const isPremium = channel?.provider === "telegram_premium";
   const isWazzup = channel?.provider === "whatsapp_wazzup";
-  const canViewEvents =
+  const isInstagram = channel?.provider === "instagram_official";
+  const canInspectEvents =
     user?.platform_role === "admin" || Boolean(user?.impersonation);
+  const canViewEvents = canInspectEvents || (isInstagram && canManage);
   const { notice, notify, dismiss } = useChannelNotice(
     "connectSuccess",
-    "premiumReconnectSuccess",
+    "reconnectSuccess",
   );
   const [dialog, setDialog] = useState<"disconnect" | "delete" | null>(null);
   const [reconnectOpen, setReconnectOpen] = useState(false);
@@ -217,7 +219,7 @@ function ChannelPage() {
           onReconnect={() => {
             if (isWazzup) {
               reconnectWazzup.mutate(channel.id);
-            } else if (isPremium) {
+            } else if (isPremium || isInstagram) {
               void navigate(telegramPremiumReconnectPath(channel.id));
             } else {
               reconnect.clearError();
@@ -287,6 +289,7 @@ function ChannelPage() {
               >
                 {activeTab === "events" && (
                   <ChannelEventTrace
+                    canInspect={canInspectEvents}
                     channelId={channel.id}
                     workspaceId={workspace}
                   />
@@ -307,7 +310,7 @@ function ChannelPage() {
           onConfirm={confirmAction}
         />
       )}
-      {reconnectOpen && !isPremium && !isWazzup && (
+      {reconnectOpen && !isPremium && !isWazzup && !isInstagram && (
         <ReconnectChannelDialog
           busy={reconnect.isPending}
           channel={channel}
@@ -318,7 +321,8 @@ function ChannelPage() {
         />
       )}
       {channel.provider !== "telegram_premium" &&
-        channel.provider !== "whatsapp_wazzup" && (
+        channel.provider !== "whatsapp_wazzup" &&
+        channel.provider !== "instagram_official" && (
           <ConnectGuideDrawer
             onOpenChange={setGuideOpen}
             open={guideOpen}

@@ -1694,6 +1694,57 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/channels/instagram/oauth/start": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Start Instagram Oauth */
+    post: operations["start_instagram_oauth_api_v1_channels_instagram_oauth_start_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/channels/instagram/oauth/attempts/{attempt_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Instagram Oauth Attempt */
+    get: operations["get_instagram_oauth_attempt_api_v1_channels_instagram_oauth_attempts__attempt_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/channels/instagram/oauth/attempts/{attempt_id}/confirm": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Confirm Instagram Oauth Attempt */
+    post: operations["confirm_instagram_oauth_attempt_api_v1_channels_instagram_oauth_attempts__attempt_id__confirm_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/channels/{channel_id}": {
     parameters: {
       query?: never;
@@ -3776,7 +3827,8 @@ export interface components {
         | "telegram_bot"
         | "vk_community"
         | "telegram_premium"
-        | "whatsapp_wazzup";
+        | "whatsapp_wazzup"
+        | "instagram_official";
       /** External Id */
       external_id: string;
       /** Name */
@@ -4426,7 +4478,8 @@ export interface components {
         | "telegram_bot"
         | "vk_community"
         | "whatsapp_wazzup"
-        | "telegram_premium";
+        | "telegram_premium"
+        | "instagram_official";
       /** Reply Window Seconds */
       reply_window_seconds: number | null;
     };
@@ -4441,7 +4494,11 @@ export interface components {
       enabled: boolean;
       /** Channels */
       channels: (
-        "telegram_bot" | "vk_community" | "whatsapp_wazzup" | "telegram_premium"
+        | "telegram_bot"
+        | "vk_community"
+        | "whatsapp_wazzup"
+        | "telegram_premium"
+        | "instagram_official"
       )[];
       /** Steps */
       steps: components["schemas"]["FollowUpStep"][];
@@ -4848,6 +4905,60 @@ export interface components {
       actor_kind: "system" | "operator" | "agent";
       /** Actor Name */
       actor_name?: string | null;
+    };
+    /** InstagramOAuthConfirm */
+    InstagramOAuthConfirm: {
+      /** Funnel Id */
+      funnel_id?: string | null;
+    };
+    /** InstagramOAuthStart */
+    InstagramOAuthStart: {
+      /** Channel Id */
+      channel_id?: string | null;
+    };
+    /** InstagramOAuthStarted */
+    InstagramOAuthStarted: {
+      /**
+       * Attempt Id
+       * Format: uuid
+       */
+      attempt_id: string;
+      /** Authorization Url */
+      authorization_url: string;
+      /**
+       * Expires At
+       * Format: date-time
+       */
+      expires_at: string;
+    };
+    /** InstagramOAuthStatus */
+    InstagramOAuthStatus: {
+      /**
+       * Attempt Id
+       * Format: uuid
+       */
+      attempt_id: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status:
+        "pending" | "processing" | "ready" | "confirmed" | "failed" | "expired";
+      /**
+       * Expires At
+       * Format: date-time
+       */
+      expires_at: string;
+      /** Channel Id */
+      channel_id: string | null;
+      /** External Id */
+      external_id: string | null;
+      /** Profile */
+      profile: {
+        [key: string]: unknown;
+      };
+      /** Error Code */
+      error_code: string | null;
     };
     /** InvitationCreateRequest */
     InvitationCreateRequest: {
@@ -10301,6 +10412,111 @@ export interface operations {
       cookie?: never;
     };
     requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ChannelRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  start_instagram_oauth_api_v1_channels_instagram_oauth_start_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["InstagramOAuthStart"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InstagramOAuthStarted"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_instagram_oauth_attempt_api_v1_channels_instagram_oauth_attempts__attempt_id__get: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        attempt_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InstagramOAuthStatus"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  confirm_instagram_oauth_attempt_api_v1_channels_instagram_oauth_attempts__attempt_id__confirm_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Neira-Workspace-Id": string;
+      };
+      path: {
+        attempt_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["InstagramOAuthConfirm"];
+      };
+    };
     responses: {
       /** @description Successful Response */
       200: {

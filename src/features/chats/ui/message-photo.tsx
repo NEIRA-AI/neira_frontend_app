@@ -8,10 +8,12 @@ type MessagePart = ChatMessage["parts"][number];
 type PhotoState = "loading" | "refreshing" | "ready" | "error";
 
 function usablePhotoUrl(part: MessagePart): string | null {
-  if (!part.media_url || !part.media_url_expires_at) return null;
-  const expiresAt = Date.parse(part.media_url_expires_at);
-  if (!Number.isFinite(expiresAt) || expiresAt <= Date.now() + 15_000)
-    return null;
+  if (!part.media_url) return null;
+  if (part.media_url_expires_at) {
+    const expiresAt = Date.parse(part.media_url_expires_at);
+    if (!Number.isFinite(expiresAt) || expiresAt <= Date.now() + 15_000)
+      return null;
+  }
   try {
     const url = new URL(part.media_url);
     return url.protocol === "https:" ? url.href : null;
@@ -39,6 +41,7 @@ export function MessagePhoto({
   refreshMessage: () => Promise<ChatMessage>;
 }) {
   const { t } = useTranslation("chats");
+  const canRefresh = !part.media_url || Boolean(part.media_url_expires_at);
   const [imageUrl, setImageUrl] = useState(() => usablePhotoUrl(part));
   const [state, setState] = useState<PhotoState>(
     imageUrl ? "loading" : "refreshing",
@@ -99,7 +102,7 @@ export function MessagePhoto({
       key={`${imageUrl}:${loadVersion}`}
       loading="lazy"
       onError={() => {
-        if (autoRefreshedRef.current) {
+        if (!canRefresh || autoRefreshedRef.current) {
           setState("error");
         } else {
           autoRefreshedRef.current = true;
@@ -166,20 +169,22 @@ export function MessagePhoto({
           >
             {t("photoUnavailable")}
           </span>
-          <button
-            aria-label={layout === "tile" ? t("photoRetry") : undefined}
-            className={`inline-flex cursor-pointer items-center gap-1 rounded px-2 py-1 font-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 ${layout === "viewer" ? "text-on-dark focus-visible:outline-on-dark" : "text-brand focus-visible:outline-brand"}`}
-            onClick={() => {
-              autoRefreshedRef.current = true;
-              void refreshUrl();
-            }}
-            type="button"
-          >
-            <RotateCcw aria-hidden="true" className="size-3" />
-            <span className={layout === "tile" ? "sr-only" : undefined}>
-              {t("photoRetry")}
-            </span>
-          </button>
+          {canRefresh && (
+            <button
+              aria-label={layout === "tile" ? t("photoRetry") : undefined}
+              className={`inline-flex cursor-pointer items-center gap-1 rounded px-2 py-1 font-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 ${layout === "viewer" ? "text-on-dark focus-visible:outline-on-dark" : "text-brand focus-visible:outline-brand"}`}
+              onClick={() => {
+                autoRefreshedRef.current = true;
+                void refreshUrl();
+              }}
+              type="button"
+            >
+              <RotateCcw aria-hidden="true" className="size-3" />
+              <span className={layout === "tile" ? "sr-only" : undefined}>
+                {t("photoRetry")}
+              </span>
+            </button>
+          )}
         </div>
       )}
     </div>
