@@ -394,11 +394,16 @@ function MessageRow({
           message.provider_delivery_status !== "error"
         ? t(`wazzupDelivery_${message.provider_delivery_status}`)
         : null;
-  const wazzupError = wazzupDeliveryError(message.delivery_error_code);
+  const providerError =
+    message.delivery_error_code === "instagram_reply_window_expired"
+      ? "instagramReplyWindowExpired"
+      : message.delivery_error_code === "instagram_text_too_long"
+        ? "instagramTextTooLong"
+        : wazzupDeliveryError(message.delivery_error_code);
   const deliveryDetail =
     deliveryStatus === "failed"
-      ? wazzupError
-        ? t(wazzupError)
+      ? providerError
+        ? t(providerError)
         : message.delivery_error_code === "wazzup_delivery_failed"
           ? t("wazzupDeliveryFailed")
           : message.delivery_error_code === "missing_permissions"

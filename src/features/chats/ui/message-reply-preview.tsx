@@ -7,15 +7,12 @@ import type { ChatMessage } from "../api/conversations-api";
 type Reply = NonNullable<ChatMessage["reply_to"]>;
 
 function usableThumbnailUrl(reply: Reply): string | null {
-  if (
-    reply.content_type !== "image" ||
-    !reply.thumbnail_url ||
-    !reply.thumbnail_url_expires_at
-  )
-    return null;
-  const expiresAt = Date.parse(reply.thumbnail_url_expires_at);
-  if (!Number.isFinite(expiresAt) || expiresAt <= Date.now() + 15_000)
-    return null;
+  if (reply.content_type !== "image" || !reply.thumbnail_url) return null;
+  if (reply.thumbnail_url_expires_at) {
+    const expiresAt = Date.parse(reply.thumbnail_url_expires_at);
+    if (!Number.isFinite(expiresAt) || expiresAt <= Date.now() + 15_000)
+      return null;
+  }
   try {
     const url = new URL(reply.thumbnail_url);
     const isLoopback = ["localhost", "127.0.0.1", "[::1]"].includes(
@@ -118,7 +115,7 @@ export function MessageReplyPreview({
   function handleThumbnailError() {
     if (!thumbnailUrl) return;
     setFailedThumbnailUrl(thumbnailUrl);
-    refreshThumbnail();
+    if (visibleReply.thumbnail_url_expires_at) refreshThumbnail();
   }
 
   function setPreviewElement(element: HTMLElement | null) {

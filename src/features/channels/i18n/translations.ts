@@ -8,7 +8,7 @@ const ru = {
   emptyReadOnlyDescription:
     "Владелец или администратор пространства может подключить первый канал.",
   supportedNow:
-    "Telegram Bot, Telegram Premium, VK, HeadHunter и Whatsapp (Wazzup)",
+    "Telegram Bot, Telegram Premium, VK, HeadHunter, Whatsapp (Wazzup) и Instagram Official",
   loading: "Загружаем каналы…",
   loadError: "Не удалось загрузить каналы.",
   retry: "Повторить",
@@ -45,6 +45,39 @@ const ru = {
   unavailable: "Недоступен",
   telegramBot: "Telegram Bot",
   telegramPremium: "Telegram Premium",
+  instagramOfficial: "Instagram Official",
+  instagramAccountType: "Тип аккаунта",
+  instagramOAuthPrompt:
+    "Нажмите «Проверить подключение», чтобы продолжить в Instagram.",
+  instagramOAuthWaiting: "Завершите авторизацию во вкладке Instagram.",
+  instagramOAuthTabUnavailable:
+    "Не удалось открыть вкладку Instagram. Попробуйте снова.",
+  instagramOAuthError: "Не удалось завершить подключение Instagram.",
+  instagramOAuthExpired: "Время подключения истекло. Откройте Instagram снова.",
+  instagramOAuthDenied: "Подключение отменено в Instagram.",
+  instagramDataTitle: "Информация о запрашиваемых данных",
+  instagramPermissionsTitle: "Запрашиваемые разрешения",
+  instagramPermissionBasic:
+    "Доступ к основной информации профиля, включая ID, имя пользователя и тип аккаунта.",
+  instagramPermissionMessages:
+    "Чтение и отправка сообщений через Instagram Direct.",
+  instagramPermissionComments:
+    "Доступ к комментариям, включая комментарии в прямых эфирах и упоминания в комментариях.",
+  instagramDataPurposeTitle: "Как NEIRA использует эти данные",
+  instagramDataPurposeProfile: "Показывать доступные сведения о профиле.",
+  instagramDataPurposeMessaging:
+    "Поддерживать обмен сообщениями и работу чат-бота.",
+  instagramDataPurposeIdentification:
+    "Идентифицировать собеседников для персонализации ответов.",
+  instagramDataPrivacy: "Политика конфиденциальности NEIRA",
+  instagramUnsubscribePending:
+    "Канал отключён. NEIRA повторит снятие подписки Instagram.",
+  instagramMessage: "Входящее Direct",
+  instagramMessageEcho: "Исходящее Direct",
+  instagramMessageDeleted: "Удаление сообщения Direct",
+  instagramPostback: "Нажатие кнопки в Direct",
+  instagramComment: "Комментарий в Instagram",
+  instagramLiveComment: "Комментарий в прямом эфире Instagram",
   premiumAccount: "Аккаунт Telegram",
   premiumGetLink: "Получить ссылку",
   premiumNewLink: "Обновить ссылку",
@@ -201,7 +234,7 @@ const ru = {
   guideWazzup3:
     "Заполните «Название в NEIRA», вставьте API-ключ и нажмите «Проверить подключение».",
   guideWazzup4: "Выберите один канал WhatsApp и нажмите «Подключить канал».",
-  guideWazzupImportant: "Важно",
+  guideImportant: "Важно",
   guideWazzupWarning:
     "API-ключ даёт доступ ко всем каналам аккаунта Wazzup. Не передавайте его третьим лицам.",
   connectTitle: "Подключение канала",
@@ -342,6 +375,20 @@ const ru = {
   deleteConfirm: "Удалить канал",
   guideTitleTelegram: "Как подключить Telegram Bot",
   guideTitleVk: "Как подключить сообщество VK",
+  guideTitleInstagram: "Как подключить Instagram Official",
+  guideInstagram1:
+    "Переключите профиль Instagram на профессиональный аккаунт. Это удобно сделать в мобильном приложении Instagram.",
+  guideInstagramProfileLink: "Посмотреть инструкцию",
+  guideInstagram2:
+    "Проверьте в приложении Instagram, что в настройках сообщений включён доступ к сообщениям для подключённых инструментов.",
+  guideInstagram3:
+    "В NEIRA нажмите «Проверить подключение», войдите в Instagram и подтвердите запрашиваемые разрешения.",
+  guideInstagram4:
+    "Вернитесь в NEIRA, выберите воронку и нажмите «Подключить канал».",
+  guideInstagramKazakhstanNotice:
+    "* Интеграция с платформами Facebook и Instagram доступны для пользователей из Казахстана.",
+  guideInstagramRussiaNotice:
+    "** Социальные сети Instagram и Facebook запрещены в РФ. Решением суда от 21.03.2022 компания Meta признана экстремистской организацией на территории Российской Федерации.",
   guideTitleHh: "Как подключить HeadHunter",
   guideHh1:
     "Войдите в HeadHunter как менеджер нужного работодателя. Авторизуйте ваше приложение HH через OAuth и получите пользовательский access_token.",
@@ -409,6 +456,37 @@ const en = {
   unavailable: "Unavailable",
   telegramBot: "Telegram Bot",
   telegramPremium: "Telegram Premium",
+  instagramOfficial: "Instagram Official",
+  instagramAccountType: "Account type",
+  instagramOAuthPrompt: "Select Check connection to continue in Instagram.",
+  instagramOAuthWaiting: "Complete authorization in the Instagram tab.",
+  instagramOAuthTabUnavailable: "Couldn't open the Instagram tab. Try again.",
+  instagramOAuthError: "Couldn't complete the Instagram connection.",
+  instagramOAuthExpired:
+    "The connection attempt expired. Open Instagram again.",
+  instagramOAuthDenied: "The connection was cancelled in Instagram.",
+  instagramDataTitle: "About the data we request",
+  instagramPermissionsTitle: "Requested permissions",
+  instagramPermissionBasic:
+    "Access to basic profile information, including the ID, username, and account type.",
+  instagramPermissionMessages:
+    "Read and send messages through Instagram Direct.",
+  instagramPermissionComments:
+    "Access to comments, including Live comments and mentions in comments.",
+  instagramDataPurposeTitle: "How NEIRA uses this data",
+  instagramDataPurposeProfile: "Display available profile information.",
+  instagramDataPurposeMessaging: "Support messaging and chatbot operation.",
+  instagramDataPurposeIdentification:
+    "Identify participants to personalize replies.",
+  instagramDataPrivacy: "NEIRA Privacy Policy",
+  instagramUnsubscribePending:
+    "Channel disconnected. NEIRA will retry removing the Instagram subscription.",
+  instagramMessage: "Incoming Direct message",
+  instagramMessageEcho: "Outgoing Direct message",
+  instagramMessageDeleted: "Direct message deleted",
+  instagramPostback: "Direct button click",
+  instagramComment: "Instagram comment",
+  instagramLiveComment: "Instagram Live comment",
   premiumAccount: "Telegram account",
   premiumGetLink: "Get link",
   premiumNewLink: "Refresh link",
@@ -563,7 +641,7 @@ const en = {
   guideWazzup3:
     "Fill in Name in NEIRA, paste the API key and click Check connection.",
   guideWazzup4: "Choose one WhatsApp channel and click Connect a channel.",
-  guideWazzupImportant: "Important",
+  guideImportant: "Important",
   guideWazzupWarning:
     "The API key grants access to all channels in the Wazzup account. Keep it private.",
   connectTitle: "Connect a channel",
@@ -704,6 +782,20 @@ const en = {
   deleteConfirm: "Delete channel",
   guideTitleTelegram: "How to connect Telegram Bot",
   guideTitleVk: "How to connect a VK Community",
+  guideTitleInstagram: "How to connect Instagram Official",
+  guideInstagram1:
+    "Switch your Instagram profile to a professional account. You can do this in the Instagram mobile app.",
+  guideInstagramProfileLink: "View instructions",
+  guideInstagram2:
+    "In the Instagram app, check that connected tools are allowed to access messages in your messaging settings.",
+  guideInstagram3:
+    "In NEIRA, select Check connection, sign in to Instagram, and grant the requested permissions.",
+  guideInstagram4:
+    "Return to NEIRA, choose a funnel, and select Connect channel.",
+  guideInstagramKazakhstanNotice:
+    "* Facebook and Instagram integrations are available to users in Kazakhstan.",
+  guideInstagramRussiaNotice:
+    "** Instagram and Facebook are banned in Russia. On March 21, 2022, a court ruled that Meta is an extremist organization in the Russian Federation.",
   guideTitleHh: "How to connect HeadHunter",
   guideHh1:
     "Sign in to HeadHunter as a manager for the employer you want to connect. Authorize your HH app via OAuth to get a user access_token.",

@@ -94,6 +94,7 @@ function mediaBatches(
   for (const attachment of attachments) {
     if (
       current.length === (provider === "whatsapp_wazzup" ? 1 : 10) ||
+      (provider === "instagram_official" && current[0]?.kind === "file") ||
       (provider !== "vk_community" &&
         current.length > 0 &&
         current[0]?.kind !== attachment.kind)
@@ -127,6 +128,7 @@ export function MessageComposer({
   workspaceId: string;
 }) {
   const { t, i18n } = useTranslation("chats");
+  const isInstagram = provider === "instagram_official";
   const isHeadHunter = provider === "hh";
   const canAttach = provider !== null && !isHeadHunter;
   const [draft, setDraft] = useState("");
@@ -158,18 +160,31 @@ export function MessageComposer({
   const { attachments, addAttachments, removeAttachments, clearAttachments } =
     useMediaAttachments();
   const isWazzup = provider === "whatsapp_wazzup";
+  const separateAttachmentText = isWazzup || isInstagram;
   const send = useSendMessage(
     workspaceId,
     conversationId,
-    isWazzup || isHeadHunter,
+    separateAttachmentText || isHeadHunter,
   );
   const busy = send.isPending || sendingBatch;
   const hasAttachments = canAttach && attachments.length > 0;
-  const usesCaption = hasAttachments && !isWazzup;
-  const textLimit = usesCaption ? maxAttachmentCaptionLength : maxMessageLength;
+  const usesCaption = hasAttachments && !separateAttachmentText;
+  const textLimit = isInstagram
+    ? 1000
+    : usesCaption
+      ? maxAttachmentCaptionLength
+      : maxMessageLength;
+  const textTooLong = (text: string) =>
+    (isInstagram ? new TextEncoder().encode(text).length : text.length) >
+    textLimit;
+  const textLimitLabel = isInstagram
+    ? "instagramTextTooLong"
+    : usesCaption
+      ? "attachmentCaptionTooLong"
+      : "messageTooLong";
   const batchCount =
     mediaBatches(attachments, provider).length +
-    (isWazzup && draft.trim() ? 1 : 0);
+    (separateAttachmentText && draft.trim() ? 1 : 0);
 
   useEffect(
     () => () => {
@@ -264,7 +279,7 @@ export function MessageComposer({
           previous.attachmentIds,
           mediaBatches(attachments, provider)[0] ?? [],
         ) ||
-          previous.caption !== (isWazzup ? "" : next.trim()))) ||
+          previous.caption !== (separateAttachmentText ? "" : next.trim()))) ||
       (previous?.kind === "text" &&
         (usesCaption || previous.text !== next.trim()))
     ) {
@@ -279,8 +294,8 @@ export function MessageComposer({
     const from = Math.min(start, draft.length);
     const to = Math.min(Math.max(end, from), draft.length);
     const next = `${draft.slice(0, from)}${emoji}${draft.slice(to)}`;
-    if (next.length > textLimit) {
-      setError(t(usesCaption ? "attachmentCaptionTooLong" : "messageTooLong"));
+    if (textTooLong(next)) {
+      setError(t(textLimitLabel));
       return;
     }
     const caret = from + emoji.length;
@@ -306,8 +321,16 @@ export function MessageComposer({
   }
 
   function chooseAttachments(files: File[], kind: "photo" | "file") {
-    if (!canAttach || files.length === 0 || busy || deliveryUncertain) return;
+    if (files.length === 0 || busy || deliveryUncertain) return;
     for (const file of files) {
+      if (isInstagram && kind === "file" && !/\.pdf$/i.test(file.name)) {
+        setError(t("instagramPdfRequired"));
+        return;
+      }
+      if (isInstagram && kind === "photo" && file.size > 8 * 1024 * 1024) {
+        setError(t("instagramPhotoTooLarge"));
+        return;
+      }
       if (file.size === 0) {
         setError(t(kind === "photo" ? "photoEmpty" : "fileEmpty"));
         return;
@@ -333,7 +356,10 @@ export function MessageComposer({
     }
     addAttachments(files, kind);
     clearAttempt();
-    if (!isWazzup && draft.trim().length > maxAttachmentCaptionLength) {
+    if (
+      !separateAttachmentText &&
+      draft.trim().length > maxAttachmentCaptionLength
+    ) {
       setError(t("attachmentCaptionTooLong"));
     }
     textareaRef.current?.focus();
@@ -349,7 +375,21 @@ export function MessageComposer({
   }
 
   function showSendFailure(failure: unknown, kind: "text" | "media") {
-    const wazzupError = wazzupDeliveryError(sendErrorDetail(failure)?.code);
+    const code = sendErrorDetail(failure)?.code;
+    if (
+      code === "instagram_pdf_required" ||
+      code === "instagram_photo_too_large"
+    ) {
+      setError(
+        t(
+          code === "instagram_pdf_required"
+            ? "instagramPdfRequired"
+            : "instagramPhotoTooLarge",
+        ),
+      );
+      return;
+    }
+    const wazzupError = wazzupDeliveryError(code);
     if (wazzupError) {
       setError(t(wazzupError));
       return;
@@ -397,8 +437,8 @@ export function MessageComposer({
     if (submitting.current || busy || deliveryUncertain) return;
     const text = draft.trim();
     if (!text && !hasAttachments) return;
-    if (text.length > textLimit) {
-      setError(t(usesCaption ? "attachmentCaptionTooLong" : "messageTooLong"));
+    if (textTooLong(text)) {
+      setError(t(textLimitLabel));
       return;
     }
 
@@ -407,7 +447,8 @@ export function MessageComposer({
     setError(null);
     setSent(false);
     try {
-      const separateText = isWazzup && hasAttachments && Boolean(text);
+      const separateText =
+        separateAttachmentText && hasAttachments && Boolean(text);
       if (!hasAttachments || separateText) {
         if (separateText) setBatchProgress({ current: 1, total: batchCount });
         const previous = pendingAttempt.current;
@@ -632,6 +673,7 @@ export function MessageComposer({
                 type="file"
               />
               <input
+                accept={isInstagram ? ".pdf,application/pdf" : undefined}
                 hidden
                 multiple
                 onChange={(event) => handleAttachmentInput(event, "file")}
@@ -829,7 +871,7 @@ export function MessageComposer({
             </span>
             <textarea
               aria-describedby={error ? "chat-send-error" : undefined}
-              aria-invalid={draft.trim().length > textLimit}
+              aria-invalid={textTooLong(draft.trim())}
               className="block max-h-36 min-h-10 w-full resize-none overflow-y-auto bg-transparent px-1 py-2.5 text-[15px] leading-5 text-ink caret-brand outline-none placeholder:text-muted/80"
               disabled={busy || deliveryUncertain}
               maxLength={textLimit}

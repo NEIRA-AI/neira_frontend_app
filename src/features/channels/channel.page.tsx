@@ -49,8 +49,10 @@ function ChannelPage() {
   const channel = channelQuery.data;
   const isPremium = channel?.provider === "telegram_premium";
   const isWazzup = channel?.provider === "whatsapp_wazzup";
-  const canViewEvents =
+  const isInstagram = channel?.provider === "instagram_official";
+  const canInspectEvents =
     user?.platform_role === "admin" || Boolean(user?.impersonation);
+  const canViewEvents = canInspectEvents || (isInstagram && canManage);
   const { notice, notify, dismiss } = useChannelNotice(
     "connectSuccess",
     "reconnectSuccess",
@@ -219,7 +221,7 @@ function ChannelPage() {
           onReconnect={() => {
             if (isWazzup) {
               reconnectWazzup.mutate(channel.id);
-            } else if (isPremium) {
+            } else if (isPremium || isInstagram) {
               void navigate(telegramPremiumReconnectPath(channel.id));
             } else {
               reconnect.clearError();
@@ -289,6 +291,7 @@ function ChannelPage() {
               >
                 {activeTab === "events" && (
                   <ChannelEventTrace
+                    canInspect={canInspectEvents}
                     channelId={channel.id}
                     workspaceId={workspace}
                   />

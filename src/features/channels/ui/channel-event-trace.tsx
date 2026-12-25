@@ -15,6 +15,15 @@ import {
   useChannelEvents,
 } from "../model/use-channel-events";
 
+const instagramEventLabel = {
+  "instagram.message": "instagramMessage",
+  "instagram.message_echo": "instagramMessageEcho",
+  "instagram.message_deleted": "instagramMessageDeleted",
+  "instagram.postback": "instagramPostback",
+  "instagram.comments": "instagramComment",
+  "instagram.live_comments": "instagramLiveComment",
+} as const;
+
 function eventStatusTone(status: string) {
   switch (status) {
     case "processed":
@@ -94,12 +103,14 @@ function EventDetails({
 }
 
 function EventRow({
+  canInspect,
   channelId,
   event,
   expanded,
   onToggle,
   workspaceId,
 }: {
+  canInspect: boolean;
   channelId: string;
   event: ChannelEvent;
   expanded: boolean;
@@ -114,6 +125,8 @@ function EventRow({
   const formatDate = (date: string) => dateFormat.format(new Date(date));
   const unsupported = event.processing_status === "unsupported";
   const detailId = `channel-event-${event.id}-detail`;
+  const eventLabel =
+    instagramEventLabel[event.event_type as keyof typeof instagramEventLabel];
   const statusLabel =
     event.processing_status === "pending" && event.next_attempt_at
       ? t("traceStatusRetry")
@@ -121,14 +134,19 @@ function EventRow({
           defaultValue: event.processing_status,
         });
 
+  const Row = canInspect ? "button" : "div";
   return (
     <li className="overflow-hidden rounded-xl border border-line bg-surface">
-      <button
-        aria-controls={detailId}
-        aria-expanded={expanded}
+      <Row
+        {...(canInspect
+          ? {
+              "aria-controls": detailId,
+              "aria-expanded": expanded,
+              onClick: onToggle,
+              type: "button" as const,
+            }
+          : {})}
         className="relative grid w-full grid-cols-1 items-center gap-x-3 gap-y-3 px-4 py-4 pr-10 text-left transition-colors hover:bg-subtle focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_auto_auto] sm:px-5"
-        onClick={onToggle}
-        type="button"
       >
         <span className="min-w-0">
           <span className="block text-xs text-muted">
@@ -141,14 +159,16 @@ function EventRow({
             {formatDate(event.received_at)}
           </time>
         </span>
-        <ChevronDown
-          aria-hidden="true"
-          className={`absolute right-4 top-4 size-4 text-muted transition-transform sm:static sm:col-start-4 sm:row-start-1 ${expanded ? "rotate-180" : ""}`}
-        />
+        {canInspect && (
+          <ChevronDown
+            aria-hidden="true"
+            className={`absolute right-4 top-4 size-4 text-muted transition-transform sm:static sm:col-start-4 sm:row-start-1 ${expanded ? "rotate-180" : ""}`}
+          />
+        )}
         <span className="min-w-0 sm:col-start-2 sm:row-start-1">
           <span className="block text-xs text-muted">{t("traceType")}</span>
           <span className="mt-1 block break-all font-mono text-sm text-ink">
-            {event.event_type}
+            {eventLabel ? t(eventLabel) : event.event_type}
           </span>
         </span>
         <span className="min-w-0 sm:col-start-3 sm:row-start-1">
@@ -160,7 +180,7 @@ function EventRow({
             {statusLabel}
           </Badge>
         </span>
-      </button>
+      </Row>
       <div className="flex flex-wrap gap-x-5 gap-y-1 border-t border-line px-4 py-2 text-xs text-muted sm:px-5">
         <span>{t("traceAttempts", { count: event.attempt_count })}</span>
         {event.processed_at && (
@@ -199,9 +219,11 @@ function EventRow({
 }
 
 export function ChannelEventTrace({
+  canInspect = true,
   channelId,
   workspaceId,
 }: {
+  canInspect?: boolean;
   channelId: string;
   workspaceId: string;
 }) {
@@ -287,6 +309,7 @@ export function ChannelEventTrace({
           <ol className="mt-5 space-y-3">
             {events.map((event) => (
               <EventRow
+                canInspect={canInspect}
                 channelId={channelId}
                 event={event}
                 expanded={expandedEventId === event.id}

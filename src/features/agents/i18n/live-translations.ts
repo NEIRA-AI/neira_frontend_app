@@ -173,6 +173,11 @@ const ru = {
     conversation_agent_paused:
       "Ответ отменён. Агент остановлен в этом диалоге.",
     operator_replied: "Клиенту уже ответил оператор. Ответ агента отменён.",
+    instagram_reply_window_expired:
+      "24-часовое окно ответа в Instagram истекло.",
+    instagram_connection_changed:
+      "Подключение Instagram изменилось. Агент ответит на новое входящее сообщение.",
+    instagram_rate_limited: "Instagram временно ограничил отправку сообщений.",
     delivery_unknown:
       "Канал не подтвердил доставку. Проверьте диалог перед повторной отправкой.",
     agent_disabled: "Агент выключен. Включите его, чтобы продолжить обработку.",
@@ -361,6 +366,11 @@ const en = {
       "Reply cancelled. The agent is paused in this conversation.",
     operator_replied:
       "An operator has already replied. The agent reply was cancelled.",
+    instagram_reply_window_expired:
+      "The 24-hour Instagram reply window has closed.",
+    instagram_connection_changed:
+      "The Instagram connection changed. The agent can reply to new incoming messages.",
+    instagram_rate_limited: "Instagram temporarily limited message sending.",
     delivery_unknown:
       "The channel did not confirm delivery. Check the conversation before sending again.",
     agent_disabled: "The agent is off. Turn it on to continue processing.",

@@ -13,6 +13,8 @@ export function ChannelInfoCard({ channel }: { channel: ChannelRead }) {
   const provider = providerDetails(channel.provider);
   const avatarUrl = channelProfileField(channel.profile, "avatar_url");
   const isWazzup = channel.provider === "whatsapp_wazzup";
+  const isInstagram = channel.provider === "instagram_official";
+  const accountType = isInstagram && channel.profile.account_type;
   const providerName = channelProfileField(
     channel.profile,
     isWazzup ? "plain_id" : "name",
@@ -54,7 +56,11 @@ export function ChannelInfoCard({ channel }: { channel: ChannelRead }) {
           <p className="truncate text-base font-semibold text-ink">
             {providerName || channel.name}
           </p>
-          {username && <p className="mt-1 text-sm text-muted">{username}</p>}
+          {username && (
+            <p className="mt-1 text-sm text-muted">
+              {isInstagram ? `@${username}` : username}
+            </p>
+          )}
         </div>
       </div>
       <dl className="mt-5 grid gap-3 border-t border-line pt-5 text-sm sm:grid-cols-[160px_minmax(0,1fr)]">
@@ -62,6 +68,12 @@ export function ChannelInfoCard({ channel }: { channel: ChannelRead }) {
         <dd className="min-w-0 break-all font-mono text-ink">
           {channel.external_id}
         </dd>
+        {typeof accountType === "string" && accountType && (
+          <>
+            <dt className="text-muted">{t("instagramAccountType")}</dt>
+            <dd className="min-w-0 text-ink">{accountType}</dd>
+          </>
+        )}
         {employerId && (
           <>
             <dt className="text-muted">{t("hhEmployerId")}</dt>

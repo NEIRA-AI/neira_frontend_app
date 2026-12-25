@@ -1,3 +1,4 @@
+import instagramIcon from "@/shared/assets/channel-logos/instagram.png";
 import hhIcon from "@/shared/assets/channel-logos/hh.svg";
 import telegramIcon from "@/shared/assets/channel-logos/telegram.png";
 import vkIcon from "@/shared/assets/channel-logos/vk.svg";
@@ -10,6 +11,7 @@ export const channelProviders = [
   { id: "telegram_premium", icon: telegramIcon, label: "telegramPremium" },
   { id: "vk_community", icon: vkIcon, label: "vkCommunity" },
   { id: "whatsapp_wazzup", icon: whatsappIcon, label: "whatsappWazzup" },
+  { id: "instagram_official", icon: instagramIcon, label: "instagramOfficial" },
   { id: "hh", icon: hhIcon, label: "headHunter" },
 ] as const satisfies ReadonlyArray<{
   id: ChannelProvider;
@@ -19,6 +21,7 @@ export const channelProviders = [
     | "telegramPremium"
     | "vkCommunity"
     | "whatsappWazzup"
+    | "instagramOfficial"
     | "headHunter";
 }>;
 

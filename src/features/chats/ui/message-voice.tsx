@@ -7,10 +7,12 @@ import type { ChatMessage } from "../api/conversations-api";
 type VoicePart = ChatMessage["parts"][number];
 
 function playableVoiceUrl(part: VoicePart): string | null {
-  if (!part.media_url || !part.media_url_expires_at) return null;
-  const expiresAt = Date.parse(part.media_url_expires_at);
-  if (!Number.isFinite(expiresAt) || expiresAt <= Date.now() + 15_000)
-    return null;
+  if (!part.media_url) return null;
+  if (part.media_url_expires_at) {
+    const expiresAt = Date.parse(part.media_url_expires_at);
+    if (!Number.isFinite(expiresAt) || expiresAt <= Date.now() + 15_000)
+      return null;
+  }
   try {
     const url = new URL(part.media_url);
     return url.protocol === "https:" ? url.href : null;
