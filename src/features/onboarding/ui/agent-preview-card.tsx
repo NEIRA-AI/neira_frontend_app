@@ -1,7 +1,7 @@
 import type { Icon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 
-import botImage from "../assets/onboarding-bot.png";
+import botImage from "@/shared/assets/neira-bot.png";
 
 export type AgentPreviewSection = {
   icon: Icon;

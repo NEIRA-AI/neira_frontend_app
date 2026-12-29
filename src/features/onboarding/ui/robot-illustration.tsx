@@ -2,7 +2,7 @@ import { Component, lazy, Suspense, useState, type ReactNode } from "react";
 
 import { cn } from "@/shared/lib/cn";
 
-import botImage from "../assets/onboarding-bot.png";
+import botImage from "@/shared/assets/neira-bot.png";
 
 const RobotScene = lazy(() => import("./robot-3d/robot-scene"));
 

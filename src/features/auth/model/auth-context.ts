@@ -14,6 +14,9 @@ export type AuthContextValue = {
   user: SessionUser | null;
   workspaces: WorkspaceMembership[];
   workspaceId: string | null;
+  /** Name of the open workspace that disappeared during this session. */
+  lostWorkspaceName: string | null;
+  dismissLostWorkspace: () => void;
   login: (
     input: LoginInput,
   ) => Promise<

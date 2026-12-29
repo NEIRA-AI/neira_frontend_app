@@ -44,6 +44,23 @@ const ru = {
     "Ничего не найдено. Попробуйте другое название или смещение UTC.",
   timezoneSaving: "Сохраняем часовой пояс…",
   timezoneSaveError: "Не удалось сохранить часовой пояс. Выберите его ещё раз.",
+  noWorkspacesTitle: "У вас пока нет пространств",
+  noWorkspacesWithInvitations:
+    "Создайте своё или примите приглашение от команды.",
+  noWorkspacesDescription:
+    "Создайте своё пространство, чтобы подключить каналы и AI-агентов. Если вас ждёт команда — попросите администратора отправить приглашение на ваш email.",
+  workspaceDeleted: "Пространство «{{name}}» удалено.",
+  invitationsCount: "Приглашения · {{count}}",
+  invitedBy: "{{name}} приглашает",
+  acceptInvitation: "Принять приглашение в «{{name}}»",
+  declineInvitation: "Отклонить приглашение в «{{name}}»",
+  roles: { admin: "администратор", manager: "менеджер", reader: "просмотр" },
+  signOut: "Выйти из аккаунта",
+  accessLostTitle: "Доступ к «{{name}}» закрыт",
+  accessLostDescription:
+    "Вас удалили из пространства или его удалил владелец. Ваш аккаунт и другие пространства сохранены.",
+  goToWorkspace: "Перейти в {{name}}",
+  continue: "Продолжить",
 } as const;
 
 const en = {
@@ -90,6 +107,27 @@ const en = {
   timezoneNoResults: "No matches. Try another name or UTC offset.",
   timezoneSaving: "Saving time zone…",
   timezoneSaveError: "Could not save the time zone. Please select it again.",
-} satisfies Record<keyof typeof ru, string>;
+  noWorkspacesTitle: "You have no workspaces yet",
+  noWorkspacesWithInvitations:
+    "Create your own or accept an invitation from a team.",
+  noWorkspacesDescription:
+    "Create a workspace to connect channels and AI agents. If a team is expecting you, ask its admin to send an invitation to your email.",
+  workspaceDeleted: "The workspace {{name}} was deleted.",
+  invitationsCount: "Invitations · {{count}}",
+  invitedBy: "Invited by {{name}}",
+  acceptInvitation: "Accept the invitation to {{name}}",
+  declineInvitation: "Decline the invitation to {{name}}",
+  roles: { admin: "admin", manager: "manager", reader: "viewer" },
+  signOut: "Sign out",
+  accessLostTitle: "Access to {{name}} is closed",
+  accessLostDescription:
+    "You were removed from the workspace or its owner deleted it. Your account and other workspaces are safe.",
+  goToWorkspace: "Go to {{name}}",
+  continue: "Continue",
+} satisfies {
+  [Key in keyof typeof ru]: (typeof ru)[Key] extends object
+    ? Record<keyof (typeof ru)[Key], string>
+    : string;
+};
 
 export const workspacesTranslations = { ru, en } as const;

@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 type WorkspaceDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  trigger: ReactElement;
+  trigger?: ReactElement;
   title: string;
   description: string;
   busy: boolean;
@@ -28,7 +28,7 @@ export function WorkspaceDialog({
 
   return (
     <Dialog.Root onOpenChange={onOpenChange} open={open}>
-      <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>
+      {trigger && <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>}
       <Dialog.Portal>
         <Dialog.Overlay
           className={`fixed inset-0 bg-overlay ${nested ? "z-[60]" : "z-40"}`}

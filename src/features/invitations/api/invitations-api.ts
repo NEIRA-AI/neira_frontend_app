@@ -4,6 +4,17 @@ import type { components } from "@/shared/api/generated/schema";
 export type InvitationPreview =
   components["schemas"]["InvitationPublicResponse"];
 
+export type IncomingInvitation = components["schemas"]["IncomingInvitation"];
+
+export async function fetchIncomingInvitations(
+  signal?: AbortSignal,
+): Promise<IncomingInvitation[]> {
+  const { data } = await api.get<
+    components["schemas"]["IncomingInvitationsResponse"]
+  >("/invitations", { signal });
+  return data.invitations;
+}
+
 export async function fetchInvitation(
   token: string,
 ): Promise<InvitationPreview> {

@@ -1,16 +1,18 @@
 import axios from "axios";
-import { useState } from "react";
+import { CircleAlert, X } from "lucide-react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useNavigate, useParams } from "react-router";
 
 import {
+  AuthButton,
+  AuthLayout,
   invitationSignInState,
   invitationSignUpState,
   useAuth,
   type InvitationAuthDetails,
 } from "@/features/auth";
 import { ROUTES } from "@/shared/config/routes";
-import { Button } from "@/shared/ui/button";
 
 import type { InvitationPreview } from "./api/invitations-api";
 import { useAcceptInvitation } from "./model/use-accept-invitation";
@@ -20,7 +22,6 @@ import {
   InvitationConfirmation,
   InvitationMessage,
 } from "./ui/invitation-content";
-import { InvitationLayout } from "./ui/invitation-layout";
 
 const invitationTokenPattern = /^[A-Za-z0-9._~-]{20,128}$/;
 
@@ -32,6 +33,8 @@ function invitationAuthDetails(
     token,
     email: invitation.email,
     workspaceName: invitation.workspace_name,
+    inviterName: invitation.inviter_name ?? undefined,
+    role: invitation.role,
   };
 }
 
@@ -43,34 +46,47 @@ function ResolvedInvitation({
   showAppAction: boolean;
 }) {
   const { t } = useTranslation("invitations");
-  const copy =
-    status === "expired"
-      ? { title: t("expiredTitle"), description: t("expiredDescription") }
-      : status === "revoked"
-        ? { title: t("revokedTitle"), description: t("revokedDescription") }
-        : status === "accepted"
-          ? { title: t("acceptedTitle"), description: t("acceptedDescription") }
-          : status === "declined"
-            ? {
-                title: t("declinedTitle"),
-                description: t("declinedDescription"),
-              }
-            : {
-                title: t("unavailableTitle"),
-                description: t("unavailableDescription"),
-              };
+  const declined = status === "declined";
 
   return (
     <InvitationMessage
       actions={
         showAppAction ? (
-          <Button asChild>
-            <Link to={ROUTES.SETTINGS}>{t("toApp")}</Link>
-          </Button>
+          <AuthButton asChild>
+            <Link to={ROUTES.HOME}>{t("toApp")}</Link>
+          </AuthButton>
         ) : undefined
       }
-      description={copy.description}
-      title={copy.title}
+      description={t(
+        declined ? "declinedDescription" : "unavailableDescription",
+      )}
+      icon={declined ? X : CircleAlert}
+      title={t(declined ? "declinedTitle" : "unavailableTitle")}
+      tone={declined ? "action" : "warning"}
+    />
+  );
+}
+
+function InvitationAuthRedirect({
+  token,
+  invitation,
+}: {
+  token: string;
+  invitation: InvitationPreview;
+}) {
+  // A new state object on each render would restart the pending navigation.
+  const state = useMemo(() => {
+    const details = invitationAuthDetails(token, invitation);
+    return invitation.recipient_registered
+      ? invitationSignInState(details)
+      : invitationSignUpState(details);
+  }, [invitation, token]);
+
+  return (
+    <Navigate
+      replace
+      state={state}
+      to={invitation.recipient_registered ? ROUTES.SIGN_IN : ROUTES.SIGN_UP}
     />
   );
 }
@@ -105,7 +121,7 @@ function InvitationPage() {
   async function confirm() {
     try {
       await accept.mutateAsync();
-      void navigate(ROUTES.SETTINGS, { replace: true });
+      void navigate(ROUTES.DASHBOARD, { replace: true });
     } catch {
       // Mutation and refreshed invitation state are rendered below.
     }
@@ -141,9 +157,9 @@ function InvitationPage() {
       <InvitationMessage
         actions={
           notFound ? undefined : (
-            <Button onClick={() => void invitationQuery.refetch()}>
+            <AuthButton onClick={() => void invitationQuery.refetch()}>
               {t("retry")}
-            </Button>
+            </AuthButton>
           )
         }
         description={t(
@@ -172,23 +188,13 @@ function InvitationPage() {
     } else if (status === "error") {
       content = (
         <InvitationMessage
-          actions={<Button onClick={retrySession}>{t("retry")}</Button>}
+          actions={<AuthButton onClick={retrySession}>{t("retry")}</AuthButton>}
           description={t("sessionErrorDescription")}
           title={t("sessionErrorTitle")}
         />
       );
     } else if (status === "unauthenticated") {
-      return (
-        <Navigate
-          replace
-          state={
-            invitation.recipient_registered
-              ? invitationSignInState(details)
-              : invitationSignUpState(details)
-          }
-          to={invitation.recipient_registered ? ROUTES.SIGN_IN : ROUTES.SIGN_UP}
-        />
-      );
+      return <InvitationAuthRedirect invitation={invitation} token={token} />;
     } else if (
       user &&
       user.email.toLowerCase() !== invitation.email.toLowerCase()
@@ -196,12 +202,12 @@ function InvitationPage() {
       content = (
         <InvitationMessage
           actions={
-            <Button
+            <AuthButton
               disabled={switchingAccount}
               onClick={() => void switchAccount(details)}
             >
               {switchingAccount ? t("switchingAccount") : t("switchAccount")}
-            </Button>
+            </AuthButton>
           }
           description={t("emailMismatchDescription", {
             invitedEmail: invitation.email,
@@ -219,13 +225,12 @@ function InvitationPage() {
           invitation={invitation}
           onAccept={() => void confirm()}
           onDecline={() => void reject()}
-          user={user}
         />
       );
     } else {
       content = (
         <InvitationMessage
-          actions={<Button onClick={retrySession}>{t("retry")}</Button>}
+          actions={<AuthButton onClick={retrySession}>{t("retry")}</AuthButton>}
           description={t("sessionErrorDescription")}
           title={t("sessionErrorTitle")}
         />
@@ -233,7 +238,7 @@ function InvitationPage() {
     }
   }
 
-  return <InvitationLayout>{content}</InvitationLayout>;
+  return <AuthLayout>{content}</AuthLayout>;
 }
 
 export const Component = InvitationPage;

@@ -10,7 +10,7 @@ export function AuthButton({
   return (
     <Button
       className={cn(
-        "min-h-[42px] w-full bg-auth-action text-[15px] font-semibold text-auth-action-ink shadow-none hover:bg-auth-action/85 active:bg-auth-action/75",
+        "min-h-[42px] w-full bg-action text-[15px] font-semibold text-action-ink shadow-none hover:bg-action/85 active:bg-action/75",
         className,
       )}
       {...props}

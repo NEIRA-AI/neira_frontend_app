@@ -20,6 +20,8 @@ interface AuthScreenProps {
   step?: number;
   /** Decorates a completed action and centers its text. */
   icon?: ReactNode;
+  illustration?: ReactNode;
+  centered?: boolean;
 }
 
 export function AuthScreen({
@@ -29,6 +31,8 @@ export function AuthScreen({
   back,
   step,
   icon,
+  illustration,
+  centered = Boolean(icon ?? illustration),
 }: AuthScreenProps) {
   const { t } = useTranslation("auth");
   const backClassName = cn(
@@ -77,7 +81,8 @@ export function AuthScreen({
           </span>
         )}
       </div>
-      <header className={cn("space-y-2", icon && "text-center")}>
+      <header className={cn("space-y-2", centered && "text-center")}>
+        {illustration}
         {icon && (
           <span className="mx-auto mb-5 flex size-18 items-center justify-center rounded-full bg-brand-20 text-brand">
             {icon}

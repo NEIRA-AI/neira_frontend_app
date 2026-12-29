@@ -531,6 +531,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/invitations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Incoming Invitations */
+    get: operations["list_incoming_invitations_api_v1_invitations_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/invitations/{token}": {
     parameters: {
       query?: never;
@@ -4090,6 +4107,8 @@ export interface components {
       contacts_expires_at: string | null;
       /** Trial Granted At */
       trial_granted_at: string | null;
+      /** Contacts Exhausted At */
+      contacts_exhausted_at: string | null;
       /** Yookassa Available */
       yookassa_available: boolean;
       /** Robokassa Available */
@@ -5587,6 +5606,27 @@ export interface components {
       /** Total */
       total: number;
     };
+    /** IncomingInvitation */
+    IncomingInvitation: {
+      /** Token */
+      token: string;
+      /** Workspace Name */
+      workspace_name: string;
+      /** Role */
+      role: string;
+      /** Inviter Name */
+      inviter_name: string | null;
+      /**
+       * Expires At
+       * Format: date-time
+       */
+      expires_at: string;
+    };
+    /** IncomingInvitationsResponse */
+    IncomingInvitationsResponse: {
+      /** Invitations */
+      invitations: components["schemas"]["IncomingInvitation"][];
+    };
     /** InquiryClassificationRead */
     InquiryClassificationRead: {
       /**
@@ -5800,6 +5840,10 @@ export interface components {
       expires_at: string;
       /** Recipient Registered */
       recipient_registered: boolean;
+      /** Inviter Name */
+      inviter_name: string | null;
+      /** Members Count */
+      members_count: number;
     };
     /** InvitationSummary */
     InvitationSummary: {
@@ -8365,6 +8409,26 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_incoming_invitations_api_v1_invitations_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IncomingInvitationsResponse"];
         };
       };
     };

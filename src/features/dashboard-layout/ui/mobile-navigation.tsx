@@ -3,12 +3,9 @@ import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Sidebar, SidebarLogo, type SidebarProps } from "./sidebar";
+import { Sidebar, SidebarLogo } from "./sidebar";
 
-export function MobileNavigation({
-  accountExpanded,
-  onToggleAccount,
-}: Pick<SidebarProps, "accountExpanded" | "onToggleAccount">) {
+export function MobileNavigation() {
   const { t } = useTranslation("dashboard");
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -41,11 +38,7 @@ export function MobileNavigation({
         <Dialog.Overlay className="mobile-menu-overlay fixed inset-0 z-40 bg-overlay lg:hidden" />
         <Dialog.Content className="mobile-menu-panel fixed left-0 top-0 z-50 h-screen h-dvh w-[min(220px,calc(100vw-3rem))] border-r border-line bg-surface shadow-xl focus:outline-none lg:hidden">
           <Dialog.Title className="sr-only">{t("navigation")}</Dialog.Title>
-          <Sidebar
-            accountExpanded={accountExpanded}
-            onNavigate={() => setMenuOpen(false)}
-            onToggleAccount={onToggleAccount}
-          />
+          <Sidebar mobile onNavigate={() => setMenuOpen(false)} />
           <Dialog.Close asChild>
             <button
               aria-label={t("closeMenu")}

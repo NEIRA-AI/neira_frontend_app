@@ -1,55 +1,35 @@
+import { ChevronRight, PanelLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink } from "react-router";
-import {
-  Bell,
-  Eye,
-  ListFilter,
-  UsersRound,
-  Wrench,
-  type LucideIcon,
-} from "lucide-react";
 
 import { useAuth } from "@/features/auth";
 import { useUnreadChatCount } from "@/features/chats";
-import { useUnreadNotificationCount } from "@/features/notifications";
 import channelsIcon from "@/shared/assets/channels.svg";
 import { ROUTES } from "@/shared/config/routes";
+import { cn } from "@/shared/lib/cn";
 import { Badge } from "@/shared/ui/badge";
+import { NeiraLogo } from "@/shared/ui/logo";
 import { MaskIcon } from "@/shared/ui/mask-icon";
+import { SideTooltip } from "@/shared/ui/tooltip";
 
+import agentIcon from "../assets/agent.svg";
 import beginningIcon from "../assets/beginning.svg";
 import booksIcon from "../assets/books.svg";
-import collapsedLogo from "../assets/collapsed-logo.svg";
 import knowledgeIcon from "../assets/knowledge.svg";
-import logo from "../assets/logo.svg";
 import messagesIcon from "../assets/messages.svg";
 import paymentIcon from "../assets/payment.svg";
-import robotIcon from "../assets/robot.svg";
-import settingsIcon from "../assets/settings.svg";
-
-import { AccountCard } from "./account-card";
-
-export type SidebarProps = {
-  collapsed?: boolean;
-  onNavigate?: () => void;
-  accountExpanded: boolean;
-  onToggleAccount: () => void;
-};
+import statisticIcon from "../assets/statistic.svg";
+import { ProfileBar } from "./profile-bar";
+import { WorkspaceBlock, WorkspaceCompact } from "./workspace-block";
 
 type NavigationItem = {
-  icon: string | LucideIcon;
+  icon: string;
   label: string;
+  /** Sections without a page yet stay visible but disabled. */
   to?: string;
-  dimmed?: boolean;
   unreadCount?: number;
   unreadLabel?: string;
 };
-
-function NavigationIcon({ icon }: { icon: NavigationItem["icon"] }) {
-  if (typeof icon === "string") return <MaskIcon src={icon} />;
-  const Icon = icon;
-  return <Icon aria-hidden="true" className="size-5 shrink-0" />;
-}
 
 export function SidebarLogo({
   collapsed = false,
@@ -58,43 +38,17 @@ export function SidebarLogo({
   collapsed?: boolean;
   onNavigate?: () => void;
 }) {
-  const { t } = useTranslation("dashboard");
-
   return (
     <Link
       aria-label="NEIRA"
-      className="flex min-w-0 items-center gap-1 focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+      className="flex items-center focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       onClick={onNavigate}
       to={ROUTES.DASHBOARD}
     >
-      {collapsed ? (
-        <span className="relative block size-[34px]">
-          <MaskIcon
-            className="absolute top-[6px] left-0 h-[21px] w-6 text-ink"
-            src={collapsedLogo}
-          />
-          <Badge
-            aria-hidden="true"
-            className="absolute top-[7px] left-[25px] h-[14px] w-[9px] justify-center p-0 text-[9px] font-normal"
-            tone="brand"
-          >
-            β
-          </Badge>
-        </span>
-      ) : (
-        <>
-          <img
-            alt=""
-            className="h-[19px] w-20 shrink-0 dark:invert"
-            height="19"
-            src={logo}
-            width="80"
-          />
-          <Badge className="h-[18px] px-1.5 py-0 font-medium" tone="brand">
-            {t("beta")}
-          </Badge>
-        </>
-      )}
+      <NeiraLogo
+        className={collapsed ? "w-8 dark:invert" : "w-20"}
+        variant={collapsed ? "mark" : "dark"}
+      />
     </Link>
   );
 }
@@ -109,25 +63,20 @@ function SidebarNavigationItem({
   onNavigate?: () => void;
 }) {
   const { t } = useTranslation("dashboard");
-  const { dimmed, icon, label, to, unreadCount = 0, unreadLabel } = item;
-  const base = collapsed
-    ? "relative flex size-14 shrink-0 items-center justify-center rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-    : "flex h-[41px] w-full items-center gap-3 border-l-4 border-transparent pr-3 pl-5 text-left text-[14px] font-medium leading-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand";
-  const active = collapsed
-    ? "rounded-xl bg-brand-20 text-brand"
-    : "border-brand-strong bg-brand-soft text-brand-strong";
-  const inactive = "text-muted-strong hover:bg-brand-soft";
+  const { icon, label, to, unreadCount = 0, unreadLabel } = item;
+  const base =
+    "relative flex h-[41px] w-full items-center gap-3 border-l-4 border-transparent pr-3 pl-5 text-left text-sm leading-none font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand";
   const content = (
     <>
-      <NavigationIcon icon={icon} />
+      <MaskIcon src={icon} />
       {!collapsed && <span className="min-w-0 flex-1 truncate">{label}</span>}
       {unreadCount > 0 && (
         <Badge
           aria-label={unreadLabel}
           className={
             collapsed
-              ? "absolute right-0 top-0 min-w-4 justify-center px-1 py-0.5 text-[10px]"
-              : "ml-auto min-w-5 justify-center px-1.5 py-1 text-[11px]"
+              ? "absolute top-1 right-3 min-w-4 justify-center px-1 py-0.5 text-[10px]"
+              : "min-w-5 justify-center px-1.5 py-1 text-[11px]"
           }
           tone="brand"
         >
@@ -137,181 +86,180 @@ function SidebarNavigationItem({
     </>
   );
 
-  if (to) {
+  if (!to) {
     return (
-      <NavLink
-        aria-label={
-          collapsed
-            ? unreadCount > 0
-              ? `${label}, ${unreadLabel}`
-              : label
-            : undefined
-        }
-        className={({ isActive }) => `${base} ${isActive ? active : inactive}`}
-        end={to === ROUTES.DASHBOARD}
-        onClick={onNavigate}
-        title={collapsed ? label : undefined}
-        to={to}
+      <button
+        aria-label={collapsed ? label : undefined}
+        className={cn(base, "cursor-not-allowed text-muted-strong opacity-50")}
+        disabled
+        title={collapsed ? `${label} · ${t("comingSoon")}` : t("comingSoon")}
+        type="button"
       >
         {content}
-      </NavLink>
+      </button>
     );
   }
 
   return (
-    <button
-      aria-label={collapsed ? label : undefined}
-      className={`${base} cursor-not-allowed text-muted-strong ${dimmed ? "opacity-30" : ""}`}
-      disabled
-      title={t("comingSoon")}
-      type="button"
+    <NavLink
+      aria-label={
+        collapsed
+          ? unreadCount > 0
+            ? `${label}, ${unreadLabel}`
+            : label
+          : undefined
+      }
+      className={({ isActive }) =>
+        cn(
+          base,
+          isActive
+            ? "border-action bg-brand-20 text-brand"
+            : "text-muted-strong hover:bg-ink-5",
+        )
+      }
+      end={to === ROUTES.DASHBOARD}
+      onClick={onNavigate}
+      title={collapsed ? label : undefined}
+      to={to}
     >
       {content}
-    </button>
+    </NavLink>
   );
 }
 
-function NavigationSection({
-  items,
-  label,
+function Navigation({
+  collapsed,
   onNavigate,
 }: {
-  items: NavigationItem[];
-  label: string;
+  collapsed: boolean;
   onNavigate?: () => void;
 }) {
-  return (
-    <section className="py-3">
-      <h2 className="mb-2 px-6 text-[12px] font-medium leading-[15px] text-muted">
-        {label}
-      </h2>
-      <div>
-        {items.map((item) => (
-          <SidebarNavigationItem
-            key={item.label}
-            collapsed={false}
-            item={item}
-            onNavigate={onNavigate}
-          />
-        ))}
-      </div>
-    </section>
-  );
-}
-
-export function Sidebar({
-  collapsed = false,
-  onNavigate,
-  accountExpanded,
-  onToggleAccount,
-}: SidebarProps) {
   const { t } = useTranslation("dashboard");
-  const { user, workspaceId } = useAuth();
-  const workspaceUnread = useUnreadNotificationCount(
-    user?.id ?? "",
-    "workspace",
-    workspaceId,
-  );
-  const personalUnread = useUnreadNotificationCount(
-    user?.id ?? "",
-    "personal",
-    workspaceId,
-  );
-  const unreadChats = useUnreadChatCount(workspaceId ?? "");
-
+  const { workspaceId } = useAuth();
+  const unreadChats = useUnreadChatCount(workspaceId ?? "").data ?? 0;
   const sections: { label: string; items: NavigationItem[] }[] = [
     {
       label: t("main"),
       items: [
         { label: t("dashboard"), to: ROUTES.DASHBOARD, icon: beginningIcon },
+        { label: t("statistics"), icon: statisticIcon },
         { label: t("channels"), to: ROUTES.CHANNELS, icon: channelsIcon },
-        { label: t("contactDirectory"), to: ROUTES.CONTACTS, icon: UsersRound },
-        { label: t("funnels"), to: ROUTES.FUNNELS, icon: ListFilter },
       ],
     },
     {
       label: t("aiTools"),
       items: [
-        { label: t("aiAgents"), to: ROUTES.AGENTS, icon: robotIcon },
-        { label: t("tools"), to: ROUTES.TOOLS, icon: Wrench },
-        {
-          label: t("aiAgentsPreview"),
-          to: ROUTES.AGENTS_PREVIEW,
-          icon: Eye,
-        },
-        { label: t("knowledgeBase"), icon: booksIcon, dimmed: true },
+        { label: t("aiAgents"), to: ROUTES.AGENTS, icon: agentIcon },
+        { label: t("knowledgeBase"), icon: booksIcon },
         {
           label: t("messages"),
           to: ROUTES.MESSAGES,
           icon: messagesIcon,
-          unreadCount: unreadChats.data ?? 0,
-          unreadLabel: t("unreadMessages", { count: unreadChats.data ?? 0 }),
+          unreadCount: unreadChats,
+          unreadLabel: t("unreadMessages", { count: unreadChats }),
         },
       ],
     },
     {
       label: t("system"),
       items: [
-        { label: t("billing"), icon: paymentIcon, to: ROUTES.BILLING },
-        { label: t("billingPreview"), to: ROUTES.BILLING_PREVIEW, icon: Eye },
-        { label: t("documentation"), icon: knowledgeIcon, dimmed: true },
-        {
-          label: t("notifications"),
-          to: ROUTES.NOTIFICATIONS,
-          icon: Bell,
-          unreadCount: (workspaceUnread.data ?? 0) + (personalUnread.data ?? 0),
-          unreadLabel: t("unreadNotifications", {
-            count: (workspaceUnread.data ?? 0) + (personalUnread.data ?? 0),
-          }),
-        },
-        { label: t("settings"), to: ROUTES.SETTINGS, icon: settingsIcon },
+        { label: t("billing"), to: ROUTES.BILLING, icon: paymentIcon },
+        { label: t("documentation"), icon: knowledgeIcon },
       ],
     },
   ];
 
   return (
+    <nav
+      aria-label={t("navigation")}
+      className={cn(
+        "flex min-h-0 flex-1 flex-col overflow-y-auto py-2",
+        !collapsed && "gap-2",
+      )}
+    >
+      {sections.map(({ items, label }, index) => (
+        <section
+          aria-label={label}
+          className={cn("shrink-0", collapsed ? "pb-1" : "py-3")}
+          key={label}
+        >
+          {collapsed ? (
+            index > 0 && <hr className="mx-6 mt-1 mb-3 border-line" />
+          ) : (
+            <h2 className="mb-2 px-6 text-xs leading-[15px] text-ink-70">
+              {label}
+            </h2>
+          )}
+          {items.map((item) => (
+            <SidebarNavigationItem
+              collapsed={collapsed}
+              item={item}
+              key={item.label}
+              onNavigate={onNavigate}
+            />
+          ))}
+        </section>
+      ))}
+    </nav>
+  );
+}
+
+export function Sidebar({
+  collapsed = false,
+  mobile = false,
+  onNavigate,
+  onToggle,
+}: {
+  collapsed?: boolean;
+  mobile?: boolean;
+  onNavigate?: () => void;
+  onToggle?: () => void;
+}) {
+  const { t } = useTranslation("dashboard");
+
+  return (
     <div className="flex h-full min-h-0 flex-col bg-surface text-ink">
       <div
-        className={`flex h-20 shrink-0 items-center ${collapsed ? "justify-center" : "pl-5"}`}
+        className={cn(
+          "relative flex h-20 shrink-0 items-center",
+          collapsed ? "justify-center" : "pr-2 pl-5",
+        )}
       >
         <SidebarLogo collapsed={collapsed} onNavigate={onNavigate} />
+        {onToggle &&
+          (collapsed ? (
+            <SideTooltip content={t("expandSidebar")}>
+              <button
+                aria-label={t("expandSidebar")}
+                className="absolute top-[30px] -right-3 z-10 flex size-6 cursor-pointer items-center justify-center rounded-full border border-line bg-subtle text-ink shadow-md hover:bg-action hover:text-action-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                onClick={onToggle}
+                type="button"
+              >
+                <ChevronRight aria-hidden="true" className="size-3.5" />
+              </button>
+            </SideTooltip>
+          ) : (
+            <button
+              aria-label={t("collapseSidebar")}
+              className="ml-auto flex size-9 cursor-pointer items-center justify-center rounded-lg text-ink-70 hover:bg-ink-5 hover:text-ink focus-visible:outline-2 focus-visible:outline-brand"
+              onClick={onToggle}
+              title={t("collapseSidebar")}
+              type="button"
+            >
+              <PanelLeft aria-hidden="true" className="size-4" />
+            </button>
+          ))}
       </div>
-
-      <nav
-        aria-label={t("navigation")}
-        className={`flex min-h-0 flex-1 flex-col overflow-y-auto ${collapsed ? "gap-[7px] px-3 py-[35px]" : "gap-2 py-2"}`}
-      >
-        {collapsed
-          ? sections
-              .flatMap(({ items }) => items)
-              .map((item) => (
-                <SidebarNavigationItem
-                  key={item.label}
-                  collapsed
-                  item={item}
-                  onNavigate={onNavigate}
-                />
-              ))
-          : sections.map(({ items, label }) => (
-              <NavigationSection
-                key={label}
-                items={items}
-                label={label}
-                onNavigate={onNavigate}
-              />
-            ))}
-      </nav>
-
-      <div
-        className={`shrink-0 ${collapsed ? "" : "pb-[calc(2rem+env(safe-area-inset-bottom))] pt-3"}`}
-      >
-        <AccountCard
-          collapsed={collapsed}
-          expanded={accountExpanded}
-          onNavigate={onNavigate}
-          onToggle={onToggleAccount}
-        />
-      </div>
+      {collapsed ? (
+        <>
+          <hr className="mx-6 mt-1 mb-3 shrink-0 border-line" />
+          <WorkspaceCompact />
+        </>
+      ) : (
+        <WorkspaceBlock mobile={mobile} onNavigate={onNavigate} />
+      )}
+      <Navigation collapsed={collapsed} onNavigate={onNavigate} />
+      <ProfileBar collapsed={collapsed} onNavigate={onNavigate} />
     </div>
   );
 }

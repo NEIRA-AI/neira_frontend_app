@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router";
 
 import {
@@ -6,57 +5,47 @@ import {
   authReturnPath,
   useAuth,
   useSignOut,
-  WorkspaceSelection,
 } from "@/features/auth";
+import { useIncomingInvitations } from "@/features/invitations";
 import { ROUTES } from "@/shared/config/routes";
+import { LoadingScreen } from "@/shared/ui/loading-screen";
 
 import { useCreateWorkspace } from "./model/use-create-workspace";
+import { NoWorkspaces } from "./ui/no-workspaces";
 
 function SelectWorkspacePage() {
-  const { user, workspaces, workspaceId, selectWorkspace } = useAuth();
+  const { user, workspaceId } = useAuth();
   const { signOut, signingOut } = useSignOut();
   const createWorkspace = useCreateWorkspace();
-  const [createError, setCreateError] = useState(false);
+  const invitations = useIncomingInvitations();
   const location = useLocation();
   const navigate = useNavigate();
   const destination = authReturnPath(location.state);
+  const target =
+    destination === ROUTES.SELECT_WORKSPACE ? ROUTES.HOME : destination;
 
   if (destination.startsWith("/invites/")) {
     return <Navigate replace to={destination} />;
   }
-  if (workspaceId) {
-    return (
-      <Navigate
-        replace
-        to={destination === ROUTES.SELECT_WORKSPACE ? ROUTES.HOME : destination}
-      />
-    );
-  }
+  if (workspaceId) return <Navigate replace to={target} />;
+  if (invitations.isPending) return <LoadingScreen />;
 
   return (
     <AuthLayout>
-      <WorkspaceSelection
-        workspaces={workspaces}
-        signingOut={signingOut}
+      <NoWorkspaces
+        createError={createWorkspace.isError}
+        creating={createWorkspace.isPending}
         deletedWorkspaceName={user?.last_deleted_workspace_name ?? null}
-        creatingWorkspace={createWorkspace.isPending}
-        createWorkspaceError={createError}
-        onSelect={(id) => {
-          selectWorkspace(id);
-          void navigate(destination, { replace: true });
-        }}
+        invitations={invitations.data ?? []}
+        onAccepted={() => void navigate(target, { replace: true })}
+        onCreate={(name) =>
+          createWorkspace.mutate(
+            { name, switchToNew: true },
+            { onSuccess: () => void navigate(target, { replace: true }) },
+          )
+        }
         onSignOut={() => void signOut()}
-        onCreateWorkspace={async (name) => {
-          setCreateError(false);
-          try {
-            await createWorkspace.mutateAsync({ name, switchToNew: true });
-            await navigate(destination, { replace: true });
-          } catch (error) {
-            setCreateError(true);
-            throw error;
-          }
-        }}
-        onCreateWorkspaceChange={() => setCreateError(false)}
+        signingOut={signingOut}
       />
     </AuthLayout>
   );

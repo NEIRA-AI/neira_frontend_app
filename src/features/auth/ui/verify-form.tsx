@@ -198,7 +198,7 @@ export function VerifyForm() {
           values={{ email }}
         />
       }
-      title={t("verify.title")}
+      title={t(invitation ? "invitation.verifyTitle" : "verify.title")}
     >
       {invitation && <AuthInvitationContext invitation={invitation} />}
       <form
@@ -224,7 +224,9 @@ export function VerifyForm() {
           readOnly={submitting}
         />
         <AuthButton disabled={submitting} type="submit">
-          {submitting ? t("common.submitting") : t("verify.activate")}
+          {submitting
+            ? t("common.submitting")
+            : t(invitation ? "invitation.verifySubmit" : "verify.activate")}
         </AuthButton>
       </form>
       <div className="space-y-2 text-center text-sm leading-[17px]">

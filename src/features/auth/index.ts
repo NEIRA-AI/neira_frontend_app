@@ -11,7 +11,11 @@ export { captureRegistrationAttribution } from "./model/registration-attribution
 export { useSignOut } from "./model/use-sign-out";
 export { AuthLayout } from "./ui/auth-layout";
 export { VerificationCodeInput } from "./ui/verification-code-input";
-export { WorkspaceSelection } from "./ui/workspace-selection";
+export { AuthButton } from "./ui/auth-button";
+export { AuthField } from "./ui/auth-field";
+export { authLinkClassName } from "./ui/auth-link";
+export { AuthAlert } from "./ui/auth-message";
+export { AuthScreen } from "./ui/auth-screen";
 export { restoreSession } from "./model/session-recovery";
 export type {
   LoginInput,

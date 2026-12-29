@@ -43,6 +43,7 @@ import {
 } from "./session-recovery";
 
 const WORKSPACE_STORAGE_KEY = "neira.workspaceId";
+const LAST_WORKSPACE_STORAGE_PREFIX = "neira.lastWorkspace:";
 const AUTH_ME_QUERY_KEY = ["auth", "me"] as const;
 const PRIVATE_QUERY_KEY = ["private"] as const;
 const SESSION_CHANGE_STORAGE_KEY = "neira.authSessionChanged";
@@ -72,6 +73,24 @@ function storeWorkspace(id: string | null) {
   }
 }
 
+/** Survives sign-out, so the next sign-in reopens the same workspace. */
+function readLastWorkspace(userId: string): string | null {
+  try {
+    return localStorage.getItem(`${LAST_WORKSPACE_STORAGE_PREFIX}${userId}`);
+  } catch {
+    return null;
+  }
+}
+
+function storeLastWorkspace(userId: string, id: string | null) {
+  if (!id) return;
+  try {
+    localStorage.setItem(`${LAST_WORKSPACE_STORAGE_PREFIX}${userId}`, id);
+  } catch {
+    // The first available workspace opens instead.
+  }
+}
+
 function readSessionChange(): string | null {
   try {
     return localStorage.getItem(SESSION_CHANGE_STORAGE_KEY);
@@ -85,7 +104,12 @@ function resolveWorkspace(user: SessionUser, preferredId: string | null) {
     (workspace) => workspace.id === preferredId,
   );
   if (previous) return previous.id;
-  return user.workspaces.length === 1 ? (user.workspaces[0]?.id ?? null) : null;
+  const last = readLastWorkspace(user.id);
+  return (
+    user.workspaces.find((workspace) => workspace.id === last)?.id ??
+    user.workspaces[0]?.id ??
+    null
+  );
 }
 
 function isTemporarySessionError(error: unknown): boolean {
@@ -230,6 +254,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [queryClient, updateWorkspace],
   );
 
+  const [lostWorkspaceName, setLostWorkspaceName] = useState<string | null>(
+    null,
+  );
+
   const meQuery = useQuery({
     queryKey: AUTH_ME_QUERY_KEY,
     queryFn: async ({ signal }) => {
@@ -241,7 +269,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const user = await fetchCurrentUser(signal);
       if (signal.aborted) throw new DOMException("Aborted", "AbortError");
       clearSessionRecoveryRequired();
-      updateWorkspace(resolveWorkspace(user, readStoredWorkspace()));
+      const nextId = resolveWorkspace(user, readStoredWorkspace());
+      updateWorkspace(nextId);
+      storeLastWorkspace(user.id, nextId);
       return user;
     },
     retry: (count, error) => count < 2 && isTemporarySessionError(error),
@@ -267,6 +297,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     replaceSessionAccessToken(await requestToken());
     announceSessionChange();
     updateWorkspace(null);
+    setLostWorkspaceName(null);
     queryClient.removeQueries({ queryKey: PRIVATE_QUERY_KEY });
     // A successful login or registration is durable. If /auth/me is temporarily
     // unavailable, the session screen can retry without repeating that POST.
@@ -355,6 +386,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       throw new Error("Workspace does not belong to the current user");
     }
     updateWorkspace(id);
+    if (user) storeLastWorkspace(user.id, id);
   }
 
   function applyCurrentUser(
@@ -363,6 +395,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   ) {
     userRevisionRef.current += 1;
     const currentId = selectedWorkspaceIdRef.current;
+    const previous = queryClient
+      .getQueryData<SessionUser>(AUTH_ME_QUERY_KEY)
+      ?.workspaces.find(({ id }) => id === currentId);
+    if (
+      previous &&
+      selection.type === "current" &&
+      !nextUser.workspaces.some(({ id }) => id === currentId)
+    ) {
+      setLostWorkspaceName(previous.name);
+    }
     const nextId =
       selection.type === "after-delete"
         ? currentId === selection.deletedWorkspaceId
@@ -373,6 +415,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           : resolveWorkspace(nextUser, currentId);
 
     updateWorkspace(nextId);
+    storeLastWorkspace(nextUser.id, nextId);
     queryClient.setQueryData(AUTH_ME_QUERY_KEY, nextUser);
     return nextUser;
   }
@@ -425,6 +468,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user,
         workspaces,
         workspaceId,
+        lostWorkspaceName: user ? lostWorkspaceName : null,
+        dismissLostWorkspace: () => setLostWorkspaceName(null),
         login: async (input) => {
           const result = await signIn(input);
           if (result.twoFactorRequired) return result;
