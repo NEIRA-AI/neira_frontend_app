@@ -5,6 +5,8 @@ export type InvitationAuthDetails = {
   token: string;
   email: string;
   workspaceName: string;
+  inviterName?: string;
+  role?: string;
 };
 
 const invitationTokenPattern = /^[A-Za-z0-9._~-]{20,128}$/;
@@ -60,6 +62,13 @@ export function invitationAuthDetails(
     token: invitation.token,
     email: invitation.email,
     workspaceName: invitation.workspaceName,
+    ...("inviterName" in invitation &&
+    typeof invitation.inviterName === "string"
+      ? { inviterName: invitation.inviterName }
+      : {}),
+    ...("role" in invitation && typeof invitation.role === "string"
+      ? { role: invitation.role }
+      : {}),
   };
 }
 

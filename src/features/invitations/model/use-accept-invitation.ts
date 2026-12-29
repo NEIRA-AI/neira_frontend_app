@@ -29,6 +29,9 @@ export function useAcceptInvitation(token: string) {
       void queryClient.invalidateQueries({
         queryKey: invitationQueryKey(token),
       });
+      void queryClient.invalidateQueries({
+        queryKey: ["private", "incoming-invitations"],
+      });
     },
   });
 }

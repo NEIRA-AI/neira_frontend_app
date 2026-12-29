@@ -3,12 +3,10 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router";
 
 import { ROUTES } from "@/shared/config/routes";
+import { cn } from "@/shared/lib/cn";
 
 import { validationKey } from "../model/auth-forms";
-import {
-  invitationAuthDetails,
-  invitationSignUpState,
-} from "../model/auth-return-path";
+import { invitationAuthDetails } from "../model/auth-return-path";
 import { useSignIn } from "../model/use-sign-in";
 import { isSessionRecoveryRequired } from "../model/session-recovery";
 import { AuthButton } from "./auth-button";
@@ -149,13 +147,9 @@ export function SignInForm({ logoutFailed }: { logoutFailed: boolean }) {
   return (
     <AuthScreen
       description={
-        invitation
-          ? t("invitation.signInDescription", {
-              workspace: invitation.workspaceName,
-            })
-          : t("login.description")
+        invitation ? t("invitation.signInDescription") : t("login.description")
       }
-      title={t("login.title")}
+      title={t(invitation ? "invitation.signInTitle" : "login.title")}
     >
       {invitation && <AuthInvitationContext invitation={invitation} />}
 
@@ -198,7 +192,12 @@ export function SignInForm({ logoutFailed }: { logoutFailed: boolean }) {
             invalid={submitError === "login.invalidCredentials"}
             label={t("common.password")}
           />
-          <p className="text-right text-[13px] leading-4">
+          <p
+            className={cn(
+              "text-[13px] leading-4",
+              invitation ? "text-center" : "text-right",
+            )}
+          >
             <Link
               className={authLinkClassName}
               state={{ email }}
@@ -212,18 +211,18 @@ export function SignInForm({ logoutFailed }: { logoutFailed: boolean }) {
           {submitting ? t("common.submitting") : t("login.submit")}
         </AuthButton>
       </form>
-      <p className="text-center text-sm leading-[17px] text-ink-70">
-        {t("login.noAccount")}{" "}
-        <Link
-          className={authLinkClassName}
-          state={
-            invitation ? invitationSignUpState(invitation) : location.state
-          }
-          to={ROUTES.SIGN_UP}
-        >
-          {t("login.signUp")}
-        </Link>
-      </p>
+      {!invitation && (
+        <p className="text-center text-sm leading-[17px] text-ink-70">
+          {t("login.noAccount")}{" "}
+          <Link
+            className={authLinkClassName}
+            state={location.state}
+            to={ROUTES.SIGN_UP}
+          >
+            {t("login.signUp")}
+          </Link>
+        </p>
+      )}
     </AuthScreen>
   );
 }

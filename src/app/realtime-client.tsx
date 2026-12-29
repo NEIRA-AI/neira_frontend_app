@@ -140,6 +140,7 @@ function isActiveScopeQuery(
       (queryKey[3] === "workspace" && queryKey[4] === workspaceId)
     );
   }
+  if (kind === "incoming-invitations") return queryKey[2] === userId;
   if (kind === "sessions" || kind === "two-factor") return true;
   if (kind === "admin-console") return queryKey[3] === userId;
   if (kind === "billing")
@@ -492,6 +493,9 @@ export function RealtimeClient() {
           activeWorkspaceId,
           invalidate,
         );
+        if (change.kind === "notification.changed") {
+          invalidate(["private", "incoming-invitations", userId!], true);
+        }
         if (
           change.kind === "identity.changed" ||
           change.kind === "workspace.changed"

@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { cn } from "@/shared/lib/cn";
 
 import type { OnboardingCompletion } from "../../api/onboarding-api";
-import botImage from "../../assets/onboarding-bot.png";
+import botImage from "@/shared/assets/neira-bot.png";
 import { siteHost } from "../../model/constants";
 import type { OnboardingDraft } from "../../model/onboarding-draft";
 import { CHANNEL_ICONS } from "../channel-icons";

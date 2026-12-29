@@ -12,12 +12,18 @@ import { WorkspaceDialog } from "./workspace-dialog";
 export function CreateWorkspaceDialog({
   onCreated,
   nested = false,
+  open: controlledOpen,
+  onOpenChange,
 }: {
   onCreated: () => void;
   nested?: boolean;
+  /** Opened by its parent; without it the dialog renders its own button. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
   const { t } = useTranslation("workspaces");
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = controlledOpen ?? ownOpen;
   const [name, setName] = useState("");
   const [switchToNew, setSwitchToNew] = useState(true);
   const [invalidName, setInvalidName] = useState(false);
@@ -27,7 +33,8 @@ export function CreateWorkspaceDialog({
 
   function changeOpen(nextOpen: boolean) {
     if (create.isPending) return;
-    setOpen(nextOpen);
+    setOwnOpen(nextOpen);
+    onOpenChange?.(nextOpen);
     if (!nextOpen) {
       setName("");
       setSwitchToNew(true);
@@ -63,10 +70,12 @@ export function CreateWorkspaceDialog({
       open={open}
       title={t("createTitle")}
       trigger={
-        <Button size="sm">
-          <Plus aria-hidden="true" className="size-4" />
-          {t("create")}
-        </Button>
+        controlledOpen === undefined ? (
+          <Button size="sm">
+            <Plus aria-hidden="true" className="size-4" />
+            {t("create")}
+          </Button>
+        ) : undefined
       }
     >
       <form className="mt-6 space-y-5" noValidate onSubmit={submit}>

@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { matchPath, Navigate, Outlet, useLocation } from "react-router";
 
 import { authReturnPath, useAuth } from "@/features/auth";
+import { WorkspaceAccessLost } from "@/features/workspaces";
 import { ROUTES } from "@/shared/config/routes";
 import { Button } from "@/shared/ui/button";
 import { StatusPage } from "@/shared/ui/status-page";
@@ -53,7 +54,7 @@ export function GuestOnlyRoute() {
 }
 
 export function ProtectedRoute() {
-  const { status } = useAuth();
+  const { status, lostWorkspaceName } = useAuth();
   const location = useLocation();
 
   if (status === "loading") return <LoadingScreen />;
@@ -69,6 +70,8 @@ export function ProtectedRoute() {
       />
     );
   }
+  if (lostWorkspaceName)
+    return <WorkspaceAccessLost name={lostWorkspaceName} />;
   return <Outlet />;
 }
 
